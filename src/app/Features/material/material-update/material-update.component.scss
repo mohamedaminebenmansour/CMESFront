@@ -1,0 +1,459 @@
+/* =========================================================
+   MATERIAL UPDATE – glossy animated form (v2)
+   - 3 colonnes responsive sans toucher le HTML (display:contents)
+   - Couleurs d’icône par champ via :has([formControlName="…"])
+   ========================================================= */
+
+/* ---------- Keyframes ---------- */
+@keyframes spin      { to { transform: rotate(360deg); } }
+@keyframes floatUp   { 0% { transform: translateY(2px) } 100% { transform: translateY(-2px) } }
+@keyframes softPulse { 0%,100% { opacity:.9 } 50% { opacity:1 } }
+@keyframes glowBorder {
+  0%   { box-shadow: 0 0 0 0 rgba(110,231,255,.25) }
+  70%  { box-shadow: 0 0 0 12px rgba(110,231,255,0) }
+  100% { box-shadow: 0 0 0 0 rgba(110,231,255,0) }
+}
+.animate-spin { animation: spin 1s linear infinite; }
+
+/* ---------- Tokens ---------- */
+:host {
+  isolation: isolate; display:block; position:relative;
+
+  --bg:          #0b1020;
+  --panel:       #0f172a;
+  --glass:       rgba(255,255,255,.06);
+  --border:      rgba(255,255,255,.14);
+  --text:        #e5e7eb;
+  --muted:       #9aa4b2;
+
+  /* accents génériques */
+  --accent:   #6ee7ff;  /* cyan */
+  --accent-2: #a78bfa;  /* violet */
+  --accent-3: #22c55e;  /* green */
+  --rose:     #ef4444;
+
+  --radius:    18px;
+  --radius-lg: 22px;
+
+  --shadow-sm: 0 2px 8px rgba(0,0,0,.25);
+  --shadow-md: 0 16px 40px rgba(0,0,0,.45);
+}
+
+:host-context([data-theme='light']) {
+  --bg:    #f7f8fc;
+  --panel: #ffffff;
+  --glass: rgba(17,24,39,.06);
+  --border:#e5e7eb;
+  --text:  #111827;
+  --muted: #667085;
+  --accent:#2563eb;
+}
+
+/* ---------- Background ---------- */
+:host::before{
+  content:""; position:fixed; inset:0; z-index:-1;
+  background:
+    radial-gradient(1200px 700px at 20% -10%, rgba(110,231,255,.10), transparent 60%),
+    radial-gradient(1200px 800px at 120% 0%, rgba(124,58,237,.12), transparent 55%),
+    var(--bg);
+}
+
+/* ---------- Page container ---------- */
+.wrap-form{ min-height:100dvh; padding:20px; color:var(--text); }
+
+/* ---------- Top bar ---------- */
+.formbar{
+  position:sticky; top:0; z-index:5;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:12px; border:1px solid var(--border); border-radius:var(--radius-lg);
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+  backdrop-filter: blur(10px) saturate(1.15);
+  box-shadow: var(--shadow-sm);
+
+  &__title{
+    margin:0; display:flex; align-items:center; gap:10px;
+    font-size:1.6rem; font-weight:900;
+    i{
+      background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--accent-3));
+      -webkit-background-clip:text; background-clip:text;
+      -webkit-text-fill-color:transparent;
+      filter: drop-shadow(0 6px 14px rgba(110,231,255,.25));
+      animation: floatUp 2.2s ease-in-out infinite alternate;
+    }
+  }
+  &__actions{ display:inline-flex; gap:10px; flex-wrap:wrap; }
+}
+
+/* ---------- Buttons ---------- */
+.btn{
+  --ring: color-mix(in srgb, var(--accent) 30%, transparent);
+  display:inline-flex; align-items:center; gap:10px;
+  border:1px solid var(--border); background:var(--panel);
+  padding:10px 14px; border-radius:14px; font-weight:800; color:var(--text);
+  transition: transform .08s, box-shadow .2s, background-color .2s, border-color .2s, filter .2s;
+  i{ opacity:.95; }
+}
+.btn:hover{ transform:translateY(-1px); border-color:var(--ring); box-shadow:var(--shadow-md); }
+.btn:disabled{ opacity:.55; cursor:not-allowed; transform:none; }
+.btn--ghost{ border-style:dashed; color:var(--muted); }
+.btn--primary{
+  color:#fff; border-color:transparent;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent) 92%, #fff),
+    color-mix(in srgb, var(--accent) 70%, #000));
+}
+.btn--rose{
+  color:#ffe4e6; border-color: rgba(244,63,94,.35);
+  background: linear-gradient(180deg,#f43f5e33,#f43f5e1a);
+}
+
+/* ---------- Banners ---------- */
+.banner{
+  margin:14px 0 0; padding:10px 12px; border-radius:14px; border:1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+  display:flex; align-items:center; gap:10px; font-weight:700;
+}
+.banner--info{ color:#93c5fd; border-color: rgba(147,197,253,.35); }
+.banner--error{ color:#fecaca; border-color: rgba(239,68,68,.45); }
+
+/* =========================================================
+   GRILLE : 3 colonnes / 2 / 1 — sans modifier le HTML
+   On “aplatit” .stack pour que ses enfants .field
+   s’écoulent directement dans la grille parent.
+   ========================================================= */
+.form{ margin-top:14px; }
+.grid-2{
+  display:grid; gap:18px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.stack{ display: contents; } /* <= permet de répartir tous les labels .field sur la grille */
+
+@media (max-width: 1200px){
+  .grid-2{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px){
+  .grid-2{ grid-template-columns: 1fr; }
+}
+
+/* ---------- Row split (Status + Type) garde 2 colonnes si possible ---------- */
+.row-2{ display:grid; gap:14px; grid-template-columns: 1fr 1fr; }
+@media (max-width: 720px){ .row-2{ grid-template-columns: 1fr; } }
+
+/* ---------- Field card ---------- */
+.field{
+  --acc: var(--accent); /* accent par défaut */
+  display:grid; gap:8px;
+  padding:12px; border-radius:14px;
+  border:1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+  transition: border-color .2s, box-shadow .2s, transform .08s, background-color .2s;
+
+  &:hover{ transform: translateY(-1px); }
+  &:focus-within{
+    border-color: color-mix(in srgb, var(--acc) 45%, var(--border));
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 20%, transparent);
+    animation: glowBorder 1.2s ease 1;
+  }
+
+  .field__label{
+    display:flex; align-items:center; gap:8px;
+    color:var(--muted); font-weight:900; text-transform:uppercase; letter-spacing:.35px;
+    i{
+      /* la couleur d’icône sera réglée par champ via --iconA/--iconB */
+      background: linear-gradient(135deg, var(--iconA, var(--acc)), var(--iconB, #ffffff));
+      -webkit-background-clip:text; background-clip:text;
+      -webkit-text-fill-color:transparent;
+      filter: drop-shadow(0 6px 16px color-mix(in srgb, var(--iconA, var(--acc)) 40%, transparent));
+    }
+  }
+
+  input, select, textarea{
+    width:100%; border:0; outline:0;
+    border-radius:12px; padding:10px 12px;
+    background:var(--panel); color:var(--text); font-weight:700;
+    border:1px solid var(--border);
+    transition: border-color .2s, background-color .2s, color .2s;
+  }
+  textarea{ resize:vertical; min-height:96px; }
+
+  input::placeholder, textarea::placeholder{ color:#9aa4b2; font-weight:600; opacity:.9; }
+  .hint{ color:var(--muted); font-weight:700; }
+  .err { color:#fecaca; font-weight:800; }
+}
+
+/* ---------- Accents rapides ---------- */
+.accent-cyan   { --acc:#6ee7ff; }
+.accent-violet { --acc:#a78bfa; }
+.accent-amber  { --acc:#f59e0b; }
+.accent-emerald{ --acc:#10b981; }
+.accent-fuchsia{ --acc:#e879f9; }
+.accent-indigo { --acc:#6366f1; }
+.accent-sky    { --acc:#38bdf8; }
+.accent-slate  { --acc:#94a3b8; }
+
+/* ---------- ÉTAT invalide ---------- */
+.field.is-invalid,
+.ng-invalid.ng-touched{ border-color: rgba(239,68,68,.55); }
+.field.is-invalid input,
+.field.is-invalid select,
+.field.is-invalid textarea,
+.ng-invalid.ng-touched{ border-color: rgba(239,68,68,.45) !important; }
+
+/* ---------- Select ---------- */
+select{
+  appearance:none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg width='18' height='18' viewBox='0 0 20 20' fill='%239aa4b2' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 011.08 1.04l-4.25 4.25a.75.75 0 01-1.06 0L5.21 8.27a.75.75 0 01.02-1.06z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 12px center; padding-right:40px;
+}
+select:required:invalid{ color:#9aa4b2; font-weight:600; }
+option[value=""][disabled]{ display:none; }
+option{ color:var(--text); }
+
+/* ---------- Footer ---------- */
+.form__footer{ margin-top:16px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; }
+.muted{ color:var(--muted); }
+.error{ color:#fb7185; }
+
+/* =========================================================
+   COULEURS D’ICÔNES PAR CHAMP (via :has)
+   (si un navigateur ne supporte pas :has, on garde les accents par défaut)
+   ========================================================= */
+
+/* ID (idDisplay) */
+.field:has([formControlName="idDisplay"]){
+  --iconA:#94a3b8; --iconB:#e5e7eb;
+}
+
+/* Name */
+.field:has([formControlName="materialName"]){
+  --iconA:#60a5fa; --iconB:#93c5fd;
+}
+
+/* Description */
+.field:has([formControlName="description"]){
+  --iconA:#c084fc; --iconB:#f0abfc;
+}
+
+/* Process */
+.field:has([formControlName="processCode"]){
+  --iconA:#8b5cf6; --iconB:#a78bfa;
+}
+
+/* Manufacturer */
+.field:has([formControlName="manufacturer"]){
+  --iconA:#38bdf8; --iconB:#93c5fd;
+}
+
+/* Industry Sector */
+.field:has([formControlName="industrySector"]){
+  --iconA:#10b981; --iconB:#6ee7b7;
+}
+
+/* Procurement */
+.field:has([formControlName="procurementType"]){
+  --iconA:#f59e0b; --iconB:#fde68a;
+}
+
+/* UoM */
+.field:has([formControlName="baseUnitOfMeasurement"]){
+  --iconA:#06b6d4; --iconB:#67e8f9;
+}
+
+/* Status */
+.field:has([formControlName="materialStatus"]){
+  --iconA:#22c55e; --iconB:#86efac;
+}
+
+/* Type (désactivé) */
+.field:has([formControlName="materialType"]){
+  --iconA:#e879f9; --iconB:#f5d0fe;
+}
+
+/* ---------- Top bar success glow (optionnel) ---------- */
+:host-context(.saving-ok) .formbar{
+  box-shadow: 0 0 0 4px color-mix(in srgb, #10b981 18%, transparent), var(--shadow-sm);
+}
+
+
+/* ==== Alignement strict 2 colonnes + couleurs d’icônes par champ ==== */
+
+/* 1) Grille 2 colonnes globale */
+.grid-2{ display:grid; gap:18px; grid-template-columns: 1fr 1fr; }
+.stack, .row-2{ display: contents; } /* aplatit les wrappers */
+
+/* 2) Placement par colonne (grid-column) */
+.field:has([formControlName="idDisplay"]),
+.field:has([formControlName="materialName"]),
+.field:has([formControlName="description"]),
+.field:has([formControlName="manufacturer"]),
+.field:has([formControlName="processCode"]){
+  grid-column: 1;  /* colonne gauche */
+}
+
+.field:has([formControlName="industrySector"]),
+.field:has([formControlName="procurementType"]),
+.field:has([formControlName="baseUnitOfMeasurement"]),
+.field:has([formControlName="materialStatus"]),
+.field:has([formControlName="materialType"]){
+  grid-column: 2;  /* colonne droite */
+}
+
+/* 3) Ordonnancement (paire par paire = mêmes rangées) */
+.field:has([formControlName="idDisplay"])               { order: 1; }
+.field:has([formControlName="industrySector"])          { order: 2; }
+.field:has([formControlName="materialName"])            { order: 3; }
+.field:has([formControlName="procurementType"])         { order: 4; }
+.field:has([formControlName="description"])             { order: 5; }
+.field:has([formControlName="baseUnitOfMeasurement"])   { order: 6; }
+.field:has([formControlName="manufacturer"])            { order: 7; }
+.field:has([formControlName="materialStatus"])          { order: 8; }
+.field:has([formControlName="processCode"])             { order: 9; }
+.field:has([formControlName="materialType"])            { order:10; }
+
+/* 4) Couleurs d’icônes par champ (dégradés) */
+.field:has([formControlName="idDisplay"])              { --iconA:#94a3b8; --iconB:#e5e7eb; }
+.field:has([formControlName="materialName"])           { --iconA:#60a5fa; --iconB:#93c5fd; }
+.field:has([formControlName="description"])            { --iconA:#c084fc; --iconB:#f0abfc; }
+.field:has([formControlName="processCode"])            { --iconA:#8b5cf6; --iconB:#a78bfa; }
+.field:has([formControlName="manufacturer"])           { --iconA:#38bdf8; --iconB:#93c5fd; }
+.field:has([formControlName="industrySector"])         { --iconA:#10b981; --iconB:#6ee7b7; }
+.field:has([formControlName="procurementType"])        { --iconA:#f59e0b; --iconB:#fde68a; }
+.field:has([formControlName="baseUnitOfMeasurement"])  { --iconA:#06b6d4; --iconB:#67e8f9; }
+.field:has([formControlName="materialStatus"])         { --iconA:#22c55e; --iconB:#86efac; }
+.field:has([formControlName="materialType"])           { --iconA:#e879f9; --iconB:#f5d0fe; }
+
+/* 5) Accessoires : mêmes hauteurs visuelles */
+.field textarea{ min-height: 110px; } /* évite une rangée trop “plate” à gauche quand la textarea est courte */
+
+/* 6) Mobile : repasse en une colonne */
+@media (max-width: 720px){
+  .grid-2{ grid-template-columns: 1fr; }
+  .field{ order: initial; grid-column: auto; } /* flux naturel en mobile */
+}
+
+/* ==== Champs dans les boxes paires (intérieur de .field en 2 colonnes) ==== */
+
+/* Structure interne en 2 colonnes: label | contrôle */
+.field{
+  display: grid;
+  grid-template-columns: 220px 1fr;   /* ajuste 220px selon ton goût */
+  align-items: center;
+  gap: 10px 14px;                     /* row-gap | col-gap */
+}
+
+/* Colonne 1: le label */
+.field > .field__label{
+  grid-column: 1;
+  margin: 0;
+  align-self: center;
+  white-space: nowrap;                 /* évite un retour à la ligne du label */
+}
+
+/* Colonne 2: les contrôles de saisie */
+.field > .ctrl,
+.field > input,
+.field > select,
+.field > textarea{
+  grid-column: 2;
+}
+
+/* Les messages (hint/erreur) côté contrôle, donc en colonne 2 */
+.field > .hint,
+.field > .err{
+  grid-column: 2;
+}
+
+/* Les textarea doivent s’aligner en haut (sinon centre vertical) */
+.field > textarea,
+.field > .ctrl:has(textarea){
+  align-self: start;
+}
+
+/* Empêche tout débordement visuel des champs hors de la box parent */
+.field > .ctrl,
+.field > input,
+.field > select,
+.field > textarea{
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Responsive: sur mobile, repasse label au-dessus du champ */
+@media (max-width: 720px){
+  .field{
+    grid-template-columns: 1fr;
+  }
+  .field > .field__label,
+  .field > .ctrl,
+  .field > input,
+  .field > select,
+  .field > textarea,
+  .field > .hint,
+  .field > .err{
+    grid-column: 1;
+  }
+}
+
+/* === FIX: les champs restent strictement DANS la box .field === */
+
+/* 1) grille interne safe: label | champ  (la 2e colonne ne déborde jamais) */
+.field{
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); /* ← important: minmax(0,1fr) */
+  align-items: start;
+  gap: 10px 14px;
+
+  /* clip tout ce qui dépasserait (ombres, arrondis) */
+  overflow: hidden; 
+  position: relative;
+}
+
+/* 2) éviter tout débordement de contenu des items grid */
+.field > *{ min-width: 0; }
+.field > .ctrl{ min-width: 0; width: 100%; }
+
+/* 3) colonnes */
+.field > .field__label{ grid-column: 1; margin: 0; white-space: nowrap; align-self: center; }
+.field > .ctrl,
+.field > input,
+.field > select,
+.field > textarea{ grid-column: 2; }
+
+/* 4) style des contrôles : bien “dans” la carte (pas bord à bord) */
+.field > .ctrl,
+.field > input,
+.field > select,
+.field > textarea{
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 12px;
+  padding: 10px 12px;
+
+  /* fond légèrement différent pour montrer l’imbrication */
+  background: color-mix(in srgb, var(--panel) 88%, #ffffff 12%);
+  border: 1px solid var(--border);
+}
+
+/* 5) textarea : pas d’élasticité horizontale qui casse la box */
+.field > textarea{ resize: vertical; min-height: 110px; }
+
+/* 6) cas du wrapper .ctrl.select (ton <select> dans un div.ctrl) */
+.field .ctrl.select{ min-width: 0; }
+.field .ctrl.select > select{ width: 100%; }
+
+/* 7) mobile: label au-dessus du champ, toujours sans débordement */
+@media (max-width: 720px){
+  .field{
+    grid-template-columns: 1fr;
+  }
+  .field > .field__label,
+  .field > .ctrl,
+  .field > input,
+  .field > select,
+  .field > textarea,
+  .field > .hint,
+  .field > .err{
+    grid-column: 1;
+  }
+}

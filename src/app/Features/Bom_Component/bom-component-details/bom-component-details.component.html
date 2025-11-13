@@ -1,0 +1,194 @@
+<!-- Confirm delete modal -->
+<div class="modal" *ngIf="confirmOpen()">
+  <div class="modal__backdrop" (click)="cancelDelete()"></div>
+
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <header class="modal__header">
+      <h3 id="delTitle">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        Delete BOM Component?
+      </h3>
+    </header>
+
+    <p class="modal__text">
+      Are you sure you want to delete
+      <strong>{{ item()?.componentNumber }}</strong>
+      (ID {{ id() }})? This action cannot be undone.
+    </p>
+
+    <p *ngIf="deleteError()" class="banner banner--error">
+      <i class="fa-regular fa-circle-xmark"></i> {{ deleteError() }}
+    </p>
+
+    <footer class="modal__actions">
+      <button class="btn btn--ghost" type="button" (click)="cancelDelete()" [disabled]="deleting()">Cancel</button>
+
+      <button class="btn btn--danger" type="button" (click)="confirmDelete()" [disabled]="deleting()">
+        <i class="fa-solid fa-trash-can"></i>
+        <ng-container *ngIf="!deleting(); else delSpin">Delete</ng-container>
+        <ng-template #delSpin>
+          <span><i class="fa-solid fa-spinner animate-spin"></i> Deleting…</span>
+        </ng-template>
+      </button>
+    </footer>
+  </div>
+</div>
+
+<!-- Details -->
+<section class="wrap-detail" [style.--accent-card]="accentFor(item())">
+  <!-- neon header / breadcrumb style -->
+  <header class="toolbar">
+    <div class="toolbar__left">
+      <span class="crumb">
+        <i class="fa-solid fa-diagram-project"></i>
+        Components
+      </span>
+      <i class="fa-solid fa-chevron-right sep"></i>
+      <h2 class="title">
+        <i class="fa-solid fa-microchip"></i>
+        {{ title() }}
+      </h2>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn--ghost" type="button" (click)="back()">
+        <i class="fa-solid fa-arrow-left-long"></i> Back
+      </button>
+
+      <a class="btn btn--primary" [routerLink]="['/edit-bom-components', id()]">
+        <i class="fa-solid fa-pen-to-square"></i> Update
+      </a>
+
+      <button class="btn btn--danger" type="button" (click)="askDelete()" [disabled]="loading()">
+        <i class="fa-solid fa-trash-can"></i> Delete
+      </button>
+    </div>
+  </header>
+
+  <!-- states -->
+  <p *ngIf="loading()" class="state">
+    <i class="fa-solid fa-spinner animate-spin"></i> Loading…
+  </p>
+  <p *ngIf="!loading() && error()" class="state state--error">
+    <i class="fa-regular fa-circle-xmark"></i> {{ error() }}
+  </p>
+
+  <!-- content -->
+  <article *ngIf="!loading() && !error() && item() as c" class="card" [attr.data-type]="'component'">
+    <header class="card__header">
+      <div class="head__left">
+        <h3 class="card__title">
+          <i class="fa-solid fa-microchip"></i>
+          {{ c.componentNumber }}
+        </h3>
+        <p class="subtitle">
+          <i class="fa-solid fa-sitemap"></i>
+          Belongs to Bill Of Material : <strong>{{ c.bomHeaderNumber }}</strong>
+        </p>
+      </div>
+
+      <div class="card__actions">
+        <span class="chip chip--seq" title="Sequence">
+          <i class="fa-solid fa-list-ol"></i> {{ c.sequence }}
+        </span>
+        <span class="chip chip--qty" title="Gross Quantity (incl. scrap)">
+          <i class="fa-solid fa-weight-scale"></i>
+          {{ c.grossQuantity | number:'1.0-4' }}
+        </span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- left column: meta list -->
+      <ul class="meta">
+        <li class="meta__row meta--id">
+          <i class="fa-solid fa-fingerprint meta__icon"></i>
+          <span class="meta__label">ID</span>
+          <span class="meta__value">{{ c.id }}</span>
+        </li>
+
+        <li class="meta__row meta--mat">
+          <i class="fa-solid fa-box-open meta__icon"></i>
+          <span class="meta__label">Material</span>
+          <span class="meta__value">
+            <span class="pill">{{ c.material?.name || c.materialName || '—' }}</span>
+          </span>
+        </li>
+
+        <li class="meta__row meta--uom">
+          <i class="fa-solid fa-ruler meta__icon"></i>
+          <span class="meta__label">Unit Of Measure</span>
+          <span class="meta__value">
+            <span class="pill pill--uom">{{ c.uomLabel }}</span>
+          </span>
+        </li>
+
+        <li class="meta__row meta--qty">
+          <i class="fa-solid fa-scale-balanced meta__icon"></i>
+          <span class="meta__label">Net Quantity</span>
+          <span class="meta__value">{{ c.quantity | number:'1.0-4' }}</span>
+        </li>
+
+        <li class="meta__row meta--scrap">
+          <i class="fa-solid fa-scissors meta__icon"></i>
+          <span class="meta__label">Scrap %</span>
+          <span class="meta__value">{{ c.scrapPct | number:'1.0-2' }}</span>
+        </li>
+
+        <li class="meta__row meta--sub">
+          <i class="fa-solid fa-layer-group meta__icon"></i>
+          <span class="meta__label">Sub Component</span>
+          <span class="meta__value">{{ c.subComponentNumber || '—' }}</span>
+        </li>
+
+        <li class="meta__row meta--desc">
+          <i class="fa-regular fa-note-sticky meta__icon"></i>
+          <span class="meta__label">Description</span>
+          <span class="meta__value">{{ c.description || '—' }}</span>
+        </li>
+
+        <li class="meta__row meta--created">
+          <i class="fa-regular fa-calendar-plus meta__icon"></i>
+          <span class="meta__label">Created</span>
+          <span class="meta__value">
+            {{ c.createdAt | date:'yyyy-MM-dd HH:mm' }}
+            <span class="sep">•</span>
+            {{ c.createdBy || '—' }}
+          </span>
+        </li>
+
+        <li class="meta__row meta--updated">
+          <i class="fa-solid fa-clock-rotate-left meta__icon"></i>
+          <span class="meta__label">Last Modified</span>
+          <span class="meta__value">
+            {{ c.updatedAt | date:'yyyy-MM-dd HH:mm' }}
+            <span class="sep">•</span>
+            {{ c.updatedBy || '—' }}
+          </span>
+        </li>
+      </ul>
+
+      <!-- right column: highlight card -->
+      <aside class="side">
+        <div class="stat">
+          <div class="stat__icon">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+          <div class="stat__body">
+            <h4 class="stat__title">Quick facts</h4>
+            <ul>
+              <li><i class="fa-regular fa-star"></i> Display: {{ c.display }}</li>
+              <li><i class="fa-regular fa-square-check"></i> Unit of Measure: {{ c.uomLabel }}</li>
+              <li><i class="fa-solid fa-percent"></i> Gross: {{ c.grossQuantity | number:'1.0-4' }}</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="hint">
+          <i class="fa-solid fa-lightbulb"></i>
+          Tip: hover rows to reveal a subtle glow; the card accent adapts based on material/parent.
+        </div>
+      </aside>
+    </div>
+  </article>
+</section>

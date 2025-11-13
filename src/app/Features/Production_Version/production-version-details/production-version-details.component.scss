@@ -1,0 +1,846 @@
+/* =========================================================
+   Production Version – Modern Glass UI
+   ========================================================= */
+
+/* -------- Design tokens -------- */
+:host {
+  --bg: #000000;
+  --surface: rgba(0, 0, 0, 0.8);
+  --surface-2: rgba(0, 0, 0, 0.6);
+  --ink: #d6dfe7;
+  --muted: #feffff;
+  
+  /* accents */
+  --primary: #3b82f6;
+  --teal: #14b8a6;
+  --cyan: #06b6d4;
+  --violet: #8b5cf6;
+  --amber: #f59e0b;
+  --rose: #ef4444;
+  --emerald: #10b981;
+  
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  
+  /* glass effect */
+  --backdrop-blur: blur(12px);
+  --backdrop-brightness: brightness(1.1);
+}
+
+/* Background */
+:host::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: 
+    radial-gradient(ellipse at top left, rgba(56, 189, 248, 0.15), transparent 50%),
+    radial-gradient(ellipse at bottom right, rgba(139, 92, 246, 0.15), transparent 50%),
+    linear-gradient(135deg, #5a4ba4, #043173);
+}
+
+/* -------- Page wrapper -------- */
+.wrap-detail {
+  min-height: 100svh;
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* -------- Toolbar -------- */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  border-radius: var(--radius-xl);
+  background: rgba(30, 41, 59, 0.6);
+  backdrop-filter: var(--backdrop-blur);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: var(--shadow-lg);
+  margin-bottom: 24px;
+}
+
+.toolbar__left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+}
+
+.btn--icon {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--ink);
+  transition: all 0.2s ease;
+}
+
+.btn--icon:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-1px);
+}
+
+.title-group {
+  flex: 1;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.crumb {
+  font-size: 0.875rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.crumb.current {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sep {
+  opacity: 0.4;
+  font-size: 0.75rem;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* -------- Buttons -------- */
+.btn, .btn--primary, .btn--danger, .btn--ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn--primary {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.btn--danger {
+  background: var(--rose);
+  color: white;
+  border-color: var(--rose);
+}
+
+.btn--ghost {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.2);
+  color: var(--muted);
+}
+
+/* -------- States -------- */
+.state {
+  padding: 16px;
+  border-radius: var(--radius);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.state--loading {
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  color: var(--primary);
+}
+
+.state--error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  color: var(--rose);
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* -------- Card -------- */
+.card {
+  background: rgba(30, 41, 59, 0.6);
+  backdrop-filter: var(--backdrop-blur);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+  overflow: hidden;
+}
+
+.card__header {
+  padding: 24px;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.05));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.header__main {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.identity {
+  flex: 1;
+}
+
+.pv-code {
+  margin: 0 0 8px 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.identity__meta {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.id-badge {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-badge {
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status--active {
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--emerald);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.status--inactive {
+  background: rgba(148, 163, 184, 0.2);
+  color: var(--muted);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.chip--validity {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.chip--validity[data-status="active"] {
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--emerald);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.chip--validity[data-status="future"] {
+  background: rgba(59, 130, 246, 0.2);
+  color: var(--primary);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.chip--validity[data-status="expired"] {
+  background: rgba(239, 68, 68, 0.2);
+  color: var(--rose);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.relationships {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.relationship {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.relationship i {
+  color: var(--primary);
+  font-size: 1.25rem;
+}
+
+.relationship__info {
+  display: flex;
+  flex-direction: column;
+}
+
+.relationship__label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.relationship__value {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* -------- Card Content -------- */
+.card__content {
+  padding: 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.content__column {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.info-section {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+.section-title {
+  margin: 0 0 16px 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title i {
+  color: var(--primary);
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.info-item.full-width {
+  grid-column: 1 / -1;
+}
+
+.info-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.info-value {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Validity section */
+.validity-info {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.date-range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.date-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.date-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.date-value {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.validity-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.stat-value {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Factors section */
+.factors-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.factor-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);
+}
+
+.factor-item i {
+  color: var(--teal);
+  font-size: 1rem;
+}
+
+.factor-label {
+  flex: 1;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.factor-value {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--teal);
+}
+
+/* Metadata section */
+.metadata {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.meta-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.meta-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.meta-label {
+  font-size: 0.875rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.meta-value {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: right;
+}
+
+.meta-value small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: 2px;
+}
+
+/* Facts section */
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fact-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(55, 2, 231, 0.05);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+}
+
+.fact-item i {
+  color: var(--amber);
+}
+
+/* Card footer */
+.card__footer {
+  padding: 20px 24px;
+  background: rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.hint i {
+  color: var(--amber);
+}
+
+/* -------- Modal -------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: block;
+}
+
+.modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(4px);
+  animation: modalFade 0.2s ease-out both;
+}
+
+.modal__panel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(480px, calc(100% - 32px));
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: var(--surface);
+  backdrop-filter: var(--backdrop-blur);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: var(--shadow-xl);
+  animation: modalPop 0.2s ease-out both;
+  display: flex;
+}
+
+.modal__icon {
+  padding: 24px;
+  background: rgba(245, 158, 11, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal__icon i {
+  font-size: 1.5rem;
+  color: var(--amber);
+}
+
+.modal__content {
+  flex: 1;
+  padding: 24px;
+}
+
+.modal__header {
+  margin-bottom: 12px;
+}
+
+.modal__header h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.modal__text {
+  margin: 0 0 20px 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.banner {
+  padding: 12px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.banner--error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  color: var(--rose);
+}
+
+.modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+@keyframes modalFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalPop {
+  from {
+    transform: translate(-50%, -48%) scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+}
+
+/* -------- Responsive -------- */
+@media (max-width: 1024px) {
+  .card__content {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .wrap-detail {
+    padding: 16px;
+  }
+  
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  
+  .toolbar__left {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  
+  .relationships {
+    grid-template-columns: 1fr;
+  }
+  
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .date-range {
+    grid-template-columns: 1fr;
+  }
+  
+  .modal__panel {
+    flex-direction: column;
+  }
+  
+  .modal__icon {
+    padding: 16px;
+  }
+}
+
+
+/* ==== FIX modal overflow / wrapping ==== */
+
+/* 1) fixe une largeur à la colonne icône (si tu gardes display:flex) */
+.modal__icon{
+  flex: 0 0 72px;           /* largeur fixe ~72px */
+  max-width: 96px;
+}
+
+/* 2) permettre au contenu de rétrécir dans un flex container */
+.modal__content{
+  min-width: 0;             /* IMPORTANT avec flex */
+  max-height: 75vh;         /* évite la coupe verticale */
+  overflow: auto;           /* scroll interne si besoin */
+}
+
+/* 3) forcer la casse des chaînes longues (IDs, codes, etc.) */
+.modal__text,
+.modal__text strong,
+.banner,
+.relationship__value,
+.info-value {
+  overflow-wrap: anywhere;  /* CSS moderne pour casser "n'importe où" */
+  word-break: break-word;   /* fallback */
+  hyphens: auto;
+}
+
+/* 4) sécurité largeur globale du panel sur petits écrans */
+.modal {
+  padding: 16px;            /* laisse de la marge interne au viewport */
+}
+.modal__panel{
+  width: min(520px, 100%);
+}
+
+/* 5) option : grille au lieu de flex (encore plus robuste)
+   -> décommente ces 3 règles et enlève le flex du panel si tu préfères
+*/
+/*
+.modal__panel{
+  display: grid !important;
+  grid-template-columns: 88px minmax(0,1fr);  // icône fixe + contenu qui peut rétrécir
+}
+.modal__icon{ flex: initial; }  // ne plus utiliser le flex fixé ci-dessus
+.modal__content{ min-width: 0; }
+*/
+
+/* 6) boutons : empêchez qu’ils soient masqués si beaucoup de texte */
+.modal__actions{
+  position: sticky;         /* reste visible quand ça scrolle */
+  bottom: 0;
+  background: inherit;
+  padding-top: 12px;
+}
+
+
+/* ===================== ICON & QUICK FACTS THEME PATCH ===================== */
+/* --- 1) Nouvelles variables (change-les ici seulement) --- */
+:host{
+  /* Icônes par section (tu peux mettre ce que tu veux) */
+  --icon-rel:        #22d3ee; /* icônes des "relationships" (Material/BOM/Routing/Plant) */
+  --icon-section:    #60a5fa; /* icônes des titres de section */
+  --icon-factor:     #34d399; /* icônes dans "Conversion Factors" */
+  --icon-validity:   #a78bfa; /* icône calendrier dans la chip Validity */
+  --icon-hint:       #facc15; /* ampoule de la hint */
+  --icon-modal:      #f59e0b; /* triangle warning du modal */
+  --icon-toolbar:    #93c5fd; /* flèche Back / petites icônes toolbar */
+  --icon-button:     currentColor; /* icônes dans les boutons (hérite du texte du bouton) */
+
+  /* Quick Facts (texte & icône) */
+  --facts-ink:       #e5e7eb;  /* texte normal */
+  --facts-strong:    #ffffff;  /* <strong> */
+  --facts-icon:      #f59e0b;  /* icône à gauche de chaque fact */
+}
+
+/* --- 2) Application des couleurs d’icônes par zones --- */
+.toolbar i { color: var(--icon-toolbar); }
+.btn--icon i, .btn i { color: var(--icon-button); }
+
+.relationship i { color: var(--icon-rel); }              /* cards Material/BOM/Routing/Plant */
+.section-title i { color: var(--icon-section); }         /* titres "Configuration", "Lot Sizes", etc. */
+.factor-item i { color: var(--icon-factor); }            /* icônes dans Factors */
+.chip--validity i { color: var(--icon-validity); }       /* icône calendrier dans la chip */
+.hint i { color: var(--icon-hint); }                     /* ampoule */
+.modal__icon i { color: var(--icon-modal); }             /* triangle warning modal */
+
+/* Si tu veux AUSSI recolorer les petits pictos du header relationships: */
+/* .relationship { border-color: color-mix(in srgb, var(--icon-rel) 30%, transparent); } */
+
+/* --- 3) Quick Facts : couleurs du texte --- */
+.facts { color: var(--facts-ink); }
+.facts .fact-item { color: inherit; }
+.facts .fact-item span { color: inherit; }
+.facts .fact-item strong { color: var(--facts-strong); }
+.facts .fact-item i { color: var(--facts-icon); }        /* remplace le var(--amber) par ta couleur */
+
+/* (Option) si tu veux accentuer la ligne Quick Facts entière */
+.info-section:has(.facts) {
+  /* ex. un léger liseré basé sur la couleur d’icône des facts */
+  border-color: color-mix(in srgb, var(--facts-icon) 30%, transparent);
+}

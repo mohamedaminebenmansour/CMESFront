@@ -1,0 +1,143 @@
+<section class="wrap-form">
+  <!-- Header -->
+  <header class="formbar" [attr.aria-busy]="loading() ? 'true' : 'false'">
+    <h2 class="formbar__title">
+      <i class="fa-solid fa-layer-group"></i>
+      {{ title() }}
+    </h2>
+
+    <div class="formbar__actions">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+
+      <button class="btn btn--rose" type="button" (click)="reset()" [disabled]="loading() || form.pending">
+        <i class="fa-solid fa-eraser"></i> Reset
+      </button>
+
+      <button class="btn btn--primary" type="button" (click)="save()"
+              [disabled]="loading() || form.invalid || form.pending">
+        <i class="fa-solid" [ngClass]="(loading() || form.pending) ? 'fa-spinner animate-spin' : 'fa-floppy-disk'"></i>
+        <span *ngIf="!(loading() || form.pending); else savingTpl">Create</span>
+        <ng-template #savingTpl>Saving…</ng-template>
+      </button>
+    </div>
+  </header>
+
+  <!-- Global errors -->
+  <div class="banner banner--error" *ngIf="submitted && form.invalid">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <div>
+      <strong>Please review the form:</strong>
+      <ul style="margin:6px 0 0 18px; padding:0;">
+        <li *ngFor="let m of globalErrors">{{ m }}</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <form class="form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="formcard formcard--wide" data-ribbon="Role">
+      <div class="grid-2">
+        <!-- LEFT -->
+        <div class="stack">
+          <!-- Role Name -->
+          <label class="field embedded accent-teal"
+                 [class.is-invalid]="hasErr('roleName') || form.get('roleName')?.errors?.['roleTaken']">
+            <span class="field__label"><i class="fa-solid fa-id-badge"></i> Role name</span>
+            <input type="text" formControlName="roleName" maxlength="100" placeholder="e.g. MES Administrator" />
+            <div class="err" *ngIf="form.get('roleName')?.errors?.['required'] && (submitted || touched('roleName'))">
+              Role name is required.
+            </div>
+            <div class="err" *ngIf="form.get('roleName')?.errors?.['maxlength']">Max length is 100.</div>
+            <div class="err" *ngIf="form.get('roleName')?.errors?.['roleTaken']">
+              A role with this name already exists.
+            </div>
+          </label>
+
+          <!-- Code -->
+          <label class="field embedded accent-amber" [class.is-invalid]="hasErr('code')">
+            <span class="field__label"><i class="fa-solid fa-tag"></i> Code</span>
+            <input type="text" formControlName="code" maxlength="64" placeholder="e.g. MES_ADMIN" />
+            <div class="err" *ngIf="form.get('code')?.errors?.['required'] && (submitted || touched('code'))">
+              Code is required.
+            </div>
+            <div class="err" *ngIf="form.get('code')?.errors?.['maxlength']">Max length is 64.</div>
+            <div class="err" *ngIf="form.get('code')?.errors?.['pattern']">
+              Only A–Z, 0–9, dot, underscore or hyphen (2–64).
+            </div>
+          </label>
+
+          <!-- Display Name -->
+          <label class="field embedded accent-violet" [class.is-invalid]="hasErr('displayName')">
+            <span class="field__label"><i class="fa-solid fa-heading"></i> Display name</span>
+            <input type="text" formControlName="displayName" maxlength="128" placeholder="UI label (optional)" />
+            <div class="err" *ngIf="form.get('displayName')?.errors?.['maxlength']">Max length is 128.</div>
+          </label>
+
+          <!-- Description -->
+          <label class="field embedded accent-sand" [class.is-invalid]="hasErr('description')">
+            <span class="field__label"><i class="fa-solid fa-align-left"></i> Description</span>
+            <textarea formControlName="description" rows="3" maxlength="250"
+                      placeholder="Short description (≤ 250 chars)"></textarea>
+            <div class="err" *ngIf="form.get('description')?.errors?.['required'] && (submitted || touched('description'))">
+              Description is required.
+            </div>
+            <div class="err" *ngIf="form.get('description')?.errors?.['maxlength']">Max length is 250.</div>
+          </label>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="stack">
+          <!-- Color -->
+          <label class="field embedded accent-cyan" [class.is-invalid]="hasErr('colorHex')">
+            <span class="field__label"><i class="fa-solid fa-paint-roller"></i> Color</span>
+            <input type="text" formControlName="colorHex" maxlength="9" placeholder="#2563EB or #FFF (optional)" />
+            <div class="err" *ngIf="form.get('colorHex')?.errors?.['pattern']">
+              Must be a HEX color like #2563EB or #FFF.
+            </div>
+          </label>
+
+          <!-- Flags -->
+          <div class="row-2">
+            <label class="field embedded accent-emerald">
+              <span class="field__label"><i class="fa-solid fa-toggle-on"></i> Active</span>
+              <div class="ctrl"><input type="checkbox" formControlName="isActive" /></div>
+            </label>
+
+            <label class="field embedded accent-amber">
+              <span class="field__label"><i class="fa-solid fa-shield-halved"></i> System</span>
+              <div class="ctrl"><input type="checkbox" formControlName="isSystem" /></div>
+            </label>
+          </div>
+
+          <!-- Notes -->
+          <label class="field embedded accent-cyan" [class.is-invalid]="hasErr('notes')">
+            <span class="field__label"><i class="fa-solid fa-circle-info"></i> Notes</span>
+            <textarea formControlName="notes" rows="3" maxlength="512" placeholder="Admin-only notes"></textarea>
+            <div class="err" *ngIf="form.get('notes')?.errors?.['maxlength']">Max length is 512.</div>
+          </label>
+
+          <div class="field embedded">
+            <span class="field__label"><i class="fa-solid fa-lightbulb"></i> Tips</span>
+            <small class="hint">
+              • <strong>Role name</strong> must be unique (checked async).<br>
+              • <strong>Code</strong> auto-fills from Role name; you can edit it.<br>
+              • <strong>System</strong> roles are protected from rename/delete.
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="form__footer">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+      <button class="btn btn--primary" type="submit" [disabled]="loading() || form.invalid || form.pending">
+        <i class="fa-solid fa-floppy-disk"></i> Create
+      </button>
+    </div>
+  </form>
+</section>

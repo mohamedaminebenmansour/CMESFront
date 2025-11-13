@@ -1,0 +1,269 @@
+<div class="signup-container">
+  <!-- Logo Coficab -->
+  <div class="logo-section">
+    <div class="logo">
+      <img src="assets/images/coficab-logo.png" alt="Coficab Logo" class="logo-img" />
+    </div>
+    <p class="welcome-text">Create your account to get started</p>
+  </div>
+
+  <!-- Formulaire d'inscription -->
+  <form class="signup-form" [formGroup]="signupForm" (ngSubmit)="onSubmit()">
+    <!-- Section Avatar -->
+    <div class="avatar-section">
+      <div class="avatar-upload">
+        <div class="avatar-preview" [class.has-image]="avatarPreview">
+          <img *ngIf="avatarPreview" [src]="avatarPreview" alt="Avatar preview" class="avatar-img" />
+          <i *ngIf="!avatarPreview" class="fa-solid fa-user-plus"></i>
+        </div>
+        <label class="upload-btn">
+          <input type="file" accept="image/*" (change)="onFileSelected($event)" hidden />
+          <i class="fa-solid fa-camera"></i>
+          Choose Photo
+        </label>
+      </div>
+    </div>
+
+    <!-- Informations personnelles -->
+    <div class="form-section">
+      <h3><i class="fa-solid fa-user"></i> Personal Information</h3>
+
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label for="fullName">Full Name *</label>
+          <input
+            id="fullName"
+            type="text"
+            formControlName="fullName"
+            placeholder="Enter your full name"
+            [class.error]="showError('fullName')"
+          />
+          <div class="error-message" *ngIf="showError('fullName')">
+            {{ getError('fullName') }}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="userName">Username *</label>
+          <input
+            id="userName"
+            type="text"
+            formControlName="userName"
+            placeholder="Choose a username"
+            [class.error]="showError('userName')"
+          />
+          <div class="error-message" *ngIf="showError('userName')">
+            {{ getError('userName') }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email *</label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="your.email@example.com"
+            [class.error]="showError('email')"
+          />
+          <div class="error-message" *ngIf="showError('email')">
+            {{ getError('email') }}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="phoneNumber">Phone Number</label>
+          <input
+            id="phoneNumber"
+            type="tel"
+            formControlName="phoneNumber"
+            placeholder="+1 234 567 890"
+            [class.error]="showError('phoneNumber')"
+          />
+          <div class="error-message" *ngIf="showError('phoneNumber')">
+            {{ getError('phoneNumber') }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="dateOfBirth">Date of Birth</label>
+          <input
+            id="dateOfBirth"
+            type="date"
+            formControlName="dateOfBirth"
+            [class.error]="showError('dateOfBirth')"
+          />
+          <div class="error-message" *ngIf="showError('dateOfBirth')">
+            {{ getError('dateOfBirth') }}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Gender</label>
+          <div class="gender-options">
+            <label class="radio-option">
+              <input type="radio" formControlName="isMale" [value]="true" />
+              <span class="radio-custom"></span>
+              Male
+            </label>
+            <label class="radio-option">
+              <input type="radio" formControlName="isMale" [value]="false" />
+              <span class="radio-custom"></span>
+              Female
+            </label>
+            <label class="radio-option">
+              <input type="radio" formControlName="isMale" [value]="null" />
+              <span class="radio-custom"></span>
+              Prefer not to say
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Informations professionnelles -->
+    <div class="form-section">
+      <h3><i class="fa-solid fa-briefcase"></i> Professional Information</h3>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="employeeCode">Employee Code</label>
+          <input
+            id="employeeCode"
+            type="text"
+            formControlName="employeeCode"
+            placeholder="Enter your employee code"
+            [class.error]="showError('employeeCode')"
+          />
+          <div class="error-message" *ngIf="showError('employeeCode')">
+            {{ getError('employeeCode') }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="country">Country</label>
+          <input
+            id="country"
+            type="text"
+            formControlName="country"
+            placeholder="Your country"
+            [class.error]="showError('country')"
+          />
+          <div class="error-message" *ngIf="showError('country')">
+            {{ getError('country') }}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group full-width">
+        <label for="address">Address</label>
+        <textarea
+          id="address"
+          formControlName="address"
+          placeholder="Enter your full address"
+          rows="3"
+          [class.error]="showError('address')"
+        ></textarea>
+        <div class="error-message" *ngIf="showError('address')">
+          {{ getError('address') }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Sécurité -->
+    <div class="form-section">
+      <h3><i class="fa-solid fa-lock"></i> Security</h3>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="password">Password *</label>
+          <input
+            id="password"
+            [type]="showPassword ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="Create a strong password"
+            [class.error]="showError('password')"
+          />
+          <button type="button" class="password-toggle" (click)="togglePasswordVisibility()">
+            <i [class]="showPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"></i>
+          </button>
+          <div class="error-message" *ngIf="showError('password')">
+            {{ getError('password') }}
+          </div>
+
+          <!-- ✅ Checklist des règles Identity -->
+          
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password *</label>
+          <input
+            id="confirmPassword"
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            formControlName="confirmPassword"
+            placeholder="Repeat your password"
+            [class.error]="showError('confirmPassword')"
+          />
+          <button type="button" class="password-toggle" (click)="toggleConfirmPasswordVisibility()">
+            <i [class]="showConfirmPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"></i>
+          </button>
+          <div class="error-message" *ngIf="showError('confirmPassword')">
+            {{ getError('confirmPassword') }}
+          </div>
+        </div>
+      </div>
+
+      <!-- ✅ Checklist des règles Identity -->
+<div class="password-rules" *ngIf="signupForm.get('password')?.value">
+  <small class="rule" [class.valid]="pwdRules.len">
+    <i class="fa-solid" [class.fa-check]="pwdRules.len" [class.fa-xmark]="!pwdRules.len"></i>
+    At least {{minLen}} characters
+  </small>
+  <small class="rule" [class.valid]="pwdRules.lower">
+    <i class="fa-solid" [class.fa-check]="pwdRules.lower" [class.fa-xmark]="!pwdRules.lower"></i>
+    Lowercase letter
+  </small>
+  <small class="rule" [class.valid]="pwdRules.upper">
+    <i class="fa-solid" [class.fa-check]="pwdRules.upper" [class.fa-xmark]="!pwdRules.upper"></i>
+    Uppercase letter
+  </small>
+  <small class="rule" [class.valid]="pwdRules.digit">
+    <i class="fa-solid" [class.fa-check]="pwdRules.digit" [class.fa-xmark]="!pwdRules.digit"></i>
+    Number
+  </small>
+  <small class="rule" [class.valid]="pwdRules.special">
+    <i class="fa-solid" [class.fa-check]="pwdRules.special" [class.fa-xmark]="!pwdRules.special"></i>
+    Special character
+  </small>
+</div>
+
+      <!-- Jauge de force -->
+      <div class="password-strength" *ngIf="signupForm.get('password')?.value">
+        <div class="strength-bar">
+          <div class="strength-fill" [class]="getPasswordStrengthClass()"></div>
+        </div>
+        <span class="strength-text">{{ getPasswordStrengthText() }}</span>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="loading || !signupForm.valid">
+        <i class="fa-solid fa-user-plus" *ngIf="!loading"></i>
+        <i class="fa-solid fa-spinner fa-spin" *ngIf="loading"></i>
+        {{ loading ? 'Creating Account...' : 'Create Account' }}
+      </button>
+
+      <p class="login-link">
+        Already have an account?
+        <a routerLink="/sign-in" class="link">Sign in here</a>
+      </p>
+    </div>
+  </form>
+</div>

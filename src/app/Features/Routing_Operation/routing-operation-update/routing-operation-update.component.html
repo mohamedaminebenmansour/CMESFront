@@ -1,0 +1,173 @@
+<section class="wrap-form">
+  <!-- Header / Toolbar -->
+  <header class="formbar" [attr.aria-busy]="loading()">
+    <h2 class="formbar__title">
+      <i class="fa-solid fa-gears"></i>
+      {{ title() }}
+    </h2>
+
+    <div class="formbar__actions">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+      <button class="btn btn--rose" type="button" (click)="resetToLoaded()" [disabled]="loading()">
+        <i class="fa-solid fa-rotate-left"></i> Reset
+      </button>
+      <button class="btn btn--primary" type="button" (click)="save()" [disabled]="loading() || form.invalid">
+        <i class="fa-solid" [ngClass]="loading() ? 'fa-spinner animate-spin' : 'fa-floppy-disk'"></i>
+        <span *ngIf="!loading(); else savingTpl">Save changes</span>
+        <ng-template #savingTpl>Saving…</ng-template>
+      </button>
+    </div>
+  </header>
+
+  <!-- Global errors -->
+  <div class="banner banner--error" *ngIf="submitted && form.invalid">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <div>
+      <strong>Please review the form:</strong>
+      <ul style="margin:6px 0 0 18px; padding:0;">
+        <li *ngFor="let m of globalErrors">{{ m }}</li>
+      </ul>
+    </div>
+  </div>
+
+  <form [formGroup]="form" class="form" (ngSubmit)="save()" novalidate>
+    <div class="formcard" data-ribbon="Routing Operation">
+      <div class="grid-2">
+        <!-- LEFT stack -->
+        <div class="stack">
+
+          <!-- ID (readonly) -->
+          <label class="field embedded accent-teal">
+            <span class="field__label"><i class="fa-solid fa-fingerprint"></i> ID</span>
+            <input type="text" [value]="id()" disabled />
+            <small class="immutable">Immutable</small>
+          </label>
+
+          <!-- Operation code (readonly) -->
+          <label class="field embedded accent-teal">
+            <span class="field__label"><i class="fa-solid fa-barcode"></i> Operation code</span>
+            <input type="text" formControlName="code" [disabled]="true" />
+            <small class="immutable">Immutable</small>
+          </label>
+
+          <!-- Routing code (readonly) -->
+          <label class="field embedded accent-teal">
+            <span class="field__label"><i class="fa-solid fa-route"></i> Routing code</span>
+            <input type="text" formControlName="routingCode" [disabled]="true" />
+            <small class="immutable">Immutable</small>
+          </label>
+
+          <!-- Work center -->
+          <label class="field embedded accent-violet" [class.is-invalid]="hasErr('workCenterName')">
+            <span class="field__label"><i class="fa-solid fa-industry"></i> Work center</span>
+            <select formControlName="workCenterName">
+            <option [ngValue]="null" disabled>Select a work center…</option>
+
+              <option *ngFor="let o of workCenterOptions" [ngValue]="o.value">{{ o.label }}</option>
+            </select>
+            <div class="err" *ngIf="hasErr('workCenterName')">
+              <ng-container *ngIf="form.controls.workCenterName.errors?.['required']">WorkCenterName is required.</ng-container>
+              <ng-container *ngIf="form.controls.workCenterName.errors?.['maxlength']">WorkCenterName must be ≤ 200 characters.</ng-container>
+            </div>
+          </label>
+
+          <!-- Description -->
+          <label class="field embedded accent-coral" [class.is-invalid]="hasErr('description')">
+            <span class="field__label"><i class="fa-regular fa-file-lines"></i> Description</span>
+            <textarea formControlName="description" placeholder="Optional (≤ 500 chars)"></textarea>
+            <div class="err" *ngIf="hasErr('description')">
+              <ng-container *ngIf="form.controls.description.errors?.['maxlength']">Description must be ≤ 500 characters.</ng-container>
+            </div>
+          </label>
+        </div>
+
+        <!-- RIGHT stack -->
+        <div class="stack">
+
+          <!-- Operation number (readonly) -->
+          <label class="field embedded accent-amber">
+            <span class="field__label"><i class="fa-solid fa-hashtag"></i> Operation number</span>
+            <input type="text" formControlName="operationNumber" [disabled]="true" />
+            <small class="immutable">Immutable</small>
+          </label>
+
+          <!-- Plant (readonly) -->
+          <label class="field embedded accent-sand">
+            <span class="field__label"><i class="fa-solid fa-city"></i> Plant</span>
+            <input type="text" formControlName="plantCode" [disabled]="true" />
+            <small class="immutable">Immutable</small>
+          </label>
+
+          <!-- Sequence -->
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('sequence')">
+            <span class="field__label"><i class="fa-solid fa-list-ol"></i> Sequence</span>
+            <input type="number" formControlName="sequence" min="1" />
+            <div class="err" *ngIf="hasErr('sequence')">Sequence must be &gt; 0.</div>
+          </label>
+
+          <!-- Times (Setup / Machine) -->
+          <div class="row-2">
+            <label class="field embedded accent-violet" [class.is-invalid]="hasErr('setupTime')">
+              <span class="field__label"><i class="fa-solid fa-wrench"></i> Setup time</span>
+              <input type="number" formControlName="setupTime" min="0" step="0.001" />
+              <div class="err" *ngIf="hasErr('setupTime')">SetupTime must be ≥ 0.</div>
+            </label>
+
+            <label class="field embedded accent-violet" [class.is-invalid]="hasErr('machineTime')">
+              <span class="field__label"><i class="fa-solid fa-gears"></i> Machine time</span>
+              <input type="number" formControlName="machineTime" min="0" step="0.001" />
+              <div class="err" *ngIf="hasErr('machineTime')">MachineTime must be ≥ 0.</div>
+            </label>
+          </div>
+
+          <!-- Labor -->
+          <label class="field embedded accent-violet" [class.is-invalid]="hasErr('laborTime')">
+            <span class="field__label"><i class="fa-solid fa-user-gear"></i> Labor time</span>
+            <input type="number" formControlName="laborTime" min="0" step="0.001" />
+            <div class="err" *ngIf="hasErr('laborTime')">LaborTime must be ≥ 0.</div>
+          </label>
+
+          <!-- Time unit -->
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('timeUnit')">
+            <span class="field__label"><i class="fa-regular fa-clock"></i> Time unit</span>
+            <select formControlName="timeUnit">
+              <option [ngValue]="null" disabled>Select unit…</option>
+              <option *ngFor="let o of timeUnitOptions" [ngValue]="o.value">{{ o.label }}</option>
+            </select>
+            <div class="err" *ngIf="hasErr('timeUnit')">TimeUnit is required.</div>
+          </label>
+
+          <!-- Base qty / UoM -->
+          <div class="row-2">
+            <label class="field embedded accent-sand" [class.is-invalid]="hasErr('baseQuantity')">
+              <span class="field__label"><i class="fa-solid fa-weight-scale"></i> Base quantity</span>
+              <input type="number" formControlName="baseQuantity" min="0" step="0.0001" />
+              <div class="err" *ngIf="hasErr('baseQuantity')">BaseQuantity must be ≥ 0.</div>
+            </label>
+
+            <label class="field embedded accent-sand" [class.is-invalid]="hasErr('unitOfMeasure')">
+              <span class="field__label"><i class="fa-solid fa-ruler"></i> UoM</span>
+              <select formControlName="unitOfMeasure">
+                <option [ngValue]="null" disabled>Select UoM…</option>
+                <option *ngFor="let o of unitOfMeasureOptions" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+              <div class="err" *ngIf="hasErr('unitOfMeasure')">UnitOfMeasure is required.</div>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer actions -->
+    <div class="form__footer">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+      <button class="btn btn--primary" type="submit" [disabled]="loading() || form.invalid">
+        <i class="fa-solid fa-floppy-disk"></i> Save changes
+      </button>
+    </div>
+  </form>
+</section>

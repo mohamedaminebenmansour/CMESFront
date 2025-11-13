@@ -1,0 +1,31 @@
+<!-- nav-modal.component.html -->
+<div *ngIf="open" class="gmod" (keydown)="onKeyDown($event)">
+  <div class="gmod__scrim" (click)="onOverlayClick($event)"></div>
+
+  <div class="gmod__panel" role="dialog" [attr.aria-modal]="true" [attr.aria-label]="title">
+    <header class="gmod__head">
+      <h3 class="gmod__title">
+        <i class="fa-solid fa-compass"></i> {{ title }}
+      </h3>
+      <button class="gmod__close" type="button" (click)="close()" [attr.aria-label]="'Close'">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </header>
+
+    <div class="gmod__grid">
+      <a
+        *ngFor="let it of links"
+        class="gcard"
+        [routerLink]="it.path"
+        (click)="close()"
+        [attr.aria-label]="it.label + ' list'"
+        [ngStyle]="{'--tint': it.color}">
+        <span class="gcard__icon">
+          <i class="fa-solid" [ngClass]="it.icon" aria-hidden="true"></i>
+        </span>
+        <span class="gcard__label">{{ it.label }}</span>
+        <i class="fa-solid fa-chevron-right gcard__chev" aria-hidden="true"></i>
+      </a>
+    </div>
+  </div>
+</div>

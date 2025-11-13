@@ -1,0 +1,163 @@
+<section class="wrap-form">
+  <!-- Header -->
+  <header class="formbar" [attr.aria-busy]="loading()">
+    <h2 class="formbar__title">
+      <i class="fa-solid fa-diagram-project"></i>
+      Create Routing
+    </h2>
+
+    <div class="formbar__actions">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+      <button class="btn btn--rose" type="button" (click)="reset()" [disabled]="loading()">
+        <i class="fa-solid fa-eraser"></i> Reset
+      </button>
+      <button class="btn btn--primary" type="button" (click)="save()" [disabled]="loading()">
+        <i class="fa-solid fa-floppy-disk"></i> Create
+      </button>
+    </div>
+  </header>
+
+  <!-- Global errors -->
+  <div class="banner banner--error" *ngIf="submitted && form.invalid">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <div>
+      <strong>Please review the form:</strong>
+      <ul style="margin:6px 0 0 18px; padding:0;">
+        <li *ngFor="let m of globalErrors">{{ m }}</li>
+      </ul>
+    </div>
+  </div>
+
+  <form [formGroup]="form" class="form" (ngSubmit)="save()" novalidate>
+    <div class="formcard" data-ribbon="Routing">
+      <div class="grid-2">
+        <!-- LEFT -->
+        <div class="stack">
+
+          <!-- MATERIAL -->
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('materialName')">
+            <span class="field__label"><i class="fa-solid fa-box"></i> Material</span>
+            <div class="ctrl select">
+              <select formControlName="materialName" [class.is-placeholder]="!form.get('materialName')?.value">
+                <option [ngValue]="''" disabled selected>Select material…</option>
+                <option *ngFor="let o of materialOptions" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+            </div>
+            <div class="err" *ngIf="hasErr('materialName')">
+              <ng-container *ngIf="form.get('materialName')?.errors?.['required']">MaterialName is required.</ng-container>
+              <ng-container *ngIf="form.get('materialName')?.errors?.['maxlength']">MaterialName must be ≤ 200 characters.</ng-container>
+              <ng-container *ngIf="form.get('materialName')?.errors?.['materialNotAllowed']">
+                Material must be Active and of type FinishedProduct, SemiFinished, or Scrap.
+              </ng-container>
+            </div>
+          </label>
+
+          <!-- PLANT -->
+          <label class="field embedded accent-amber" [class.is-invalid]="hasErr('plantCode')">
+            <span class="field__label"><i class="fa-solid fa-city"></i> Plant</span>
+            <div class="ctrl select">
+              <select formControlName="plantCode" [class.is-placeholder]="!form.get('plantCode')?.value">
+                <option [ngValue]="''" disabled selected>Select plant…</option>
+                <option *ngFor="let o of plantOptions" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+            </div>
+            <div class="err" *ngIf="hasErr('plantCode')">
+              <ng-container *ngIf="form.get('plantCode')?.errors?.['required']">PlantCode is required.</ng-container>
+              <ng-container *ngIf="form.get('plantCode')?.errors?.['maxlength']">PlantCode must be ≤ 20 characters.</ng-container>
+              <ng-container *ngIf="form.get('plantCode')?.errors?.['plantNotFound']">Plant does not exist.</ng-container>
+            </div>
+          </label>
+
+          <!-- USAGE -->
+          <label class="field embedded accent-violet" [class.is-invalid]="hasErr('usage')">
+            <span class="field__label"><i class="fa-solid fa-gears"></i> Usage</span>
+            <select formControlName="usage">
+              <option *ngFor="let o of usageOptions" [ngValue]="o.value">{{ o.label }}</option>
+            </select>
+            <div class="err" *ngIf="hasErr('usage')">Usage must be selected.</div>
+          </label>
+
+          <!-- STATUS -->
+          <label class="field embedded accent-sand" [class.is-invalid]="hasErr('status')">
+            <span class="field__label"><i class="fa-solid fa-clipboard-check"></i> Status</span>
+            <select formControlName="status">
+              <option *ngFor="let o of statusOptions" [ngValue]="o.value">{{ o.label }}</option>
+            </select>
+            <div class="err" *ngIf="hasErr('status')">Status must be selected.</div>
+          </label>
+
+          <!-- DESCRIPTION -->
+          <label class="field embedded accent-coral" [class.is-invalid]="hasErr('description')">
+            <span class="field__label"><i class="fa-solid fa-pen"></i> Description</span>
+            <textarea formControlName="description" placeholder="Optional (≤ 500 chars)"></textarea>
+            <div class="err" *ngIf="hasErr('description')">Description must be ≤ 500 characters.</div>
+          </label>
+
+          <!-- MAIN? -->
+          <label class="field embedded accent-teal">
+            <span class="field__label"><i class="fa-solid fa-star"></i> Is main routing</span>
+            <select formControlName="isMainRouting">
+              <option [ngValue]="true">Yes</option>
+              <option [ngValue]="false">No</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="stack">
+          <!-- LOTS -->
+          <div class="row-2">
+            <label class="field embedded accent-teal">
+              <span class="field__label"><i class="fa-solid fa-scale-balanced"></i> From lot size</span>
+              <input type="number" min="0" step="0.0001" formControlName="fromLotSize" />
+            </label>
+            <label class="field embedded accent-teal">
+              <span class="field__label"><i class="fa-solid fa-scale-balanced"></i> To lot size</span>
+              <input type="number" min="0" step="0.0001" formControlName="toLotSize" />
+            </label>
+          </div>
+          <div class="err" *ngIf="form.errors?.['lotSize']" style="margin-top:-8px;">
+            FromLotSize must be ≥ 0 and ToLotSize ≥ FromLotSize.
+          </div>
+
+          <!-- UNIT (NEW) -->
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('unit')">
+            <span class="field__label"><i class="fa-solid fa-ruler"></i> Unit</span>
+            <select formControlName="unit">
+              <option *ngFor="let u of unitOptions" [ngValue]="u">{{ unitLabel(u) }}</option>
+            </select>
+            <div class="err" *ngIf="hasErr('unit')">Unit is required.</div>
+          </label>
+
+          <!-- DATES -->
+          <label class="field embedded accent-amber" [class.is-invalid]="hasErr('validFrom')">
+            <span class="field__label"><i class="fa-regular fa-calendar-plus icon-cal"></i> Valid from</span>
+            <input type="datetime-local" formControlName="validFrom" />
+            <div class="err" *ngIf="hasErr('validFrom')">ValidFrom is required.</div>
+          </label>
+
+          <label class="field embedded accent-amber">
+            <span class="field__label"><i class="fa-regular fa-calendar icon-cal"></i> Valid to</span>
+            <input type="datetime-local" formControlName="validTo" />
+          </label>
+
+          <div class="err" *ngIf="form.errors?.['dateOrder']">
+            ValidFrom must be strictly earlier than ValidTo.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="form__footer">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+      <button class="btn btn--primary" type="submit" [disabled]="loading()">
+        <i class="fa-solid fa-floppy-disk"></i> Create
+      </button>
+    </div>
+  </form>
+</section>

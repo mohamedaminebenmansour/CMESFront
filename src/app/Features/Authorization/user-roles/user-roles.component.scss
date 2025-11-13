@@ -1,0 +1,927 @@
+/* =========== Theme tokens (Dark Neon) =========== */
+:host {
+  --bg: #000;
+  --surface: rgba(15, 18, 32, .85);
+  --surface-2: rgba(15, 18, 32, .65);
+  --ink: #e8f0ff;
+  --muted: #b9c6d2;
+
+  --primary: #3b82f6;
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --rose: #ef4444;
+  --slate: #94a3b8;
+  --violet: #8b5cf6;
+
+  --radius: 20px;
+  --radius-lg: 24px;
+  --radius-xl: 28px;
+
+  --shadow-lg: 0 16px 26px -8px rgba(0, 0, 0, .35), 0 8px 12px -6px rgba(0, 0, 0, .25);
+  --shadow-xl: 0 32px 46px -12px rgba(0, 0, 0, .45), 0 14px 22px -10px rgba(0, 0, 0, .28);
+
+  --blur: blur(10px);
+}
+
+:host, html, body {
+  background: #000 !important;
+  color: var(--ink);
+  min-height: 100%;
+}
+
+.wrap {
+  min-height: 100svh;
+  padding: 28px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sep {
+  opacity: .55;
+  margin: 0 8px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* =========== Toolbar =========== */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 22px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, rgba(20, 26, 48, .78), rgba(20, 26, 48, .55));
+  border: 1px solid rgba(255, 255, 255, .1);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--shadow-lg);
+  margin-bottom: 26px;
+}
+
+.toolbar__left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+}
+
+.toolbar__right {
+  display: flex;
+  gap: 10px;
+}
+
+.page-title {
+  margin: 0;
+  font-weight: 900;
+  font-size: clamp(1.5rem, 1rem + 1.6vw, 2rem);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.crumb {
+  font-size: .95rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.crumb.current {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  border-radius: 16px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+  background: rgba(255, 255, 255, .04);
+  color: var(--ink);
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+}
+
+.btn:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn--icon {
+  width: 46px;
+  height: 46px;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, .12);
+}
+
+.btn--primary {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: #fff;
+  border-color: #2563eb;
+}
+
+.btn--ghost {
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(255, 255, 255, .16);
+  color: var(--muted);
+}
+
+/* =========== States / banners =========== */
+.state {
+  padding: 14px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  margin-bottom: 22px;
+  border: 1px solid transparent;
+}
+
+.state--loading {
+  background: rgba(59, 130, 246, .10);
+  border-color: rgba(59, 130, 246, .25);
+  color: var(--primary);
+}
+
+.state--error {
+  background: rgba(239, 68, 68, .10);
+  border-color: rgba(239, 68, 68, .25);
+  color: var(--rose);
+}
+
+.banner {
+  padding: 14px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 900;
+  margin-bottom: 22px;
+}
+
+.banner--error {
+  background: rgba(239, 68, 68, .12);
+  border: 1px solid rgba(239, 68, 68, .24);
+  color: var(--rose);
+}
+
+.banner--info {
+  background: rgba(16, 185, 129, .10);
+  border: 1px solid rgba(16, 185, 129, .24);
+  color: var(--emerald);
+}
+
+/* =========== User Card =========== */
+.card {
+  position: relative;
+  background: linear-gradient(180deg, rgba(18, 22, 40, .82), rgba(18, 22, 40, .60));
+  border-radius: 28px;
+  padding: 2px;
+  box-shadow: var(--shadow-xl);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  pointer-events: none;
+  background: conic-gradient(from 0deg, #3b82f6, #8b5cf6, #10b981, #f59e0b, #3b82f6);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  animation: borderSpin 16s linear infinite;
+  opacity: .45;
+}
+
+@keyframes borderSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.card__banner--user {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(59, 130, 246, .14), rgba(139, 92, 246, .10));
+  border-bottom: 1px solid rgba(255, 255, 255, .10);
+}
+
+/* Avatar Styles */
+.avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--primary), var(--emerald));
+  border: 2px solid rgba(255, 255, 255, .2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+  font-weight: 900;
+  font-size: 1.5rem;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.avatar--placeholder {
+  background: linear-gradient(135deg, var(--primary), var(--violet));
+}
+
+/* User Meta */
+.user-head {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--ink);
+  margin: 0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .3);
+}
+
+.sub {
+  color: var(--muted);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+/* Badge & Chip Styles */
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 800;
+  border: 1px solid rgba(255, 255, 255, .18);
+  color: var(--ink);
+  background: rgba(255, 255, 255, .04);
+  font-size: .9rem;
+}
+
+.chip--muted {
+  color: var(--muted);
+  background: rgba(255, 255, 255, .06);
+}
+
+.chip--employee {
+  background: rgba(59, 130, 246, .15);
+  border-color: rgba(59, 130, 246, .3);
+  color: var(--primary);
+}
+
+.chip--roles {
+  background: rgba(16, 185, 129, .15);
+  border-color: rgba(16, 185, 129, .3);
+  color: var(--emerald);
+}
+
+/* Pill (Phone) */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, .15);
+  border: 1px solid rgba(245, 158, 11, .3);
+  color: var(--amber);
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
+}
+
+/* Info Grid */
+.card__content--userinfo {
+  padding: 20px;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.info-label {
+  font-size: .88rem;
+  color: var(--muted);
+  font-weight: 900;
+  letter-spacing: .35px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.info-value {
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+/* Card FX Elements */
+.cardfx {
+  position: absolute;
+  pointer-events: none;
+}
+
+.cardfx--ring {
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(from 0deg, transparent, rgba(59, 130, 246, .1), transparent);
+  animation: rotate 20s linear infinite;
+  opacity: .3;
+}
+
+.cardfx--shine {
+  top: -100%;
+  left: -100%;
+  width: 300%;
+  height: 300%;
+  background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, .03) 50%, transparent 70%);
+  animation: shine 8s ease-in-out infinite;
+}
+
+.cardfx--noise {
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* =========== Search bar =========== */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 12px 0 18px;
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .04);
+}
+
+.search__icon {
+  opacity: .9;
+}
+
+.search__input {
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--ink);
+  min-width: 260px;
+}
+
+/* =========== Roles grid =========== */
+.roles-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+}
+
+.role-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(255, 255, 255, .12);
+  transition: all 0.2s ease;
+}
+
+.role-card:hover {
+  background: rgba(255, 255, 255, .06);
+  border-color: rgba(255, 255, 255, .18);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.role-card__left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  flex: 1;
+}
+
+.role-card__icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .14);
+  transition: all 0.3s ease;
+}
+
+.role-card__icon.on {
+  background: rgba(16, 185, 129, .18);
+  border-color: rgba(16, 185, 129, .38);
+  box-shadow: 0 0 18px -6px rgba(16, 185, 129, .55);
+}
+
+.role-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.role-card__title {
+  font-weight: 900;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  font-size: 1.1rem;
+}
+
+.role-card__subtitle {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: .92rem;
+  line-height: 1.4;
+}
+
+.role-card__meta {
+  margin-top: 4px;
+}
+
+/* =========== Switch (toggle) =========== */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 54px;
+  height: 30px;
+  flex: 0 0 auto;
+}
+
+.switch input {
+  display: none;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background: rgba(255, 255, 255, .18);
+  border-radius: 999px;
+  transition: .2s ease;
+  border: 1px solid rgba(255, 255, 255, .24);
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  height: 22px;
+  width: 22px;
+  left: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #fff;
+  border-radius: 50%;
+  transition: .2s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+}
+
+.switch input:checked + .slider {
+  background: rgba(16, 185, 129, .4);
+  border-color: rgba(16, 185, 129, .75);
+}
+
+.switch input:checked + .slider::before {
+  transform: translate(22px, -50%);
+}
+
+/* =========== Empty state =========== */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.empty i {
+  font-size: 3rem;
+  margin-bottom: 16px;
+  opacity: .6;
+}
+
+/* =========== Animations =========== */
+@keyframes rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes shine {
+  0%, 100% {
+    transform: translateX(-100%) translateY(-100%) rotate(45deg);
+  }
+  50% {
+    transform: translateX(100%) translateY(100%) rotate(45deg);
+  }
+}
+
+/* =========== Icon Colors =========== */
+i[class^="fa-"], i[class*=" fa-"] {
+  color: inherit;
+}
+
+/* Toolbar / breadcrumb */
+.btn--icon i.fa-arrow-left-long {
+  color: var(--primary);
+}
+
+.breadcrumb i.fa-users {
+  color: var(--emerald);
+}
+
+.breadcrumb i.fa-chevron-right {
+  color: var(--slate);
+}
+
+.breadcrumb i.fa-user-shield {
+  color: var(--primary);
+}
+
+/* User card icons */
+.sub i.fa-id-badge {
+  color: var(--primary);
+}
+
+.sub i.fa-envelope {
+  color: var(--emerald);
+}
+
+.sub i.fa-at {
+  color: var(--amber);
+}
+
+.chip i.fa-box {
+  color: var(--primary);
+}
+
+.chip i.fa-venus-mars {
+  color: var(--violet);
+}
+
+.chip i.fa-calendar {
+  color: var(--emerald);
+}
+
+.chip i.fa-earth-africa {
+  color: var(--amber);
+}
+
+.chip i.fa-user-shield {
+  color: var(--emerald);
+}
+
+.pill i.fa-phone {
+  color: var(--amber);
+}
+
+.info-label i.fa-location-dot {
+  color: var(--rose);
+}
+
+.info-label i.fa-clock {
+  color: var(--primary);
+}
+
+.info-label i.fa-pen-to-square {
+  color: var(--emerald);
+}
+
+.info-label i.fa-list-check {
+  color: var(--amber);
+}
+
+/* Roles grid icons */
+.role-card__icon i {
+  color: var(--slate);
+}
+
+.role-card__icon.on i {
+  color: var(--emerald);
+}
+
+/* Search icon */
+.search__icon.fa-magnifying-glass {
+  color: var(--primary);
+}
+
+/* =========== Responsive =========== */
+@media (max-width: 900px) {
+  .wrap {
+    padding: 18px;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .search__input {
+    min-width: 180px;
+  }
+
+  .roles-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .toolbar__right {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 600px) {
+  .user-head {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .card__banner--user {
+    flex-direction: column;
+    gap: 20px;
+    text-align: center;
+  }
+
+  .sub {
+    justify-content: center;
+  }
+
+  .avatar {
+    width: 60px;
+    height: 60px;
+    font-size: 1.2rem;
+  }
+
+  .title {
+    font-size: 1.4rem;
+  }
+
+  .badge-row {
+    justify-content: center;
+  }
+
+  .role-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .role-card__left {
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .toolbar__right {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+
+/* =========== Theme tokens (Dark Neon) =========== */
+:host {
+  --bg: #000;
+  --surface: rgba(15, 18, 32, .85);
+  --surface-2: rgba(15, 18, 32, .65);
+  --ink: #e8f0ff;
+  --muted: #b9c6d2;
+
+  --primary: #3b82f6;
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --rose: #ef4444;
+  --slate: #94a3b8;
+  --violet: #8b5cf6;
+
+  --radius: 20px;
+  --radius-lg: 24px;
+  --radius-xl: 28px;
+
+  --shadow-lg: 0 16px 26px -8px rgba(0, 0, 0, .35), 0 8px 12px -6px rgba(0, 0, 0, .25);
+  --shadow-xl: 0 32px 46px -12px rgba(0, 0, 0, .45), 0 14px 22px -10px rgba(0, 0, 0, .28);
+
+  --blur: blur(10px);
+}
+
+/* =========== BACKGROUND NOIR COMPLET =========== */
+:host, html, body {
+  background: #000 !important;
+  color: var(--ink);
+  min-height: 100%;
+}
+
+:host {
+  display: block;
+  background: #000 !important;
+}
+
+.wrap {
+  background: #000;
+  min-height: 100svh;
+  padding: 28px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Le reste du SCSS reste identique... */
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sep {
+  opacity: .55;
+  margin: 0 8px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ... et tout le reste de votre code SCSS existant */
+
+
+/* =========== Theme tokens (Dark Neon) =========== */
+:host {
+  --bg: #000;
+  --surface: rgba(15, 18, 32, .85);
+  --surface-2: rgba(15, 18, 32, .65);
+  --ink: #e8f0ff;
+  --muted: #b9c6d2;
+
+  --primary: #3b82f6;
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --rose: #ef4444;
+  --slate: #94a3b8;
+  --violet: #8b5cf6;
+
+  --radius: 20px;
+  --radius-lg: 24px;
+  --radius-xl: 28px;
+
+  --shadow-lg: 0 16px 26px -8px rgba(0, 0, 0, .35), 0 8px 12px -6px rgba(0, 0, 0, .25);
+  --shadow-xl: 0 32px 46px -12px rgba(0, 0, 0, .45), 0 14px 22px -10px rgba(0, 0, 0, .28);
+
+  --blur: blur(10px);
+}
+
+/* =========== BACKGROUND NOIR COMPLET =========== */
+:host, html, body {
+  background: #000 !important;
+  color: var(--ink);
+  min-height: 100%;
+}
+
+:host {
+  display: block;
+  background: #000 !important;
+}
+
+.wrap {
+  background: #000;
+  min-height: 100svh;
+  padding: 28px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* =========== Avatar Styles avec gestion d'image =========== */
+.avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--primary), var(--emerald));
+  border: 2px solid rgba(255, 255, 255, .2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+  font-weight: 900;
+  font-size: 1.5rem;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+
+.avatar--placeholder {
+  background: linear-gradient(135deg, var(--primary), var(--violet));
+}
+
+/* ... le reste de votre SCSS existant ... */

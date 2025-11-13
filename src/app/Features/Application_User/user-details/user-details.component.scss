@@ -1,0 +1,488 @@
+/* =========================================================
+   USER DETAILS – Dark XL card + icon color system
+   ========================================================= */
+
+/* ---------- Tokens ---------- */
+:host{
+  --bg:#000;
+  --surface: rgba(0,0,0,.85);
+  --surface-2: rgba(0,0,0,.65);
+  --ink:#ffecfd;
+  --muted:#ffffff;
+
+  --primary:#3b82f6;   /* blue */
+  --violet:#8b5cf6;    /* purple */
+  --emerald:#10b981;   /* green */
+  --amber:#f59e0b;     /* amber */
+  --rose:#ef4444;      /* red */
+  --slate:#ebeff5;     /* gray */
+
+  --radius:20px;
+  --radius-xl:28px;
+
+  --shadow-lg: 0 16px 26px -8px rgba(0,0,0,.35), 0 8px 12px -6px rgba(0,0,0,.25);
+  --shadow-xl: 0 32px 46px -12px rgba(0,0,0,.45), 0 14px 22px -10px rgba(0,0,0,.28);
+
+  --blur: blur(12px);
+}
+
+/* ---------- Global page is BLACK ---------- */
+:host, html, body {
+  background:#000 !important;
+  color:var(--ink);
+  min-height:100%;
+}
+
+/* ---------- Layout ---------- */
+.wrap-detail{
+  min-height:100svh;
+  padding:28px;
+  max-width:1600px;  /* wider container */
+  margin:0 auto;
+}
+
+.toolbar{
+  display:flex; align-items:center; justify-content:space-between; gap:20px;
+  padding:20px 24px; border-radius:var(--radius-xl);
+  background:rgba(22,28,45,.72); backdrop-filter:var(--blur);
+  border:1px solid rgba(255,255,255,.10); box-shadow:var(--shadow-lg);
+  margin-bottom:26px;
+}
+.toolbar__left{display:flex; align-items:center; gap:16px; flex:1;}
+
+.btn{display:inline-flex; align-items:center; gap:10px; font-weight:800; border-radius:16px;
+  padding:12px 18px; border:1px solid transparent; cursor:pointer; transition:.18s ease; text-decoration:none;}
+.btn--icon{width:48px; height:48px; justify-content:center; background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.14); color:var(--ink);}
+.btn--danger{background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff; border-color:#dc2626;}
+.btn--ghost{background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.16); color:var(--muted);}
+.btn:hover{transform:translateY(-1px); box-shadow:var(--shadow-lg);}
+.btn:disabled{opacity:.6; cursor:not-allowed; transform:none;}
+
+.breadcrumb{display:flex; align-items:center; gap:10px; margin-bottom:4px;}
+.crumb{font-size:.95rem; color:var(--muted); display:flex; align-items:center; gap:6px;}
+.crumb.current{color:var(--ink); font-weight:800;}
+
+.page-title{margin:0; color:var(--ink); font-size: clamp(1.6rem, 1rem + 1.8vw, 2.2rem); font-weight:900;}
+
+/* ---------- States ---------- */
+.state{padding:14px; border-radius:16px; display:flex; align-items:center; gap:10px; font-weight:800; margin-bottom:22px;}
+.state--loading{background:rgba(59,130,246,.10); border:1px solid rgba(59,130,246,.25); color:var(--primary);}
+.state--error{background:rgba(239,68,68,.10); border:1px solid rgba(239,68,68,.25); color:var(--rose);}
+.animate-spin{animation:spin 1s linear infinite;} @keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- Card ---------- */
+.card{
+  position:relative; background:linear-gradient(180deg, rgba(22,28,45,.80), rgba(22,28,45,.64));
+  border-radius:30px; padding:2px; box-shadow:var(--shadow-xl); overflow:hidden;
+  margin-left:auto; margin-right:auto; width:100%;
+}
+.card::before{
+  content:""; position:absolute; inset:0; border-radius:inherit; padding:1.5px; pointer-events:none;
+  background:conic-gradient(from 0deg,#3b82f6,#8b5cf6,#10b981,#f59e0b,#3b82f6);
+  mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite:exclude; -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; animation:borderSpin 16s linear infinite; opacity:.45;
+}
+@keyframes borderSpin{to{transform:rotate(360deg)}}
+
+.card__header{
+  padding:22px 24px;
+  background:linear-gradient(135deg, rgba(59,130,246,.12), rgba(139,92,246,.07));
+  border-bottom:1px solid rgba(255,255,255,.10);
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+}
+
+.header__left{display:flex; align-items:center; gap:16px; min-width:0;}
+.header__right{display:flex; align-items:center; gap:10px;}
+
+.avatar{
+  width:88px; height:88px; border-radius:20px; overflow:hidden;
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14);
+  display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+}
+.avatar img{display:block; width:100%; height:100%; object-fit:cover;}
+.avatar__init{font-weight:900; color:var(--ink); font-size:1.4rem; letter-spacing:.5px;}
+
+.id-block{min-width:0;}
+.user-name{margin:0; color:var(--ink); font-weight:900; font-size: clamp(1.3rem, .9rem + 1vw, 1.8rem);}
+.meta-line{display:flex; align-items:center; gap:8px; color:var(--muted); font-weight:800;}
+
+.card__content{
+  padding:22px;
+  display:grid; gap:26px;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+}
+
+/* ---------- Sections ---------- */
+.info-section{
+  background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.35));
+  border:1px solid rgba(255,255,255,.12); border-radius:22px; padding:20px;
+}
+
+.section-title{
+  margin:0 0 14px 0; color:var(--ink); font-weight:900; display:flex; gap:10px; align-items:center;
+}
+
+.info-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+.info-item{display:flex; flex-direction:column;}
+.info-label{font-size:.9rem; color:var(--muted); font-weight:900; text-transform:uppercase; letter-spacing:.6px; margin-bottom:6px; display:flex; gap:8px; align-items:center;}
+.info-value{color:var(--ink); font-weight:900; font-size:1.05rem; overflow-wrap:anywhere;}
+
+/* ---------- Metadata ---------- */
+.metadata{display:flex; flex-direction:column; gap:16px;}
+.meta-item{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.10);}
+.meta-item:last-child{border-bottom:none; padding-bottom:0;}
+.meta-label{color:var(--muted); font-weight:900;}
+.meta-value{color:var(--ink); font-weight:900; text-align:right;}
+.meta-value small{display:block; font-size:.85rem; color:#b9c6d2; font-weight:700; margin-top:3px;}
+
+/* ---------- Inspiration (top) ---------- */
+.inspo{
+  margin-bottom:18px; padding:16px 20px; border-radius:20px;
+  background: linear-gradient(135deg, rgba(0,0,0,.55), rgba(0,0,0,.35));
+  border:1px solid rgba(255,255,255,.10);
+  display:flex; gap:14px; align-items:flex-start;
+}
+.inspo > i{font-size:1.6rem;}
+.quote{
+  margin:0; position:relative; padding:4px 0 0; border:0; background:transparent;
+  font-weight:900; color:var(--ink); font-style:italic; line-height:1.5;
+}
+.quote__mark{font-size:1.6rem; opacity:.9;}
+.quote__text{
+  background: linear-gradient(135deg, #b0ecf7, #cfe4ff 45%, #c7b6f5);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+}
+.quote__by{margin-top:8px; color:var(--muted); font-weight:800; text-align:right;}
+
+/* ---------- Horoscope & wishes ---------- */
+.horo{display:flex; flex-direction:column; gap:12px;}
+.horo__line{display:flex; gap:10px; flex-wrap:wrap;}
+.chip{
+  display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px;
+  font-weight:900; color:var(--ink); background:rgba(59,130,246,.15); border:1px solid rgba(59,130,246,.28);
+}
+.chip--muted{background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.16); color:var(--muted);}
+.horo__msg{margin:0; color:var(--ink); font-weight:800;}
+.wishes{margin:6px 0 0 0; padding-left:0; list-style:none; display:grid; gap:6px;}
+.wishes li{color:var(--muted); font-weight:800; display:flex; gap:8px; align-items:center;}
+
+/* ---------- Modal ---------- */
+.modal{position:fixed; inset:0; z-index:50;}
+.modal__backdrop{position:absolute; inset:0; background:rgba(8,12,24,.82); backdrop-filter:blur(5px);}
+.modal__panel{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:min(620px, calc(100% - 32px)); background:var(--surface); border:1px solid rgba(255,255,255,.12);
+  border-radius:28px; box-shadow:var(--shadow-xl); display:flex; overflow:hidden;
+}
+.modal__icon{flex:0 0 86px; display:flex; align-items:center; justify-content:center; padding:26px; background:rgba(245,158,11,.12);}
+.modal__content{flex:1; min-width:0; padding:26px; max-height:75vh; overflow:auto;}
+.modal__header{margin-bottom:14px;}
+.modal__header h3{margin:0; font-size:1.45rem; font-weight:900; color:var(--ink);}
+.modal__text{margin:0 0 22px 0; color:var(--muted); line-height:1.6; font-weight:700;}
+.banner{padding:14px; border-radius:16px; display:flex; align-items:center; gap:10px; font-weight:900; margin-bottom:22px;}
+.banner--error{background:rgba(239,68,68,.12); border:1px solid rgba(239,68,68,.24); color:var(--rose);}
+.modal__actions{display:flex; justify-content:flex-end; gap:12px;}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px){
+  .wrap-detail{padding:18px;}
+  .info-grid{grid-template-columns:1fr;}
+}
+
+/* =========================================================
+   ICON COLOR SYSTEM (map every icon used in the HTML)
+   ========================================================= */
+
+/* Reset so we fully control icon colors */
+i[class^="fa-"], i[class*=" fa-"] { color: inherit; }
+
+/* Toolbar */
+.btn--icon i.fa-arrow-left-long { color: var(--primary); }
+
+/* Breadcrumb */
+.breadcrumb i.fa-users        { color: var(--emerald); }
+.breadcrumb i.fa-chevron-right{ color: var(--slate); }
+.breadcrumb i.fa-id-card-clip { color: var(--primary); }
+
+/* Actions */
+.actions .btn--danger i.fa-trash-can { color:#fff; }
+
+/* Top quote */
+.inspo > i.fa-quote-left { color: var(--violet); }
+
+/* Section titles */
+.section-title i.fa-user-gear        { color: var(--primary); }
+.section-title i.fa-star             { color: var(--amber); }
+.section-title i.fa-clock-rotate-left{ color: var(--violet); }
+
+/* Profile labels */
+.info-label i.fa-fingerprint  { color: var(--amber); }
+.info-label i.fa-id-badge     { color: var(--primary); }
+.info-label i.fa-envelope     { color: var(--violet); }
+.info-label i.fa-phone        { color: var(--emerald); }
+.info-label i.fa-earth-africa { color: var(--primary); }
+.info-label i.fa-calendar     { color: var(--amber); }
+.info-label i.fa-child        { color: var(--emerald); }
+.info-label i.fa-location-dot { color: var(--rose); }
+.info-label i.fa-venus-mars   { color: var(--violet); }
+.info-label i.fa-id-card-clip { color: var(--primary); }
+
+/* Horoscope & wishes */
+.horo__line .chip i.fa-sun          { color: var(--amber); }
+.horo__line .chip i.fa-cake-candles { color: var(--rose); }
+.wishes i.fa-heart                  { color: var(--rose); }
+
+/* States */
+.state--loading i.fa-spinner        { color: var(--primary); }
+.state--error   i.fa-circle-xmark   { color: var(--rose); }
+
+/* Modal icons */
+.modal__icon i.fa-triangle-exclamation { color: var(--amber); }
+.banner--error i.fa-circle-xmark       { color: var(--rose); }
+
+/* Keep trash can white in danger buttons */
+.btn--danger i.fa-trash-can { color:#050303; }
+
+
+:host {
+  display: block;         /* pour occuper toute la largeur */
+  min-height: 100svh;     /* pleine hauteur */
+  background: #000;       /* ← couleur de fond de la page pour ce composant */
+}
+
+
+.header__right .btn.btn--primary i.fa-key { color: #fff; } /* le texte est déjà blanc */
+
+
+
+
+/* =========================================================
+   ADD-ON: Roles chip, roles line, Manage Roles button
+   ========================================================= */
+
+/* Petit conteneur sous le titre (breadcrumb/title) */
+.title-meta{
+  margin-top: 6px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Chip “Roles: N” (hérite de .chip) */
+.chip--roles{
+  background: linear-gradient(135deg, rgba(139,92,246,.16), rgba(16,185,129,.16)); /* violet → emerald light */
+  border: 1px solid rgba(139,92,246,.35);
+  color: var(--ink);
+}
+.chip--roles i.fa-user-shield{
+  color: var(--violet); /* icône violet */
+}
+
+/* Petite ligne “Roles: N” sous le nom */
+.muted-line{
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-weight: 800;
+  opacity: .9;
+}
+
+/* Bouton Manage Roles — variante douce (si tu veux plus que .btn par défaut) */
+.btn--roles{
+  background: linear-gradient(135deg, rgba(139,92,246,.22), rgba(16,185,129,.18));
+  border-color: rgba(139,92,246,.35);
+  color: var(--ink);
+}
+.btn--roles:hover{
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Mapping couleurs d’icônes supplémentaires */
+.header__right .btn i.fa-users-gear{ color: var(--emerald); }     /* bouton Manage Roles */
+.title-meta .chip i.fa-user-shield { color: var(--violet); }      /* chip Roles */
+.info-label i.fa-user-shield       { color: var(--emerald); }     /* label “Roles” dans la grille */
+
+/* Optionnel: mini badge rond si tu veux isoler juste le chiffre
+   Ex: <span class="badge-roles">{{ rolesCount }}</span>
+*/
+.badge-roles{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width: 22px; height: 22px; padding: 0 6px;
+  border-radius: 999px;
+  font-size: .85rem; font-weight: 900;
+  color:#021;
+  background: linear-gradient(135deg,#34d399,#10b981);
+  border: 1px solid rgba(16,185,129,.5);
+}
+
+/* Responsive petit ajustement: on évite la casse sous le titre */
+@media (max-width: 768px){
+  .title-meta{ flex-wrap: wrap; }
+}
+
+
+/* ================================
+   USER ROLES SECTION (below card)
+   ================================ */
+
+/* --- small meta below page title --- */
+.title-meta{
+  display:flex; align-items:center; gap:10px; margin-top:6px;
+  .chip.chip--roles{
+    background:rgba(139,92,246,.14);
+    border:1px solid rgba(139,92,246,.28);
+    color:var(--ink);
+    font-weight:900;
+  }
+}
+
+/* --- muted line in card header (roles count) --- */
+.muted-line{
+  display:flex; align-items:center; gap:8px; margin-top:6px;
+  color:var(--muted); font-weight:800;
+  i.fa-user-shield{ color:var(--violet); }
+}
+
+/* --- actions bar (search + buttons) --- */
+.bar{
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:16px;
+  padding:10px 12px;
+}
+
+.search{
+  border-radius:999px;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.16);
+  padding:8px 12px;
+  i{ color:var(--slate); }
+  input{
+    background:transparent; border:0; outline:0;
+    color:var(--ink); min-width:220px; font-weight:800;
+    &::placeholder{ color:rgba(255,255,255,.55); }
+  }
+}
+
+/* --- manage roles button (purple accent) --- */
+.btn--roles{
+  background:linear-gradient(135deg, var(--violet), #6d28d9);
+  color:#fff; border:1px solid #6d28d9; font-weight:900;
+  border-radius:16px; padding:10px 16px; display:inline-flex; gap:10px; align-items:center;
+  transition:transform .16s ease, box-shadow .16s ease, filter .16s ease;
+  i{ color:#fff; }
+  &:hover{ transform:translateY(-1px); box-shadow:var(--shadow-lg); filter:saturate(1.05); }
+}
+
+/* --- roles grid + cards --- */
+.roles-grid{
+  display:grid; gap:12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.role-card{
+  border:1px solid rgba(255,255,255,.12);
+  border-left-width:4px;
+  background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.35));
+  border-radius:16px; padding:14px; display:flex; gap:12px; align-items:flex-start;
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  &:hover{ transform:translateY(-2px); box-shadow:var(--shadow-lg); }
+
+  /* left icon */
+  > div:first-child i.fa-shield-halved{
+    font-size:1.4rem; color:var(--violet);
+  }
+
+  /* title row chips */
+  h4{ margin:0; font-weight:900; color:var(--ink); }
+  .chip{
+    display:inline-flex; align-items:center; gap:8px; padding:6px 10px;
+    border-radius:999px; font-weight:900; color:var(--ink);
+    background:rgba(59,130,246,.12); border:1px solid rgba(59,130,246,.24);
+  }
+  .chip--muted{ background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.16); color:var(--muted); }
+
+  /* inactive chip override */
+  .chip[ng-reflect-ng-if="false"]{ display:none; } /* (sécurité, no-op si pas présent) */
+
+  /* description + meta line */
+  p{ margin:.4rem 0 0; color:var(--muted); font-weight:800; }
+  .meta-inline{
+    margin-top:8px; display:flex; gap:10px; flex-wrap:wrap;
+    color:var(--muted); font-weight:800;
+  }
+}
+
+/* --- icon color mapping for roles section --- */
+.section-title i.fa-user-shield{ color:var(--violet); }
+.chip i.fa-tag{ color:var(--slate); }
+.chip i.fa-lock{ color:var(--amber); }
+.state--error i.fa-circle-xmark{ color:var(--rose); }
+
+/* --- responsive --- */
+@media (max-width: 768px){
+  .bar{ padding:8px; }
+  .search input{ min-width:140px; }
+}
+
+/* Optional: keep primary/roles buttons visually compatible with your theme */
+.btn--ghost{
+  background:rgba(255,255,255,.06);
+  border-color:rgba(255,255,255,.16);
+  color:var(--muted); font-weight:900;
+}
+/* positionne les actions absolues sur la carte */
+.role-card {
+  position: relative; /* important pour positionner le bouton à l’intérieur */
+}
+
+/* bouton œil (view) en haut à droite */
+.role-card__view {
+  --accent: #10b981; /* vert (emerald) */
+  position: absolute;
+  top: 10px;
+  right: 10px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+
+  color: var(--ink);
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.06);
+  text-decoration: none;
+
+  transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease;
+
+  i { font-size: 1rem; }
+
+  &:hover {
+    transform: translateY(-1px);
+    border-color: var(--accent);
+    box-shadow: 0 6px 16px -6px rgba(16,185,129,.45);
+  }
+
+  &:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px -6px rgba(16,185,129,.35);
+  }
+
+  /* halo vert subtil au focus clavier */
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* option : si tu veux teinter l’icône au hover */
+.role-card__view:hover i {
+  color: var(--accent);
+}

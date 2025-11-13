@@ -1,0 +1,196 @@
+<section class="wrap">
+  <!-- ================= Toolbar ================= -->
+  <header class="toolbar">
+    <div class="toolbar__left">
+      <button class="btn btn--icon" type="button" (click)="goBack()" title="Back">
+        <i class="fa-solid fa-arrow-left-long"></i>
+      </button>
+
+      <div class="title-group">
+        <nav class="breadcrumb">
+          <span class="crumb"><i class="fa-solid fa-users"></i> Users</span>
+          <i class="fa-solid fa-chevron-right sep"></i>
+          <span class="crumb current"><i class="fa-solid fa-key"></i>User's Claims </span>
+        </nav>
+        <h1 class="page-title">Manage User Claims</h1>
+      </div>
+    </div>
+
+    <div class="toolbar__right">
+      <!-- Claims quick actions -->
+      <button class="btn btn--ghost" type="button"
+              (click)="selectAllClaims()"
+              [disabled]="savingClaims() || loadingClaims()">
+        <i class="fa-solid fa-check-double"></i> Select all claims
+      </button>
+      <button class="btn btn--ghost" type="button"
+              (click)="clearAllClaims()"
+              [disabled]="savingClaims() || loadingClaims()">
+        <i class="fa-regular fa-square"></i> Clear claims
+      </button>
+
+      <!-- Save both (claims first, roles second) left to the sections below too -->
+      <button class="btn btn--primary" type="button"
+              (click)="saveClaims()"
+              [disabled]="savingClaims() || loadingClaims()">
+        <i class="fa-solid fa-floppy-disk"></i>
+        <ng-container *ngIf="!savingClaims(); else spinClaims">Save claims</ng-container>
+      </button>
+      <ng-template #spinClaims>
+        <span><i class="fa-solid fa-spinner animate-spin"></i> Saving…</span>
+      </ng-template>
+    </div>
+  </header>
+
+  <!-- ================== USER HEADER CARD ================== -->
+  <article class="card card--user">
+    <span class="cardfx cardfx--ring"></span>
+    <span class="cardfx cardfx--shine"></span>
+    <span class="cardfx cardfx--noise"></span>
+
+    <div class="card__banner" *ngIf="user() as u">
+      <div class="banner__left">
+        <div class="badge badge--glow">
+          <i class="fa-solid fa-id-card-clip"></i>
+          <span>{{ u.userName || u.fullName || u.email || ('User #' + userId()) }}</span>
+        </div>
+
+        <div class="badge-row">
+          <span class="chip">
+            <i class="fa-solid fa-fingerprint"></i> ID {{ u.id || userId() }}
+          </span>
+          <span class="chip chip--muted" *ngIf="u.fullName">
+            <i class="fa-solid fa-signature"></i> {{ u.fullName }}
+          </span>
+          <span class="chip chip--muted" *ngIf="u.email">
+            <i class="fa-solid fa-envelope"></i> {{ u.email }}
+          </span>
+          <span class="chip chip--muted" *ngIf="u.employeeCode">
+            <i class="fa-solid fa-id-badge"></i> {{ u.employeeCode }}
+          </span>
+          <span class="chip chip--muted" *ngIf="u.isMale !== null && u.isMale !== undefined">
+            <i class="fa-solid fa-venus-mars"></i> {{ u.isMale ? 'Male' : 'Female' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="banner__right" *ngIf="u.country">
+        <span class="pill"><i class="fa-solid fa-earth-africa"></i> {{ u.country }}</span>
+      </div>
+    </div>
+
+    <div class="card__content card__content--userinfo" *ngIf="user() as u">
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label"><i class="fa-solid fa-location-dot"></i> Address</span>
+          <span class="info-value">{{ u.address || '—' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fa-regular fa-calendar"></i> Birth date</span>
+          <span class="info-value">{{ u.dateOfBirth | date:'mediumDate' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fa-solid fa-phone"></i> Phone</span>
+          <span class="info-value">{{ u.phoneNumber || '—' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fa-regular fa-clock"></i> Created</span>
+          <span class="info-value">
+            {{ u.createdDate | date:'medium' }}
+            <small class="muted" *ngIf="u.createdBy">by {{ u.createdBy }}</small>
+          </span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fa-regular fa-pen-to-square"></i> Updated</span>
+          <span class="info-value">
+            {{ u.lastModifiedDate | date:'medium' }}
+            <small class="muted" *ngIf="u.lastModifiedBy">by {{ u.lastModifiedBy }}</small>
+          </span>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ===================== CLAIMS ===================== -->
+  <section class="panel">
+    <header class="panel__header">
+      <h2 class="panel__title"><i class="fa-solid fa-key"></i> Claims</h2>
+      <div class="panel__actions">
+        <button class="btn btn--ghost" type="button"
+                (click)="selectAllClaims()"
+                [disabled]="savingClaims() || loadingClaims()">
+          <i class="fa-solid fa-check-double"></i> Select all
+        </button>
+        <button class="btn btn--ghost" type="button"
+                (click)="clearAllClaims()"
+                [disabled]="savingClaims() || loadingClaims()">
+          <i class="fa-regular fa-square"></i> Clear
+        </button>
+        <button class="btn btn--primary" type="button"
+                (click)="saveClaims()"
+                [disabled]="savingClaims() || loadingClaims()">
+          <i class="fa-solid fa-floppy-disk"></i>
+          <ng-container *ngIf="!savingClaims(); else spinClaims2">Save</ng-container>
+        </button>
+        <ng-template #spinClaims2>
+          <span><i class="fa-solid fa-spinner animate-spin"></i> Saving…</span>
+        </ng-template>
+      </div>
+    </header>
+
+    <!-- Search -->
+    <div class="bar">
+      <div class="search">
+        <i class="fa-solid fa-magnifying-glass search__icon"></i>
+        <input
+            class="search__input"
+            type="search"
+            placeholder="Search claims (e.g. Material.View)"
+            [ngModel]="search()"
+            (ngModelChange)="search.set($event)" />
+
+      </div>
+    </div>
+
+    <!-- States -->
+    <div class="state state--loading" *ngIf="loadingClaims()">
+      <i class="fa-solid fa-spinner animate-spin"></i> Loading claims…
+    </div>
+    <div class="banner banner--error" *ngIf="!loadingClaims() && errorClaims()">
+      <i class="fa-regular fa-circle-xmark"></i> {{ errorClaims() }}
+    </div>
+    <div class="banner banner--info" *ngIf="!loadingClaims() && infoClaims()">
+      <i class="fa-regular fa-circle-check"></i> {{ infoClaims() }}
+    </div>
+
+    <!-- Grid -->
+    <ng-container *ngIf="!loadingClaims()">
+      <ul class="claims-grid" *ngIf="filteredClaims()?.length; else emptyClaims">
+        <li class="claim-card" *ngFor="let c of filteredClaims()">
+          <div class="claim-card__left">
+            <div class="claim-card__icon" [class.on]="c.value">
+              <i class="fa-solid" [ngClass]="iconFor(c.type)"></i>
+            </div>
+            <div class="claim-card__text">
+              <div class="claim-card__title">{{ c.type }}</div>
+              <div class="claim-card__subtitle">{{ c.value ? 'Enabled' : 'Disabled' }}</div>
+            </div>
+          </div>
+
+          <label class="switch">
+            <input type="checkbox" [checked]="c.value" (change)="onToggle(c, $event)" />
+            <span class="slider"></span>
+          </label>
+        </li>
+      </ul>
+
+      <ng-template #emptyClaims>
+        <div class="empty">
+          <i class="fa-regular fa-folder-open"></i> No claims found.
+        </div>
+      </ng-template>
+    </ng-container>
+  </section>
+
+ 
+</section>

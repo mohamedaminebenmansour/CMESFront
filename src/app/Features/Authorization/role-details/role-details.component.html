@@ -1,0 +1,272 @@
+<!-- ===================== Confirm delete modal ===================== -->
+<div class="modal" *ngIf="confirmOpen()">
+  <div class="modal__backdrop" (click)="cancelDelete()"></div>
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <div class="modal__icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    <div class="modal__content">
+      <header class="modal__header"><h3 id="delTitle">Delete Role?</h3></header>
+      <p class="modal__text">
+        Are you sure you want to delete role
+        <strong>{{ (role()?.displayName || role()?.name) || '—' }}</strong>
+        (ID {{ id() }})? This action cannot be undone.
+      </p>
+      <p *ngIf="deleteError()" class="banner banner--error">
+        <i class="fa-regular fa-circle-xmark"></i> {{ deleteError() }}
+      </p>
+      <footer class="modal__actions">
+        <button class="btn btn--ghost" type="button" (click)="cancelDelete()" [disabled]="deleting()">Cancel</button>
+        <button class="btn btn--danger" type="button" (click)="confirmDelete()" [disabled]="deleting()">
+          <i class="fa-solid fa-trash-can"></i>
+          <ng-container *ngIf="!deleting(); else delSpin">Delete</ng-container>
+          <ng-template #delSpin>
+            <span><i class="fa-solid fa-spinner animate-spin"></i> Deleting…</span>
+          </ng-template>
+        </button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<!-- ========================= Page wrapper ========================= -->
+<section class="wrap-detail">
+
+  <!-- Toolbar -->
+  <header class="toolbar">
+    <div class="toolbar__left">
+      <button class="btn btn--icon" type="button" (click)="goBack()" title="Back">
+        <i class="fa-solid fa-arrow-left-long"></i>
+      </button>
+
+      <div class="title-group">
+        <nav class="breadcrumb">
+          <span class="crumb"><i class="fa-solid fa-shield-halved"></i> Roles</span>
+          <i class="fa-solid fa-chevron-right sep"></i>
+          <span class="crumb current"><i class="fa-solid fa-id-card-clip"></i> Details</span>
+        </nav>
+        <h1 class="page-title">Role details</h1>
+      </div>
+    </div>
+
+    <div class="toolbar__right" *ngIf="!loading() && !error() && role()">
+       <!-- ✅ NEW: Role claims -->
+  <button class="btn" type="button" (click)="goRoleClaims()">
+    <i class="fa-solid fa-key"></i> Role claims
+  </button>
+      <button class="btn" type="button" (click)="goEdit()"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+      <button class="btn btn--danger" type="button" (click)="askDelete()">
+        <i class="fa-solid fa-trash-can"></i> Delete
+      </button>
+    </div>
+  </header>
+
+  <!-- States -->
+  <div *ngIf="loading()" class="state state--loading">
+    <i class="fa-solid fa-spinner animate-spin"></i> Loading…
+  </div>
+  <div *ngIf="!loading() && error()" class="state state--error">
+    <i class="fa-regular fa-circle-xmark"></i> {{ error() }}
+  </div>
+
+  <!-- ===================== ROLE CARD (ALL ATTRIBUTES) ===================== -->
+  <article *ngIf="!loading() && !error() && role() as r" class="card card--role">
+    <!-- Fancy banner -->
+    <div class="card__banner">
+      <div class="banner__left">
+        <div class="badge badge--glow" [ngStyle]="colorStyle()">
+          <i class="fa-solid fa-crown"></i>
+          <span>{{ r.displayName || r.name }}</span>
+        </div>
+        <div class="badge-row">
+          <span class="chip chip--muted"><i class="fa-solid fa-hashtag"></i> {{ r.code || '—' }}</span>
+          <span class="chip chip--muted"><i class="fa-solid fa-a"></i> {{ r.normalizedName || '—' }}</span>
+          <span class="chip" [class.ok]="r.isActive" [class.off]="!r.isActive">
+            <i class="fa-regular fa-circle-check" *ngIf="r.isActive"></i>
+            <i class="fa-regular fa-circle-xmark" *ngIf="!r.isActive"></i>
+            {{ r.isActive ? 'Active' : 'Inactive' }}
+          </span>
+          <span class="chip chip--muted"><i class="fa-solid fa-lock"></i> {{ r.isSystem ? 'System' : 'Custom' }}</span>
+          <span class="chip chip--muted" *ngIf="r.userCount !== undefined">
+            <i class="fa-solid fa-users"></i> {{ r.userCount }} users
+          </span>
+          <span class="chip chip--muted" *ngIf="r.colorHex">
+            <i class="fa-solid fa-palette"></i> {{ r.colorHex }}
+          </span>
+        </div>
+      </div>
+      <div class="banner__right">
+        <div class="color-dot" *ngIf="r.colorHex" [style.background]="r.colorHex"></div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="card__content card__content--role">
+      <!-- Identity & business -->
+      <section class="info-section">
+        <h3 class="section-title"><i class="fa-solid fa-id-badge"></i> Identity & Business</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label"><i class="fa-solid fa-fingerprint"></i> Role ID</span>
+            <span class="info-value">{{ r.id }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fa-solid fa-signature"></i> Name</span>
+            <span class="info-value">{{ r.name }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fa-solid fa-a"></i> Normalized name</span>
+            <span class="info-value">{{ r.normalizedName || '—' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fa-solid fa-code"></i> Code</span>
+            <span class="info-value">{{ r.code || '—' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fa-solid fa-user-tag"></i> Display name</span>
+            <span class="info-value">{{ r.displayName || r.name }}</span>
+          </div>
+
+          <div class="info-item info-item--col2">
+            <span class="info-label"><i class="fa-solid fa-circle-info"></i> Description</span>
+            <span class="info-value">{{ r.description || '—' }}</span>
+          </div>
+
+          <div class="info-item info-item--col2">
+            <span class="info-label"><i class="fa-solid fa-note-sticky"></i> Notes</span>
+            <span class="info-value">{{ r.notes || '—' }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Flags & color -->
+      <section class="info-section">
+        <h3 class="section-title"><i class="fa-solid fa-toggle-on"></i> Flags & Color</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label"><i class="fa-solid fa-power-off"></i> Is Active</span>
+            <span class="info-value">{{ r.isActive ? 'Yes' : 'No' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fa-solid fa-lock"></i> Is System</span>
+            <span class="info-value">{{ r.isSystem ? 'Yes' : 'No' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fa-solid fa-users"></i> Users count</span>
+            <span class="info-value">{{ r.userCount }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fa-solid fa-palette"></i> Color</span>
+            <span class="info-value">
+              {{ r.colorHex || '—' }}
+              <span
+                *ngIf="r.colorHex"
+                class="swatch"
+                [style.background]="r.colorHex"
+                title="Role color"
+              ></span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Audit -->
+      <section class="info-section">
+        <h3 class="section-title"><i class="fa-solid fa-clock-rotate-left"></i> Audit</h3>
+        <div class="metadata">
+          <div class="meta-item">
+            <span class="meta-label">Created</span>
+            <span class="meta-value">
+              {{ r.createdLabel }}<br />
+              <small>by {{ r.createdBy || '—' }}</small>
+            </span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Last Modified</span>
+            <span class="meta-value">
+              {{ r.updatedLabel }}<br />
+              <small>by {{ r.updatedBy || '—' }}</small>
+            </span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </article>
+
+  <!-- ===================== ASSIGNED USERS (SEPARATE CARD) ===================== -->
+  <article *ngIf="!loading() && !error()" class="card card--users">
+    <header class="card__header">
+      <div class="header__left">
+        <h2 class="user-name">
+          <i class="fa-solid fa-users"></i> Assigned users
+          <small *ngIf="role()?.userCount !== undefined">({{ role()?.userCount }})</small>
+        </h2>
+      </div>
+    </header>
+
+    <div class="card__content">
+      <!-- Filter + sort -->
+      <div class="bar" style="margin-bottom:12px;">
+        <div class="search">
+          <i class="fa-solid fa-magnifying-glass search__icon"></i>
+          <input
+            #qbox
+            class="search__input"
+            type="search"
+            placeholder="Search by name, username, email…"
+            [value]="q()"
+            (input)="q.set(qbox.value || '')" />
+        </div>
+        <div class="sort">
+          <button class="btn" type="button" (click)="setSort('name')">
+            <i class="fa-regular fa-id-badge"></i> Name
+          </button>
+          <button class="btn" type="button" (click)="setSort('userName')">
+            <i class="fa-regular fa-user"></i> Username
+          </button>
+          <button class="btn" type="button" (click)="setSort('email')">
+            <i class="fa-regular fa-envelope"></i> Email
+          </button>
+          <span class="chip chip--muted">
+            <i class="fa-solid fa-arrow-up-wide-short" *ngIf="sortAsc()"></i>
+            <i class="fa-solid fa-arrow-down-wide-short" *ngIf="!sortAsc()"></i>
+            {{ sortKey() }}
+          </span>
+        </div>
+      </div>
+
+      <ng-container *ngIf="filteredUsers()?.length; else noUsers">
+        <ul class="users">
+          <li class="user-row" *ngFor="let u of filteredUsers()">
+            <div class="user-row__avatar" [class.has-img]="!!avatarUrl(u)">
+              <img *ngIf="avatarUrl(u); else initTpl" [src]="avatarUrl(u)!" (error)="onImgError($event)" alt="avatar" />
+              <ng-template #initTpl><span class="avatar__init">{{ initials(u) }}</span></ng-template>
+            </div>
+            <div class="user-row__main">
+              <div class="user-row__line">
+                <strong>{{ u.userName || u.fullName || '—' }}</strong>
+                <span class="sep">•</span>
+                <span class="muted">{{ u.email || '—' }}</span>
+              </div>
+              <div class="user-row__meta">
+                <span *ngIf="u.fullName"><i class="fa-regular fa-id-badge"></i> {{ u.fullName }}</span>
+                <span *ngIf="u.phoneNumber"><i class="fa-solid fa-phone"></i> {{ u.phoneNumber }}</span>
+                <span *ngIf="u.country"><i class="fa-solid fa-earth-africa"></i> {{ u.country }}</span>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </ng-container>
+      <ng-template #noUsers>
+        <div class="state">
+          <i class="fa-regular fa-face-meh-blank"></i> No users assigned to this role.
+        </div>
+      </ng-template>
+    </div>
+  </article>
+</section>

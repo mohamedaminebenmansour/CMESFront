@@ -1,0 +1,212 @@
+<section class="wrap-form">
+  <!-- Top bar -->
+  <header class="formbar" [attr.aria-busy]="loading()">
+    <h2 class="formbar__title">
+      <i class="fa-solid fa-plus"></i>
+      {{ title() }}
+    </h2>
+
+    <div class="formbar__actions">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back
+      </button>
+
+      <button class="btn btn--rose" type="button" (click)="reset()" [disabled]="loading()">
+        <i class="fa-solid fa-eraser"></i>
+        Reset
+      </button>
+
+      <button class="btn btn--primary" type="button" (click)="save()" [disabled]="loading() || form.invalid">
+        <i class="fa-solid fa-floppy-disk"></i>
+        Create Material
+      </button>
+    </div>
+  </header>
+
+  <!-- États -->
+  <p *ngIf="loading()" class="muted flex items-center gap-2">
+    <i class="fa-solid fa-spinner animate-spin"></i> Submitting…
+  </p>
+  <p *ngIf="processLoadError" class="error flex items-center gap-2">
+    <i class="fa-regular fa-circle-xmark"></i> {{ processLoadError }}
+  </p>
+
+  <!-- Form -->
+  <form [formGroup]="form" class="form" (ngSubmit)="save()" autocomplete="off" novalidate>
+    <div class="grid-2">
+      <!-- Left stack -->
+      <div class="stack">
+        <!-- Name -->
+        <label class="field embedded accent-cyan" [class.is-invalid]="hasErr('materialName')">
+          <span class="field__label">
+            <i class="fa-solid fa-box-open"></i> Name
+          </span>
+          <div class="ctrl">
+            <input
+              type="text"
+              formControlName="materialName"
+              placeholder="Material name"
+              [attr.aria-invalid]="hasErr('materialName')" />
+          </div>
+          <small class="err" *ngIf="hasErr('materialName')">Required, max 200 chars</small>
+        </label>
+
+        <!-- Description -->
+        <label class="field embedded accent-violet" [class.is-invalid]="hasErr('description')">
+          <span class="field__label">
+            <i class="fa-regular fa-note-sticky"></i> Description
+          </span>
+          <div class="ctrl">
+            <textarea
+              rows="3"
+              formControlName="description"
+              placeholder="Short description (optional)"
+              [attr.aria-invalid]="hasErr('description')"></textarea>
+          </div>
+          <small class="err" *ngIf="hasErr('description')">Max 500 chars</small>
+        </label>
+
+        <!-- Process (dropdown, value = code, optionnel) -->
+        <label class="field embedded accent-indigo" [class.is-invalid]="hasErr('processCode')">
+          <span class="field__label">
+            <i class="fa-solid fa-diagram-project"></i> Process
+          </span>
+          <div class="ctrl select">
+            <select
+              formControlName="processCode"
+              [disabled]="loading() || loadingProcesses"
+              [class.is-placeholder]="form.get('processCode')?.value == null"
+              [attr.aria-invalid]="hasErr('processCode')">
+              <option [ngValue]="null">— No process —</option>
+              <option [disabled]="true" *ngIf="!loadingProcesses && processOptions.length === 0">
+                No processes found
+              </option>
+              <option *ngFor="let o of processOptions" [ngValue]="o.value">
+                {{ o.label }}
+              </option>
+            </select>
+          </div>
+          <small class="hint">Optional. Saves the selected <strong>Process Code</strong>.</small>
+        </label>
+      </div>
+
+      <!-- Right stack -->
+      <div class="stack">
+        <!-- Industry Sector -->
+        <label class="field embedded accent-emerald" [class.is-invalid]="hasErr('industrySector')">
+          <span class="field__label">
+            <i class="fa-solid fa-industry"></i> Industry Sector
+          </span>
+          <div class="ctrl select">
+            <select
+              formControlName="industrySector"
+              [class.is-placeholder]="form.get('industrySector')?.value == null"
+              [attr.aria-invalid]="hasErr('industrySector')">
+              <option [ngValue]="null" disabled>Select an Industry Sector…</option>
+              <option *ngFor="let o of industrySectorOptions" [ngValue]="o.value">{{ o.label }}</option>
+            </select>
+          </div>
+          <small class="err" *ngIf="hasErr('industrySector')">Required</small>
+        </label>
+
+        <!-- Procurement -->
+        <label class="field embedded accent-amber" [class.is-invalid]="hasErr('procurementType')">
+          <span class="field__label">
+            <i class="fa-solid fa-truck"></i> Procurement
+          </span>
+          <div class="ctrl select">
+            <select
+              formControlName="procurementType"
+              [class.is-placeholder]="form.get('procurementType')?.value == null"
+              [attr.aria-invalid]="hasErr('procurementType')">
+              <option [ngValue]="null" disabled>Select Procurement…</option>
+              <option *ngFor="let o of procurementTypeOptions" [ngValue]="o.value">{{ o.label }}</option>
+            </select>
+          </div>
+          <small class="err" *ngIf="hasErr('procurementType')">Required</small>
+        </label>
+
+        <!-- Base UoM -->
+        <label class="field embedded accent-cyan" [class.is-invalid]="hasErr('baseUnitOfMeasurement')">
+          <span class="field__label">
+            <i class="fa-solid fa-ruler"></i> Base Unit Of Measurement
+          </span>
+          <div class="ctrl select">
+            <select
+              formControlName="baseUnitOfMeasurement"
+              [class.is-placeholder]="form.get('baseUnitOfMeasurement')?.value == null"
+              [attr.aria-invalid]="hasErr('baseUnitOfMeasurement')">
+              <option [ngValue]="null" disabled>Select Unit Of Measurement…</option>
+              <option *ngFor="let o of uomOptions" [ngValue]="o.value">{{ o.label }}</option>
+            </select>
+          </div>
+          <small class="err" *ngIf="hasErr('baseUnitOfMeasurement')">Required</small>
+        </label>
+
+        <div class="row-2">
+          <!-- Status -->
+          <label class="field embedded accent-emerald" [class.is-invalid]="hasErr('materialStatus')">
+            <span class="field__label">
+              <i class="fa-solid fa-circle-check"></i> Status
+            </span>
+            <div class="ctrl select">
+              <select
+                formControlName="materialStatus"
+                [class.is-placeholder]="form.get('materialStatus')?.value == null"
+                [attr.aria-invalid]="hasErr('materialStatus')">
+                <option [ngValue]="null" disabled>Select Status…</option>
+                <option *ngFor="let o of statusOptions" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+            </div>
+            <small class="err" *ngIf="hasErr('materialStatus')">Required</small>
+          </label>
+
+          <!-- Type -->
+          <label class="field embedded accent-fuchsia" [class.is-invalid]="hasErr('materialType')">
+            <span class="field__label">
+              <i class="fa-solid fa-tags"></i> Type
+            </span>
+            <div class="ctrl select">
+              <select
+                formControlName="materialType"
+                [class.is-placeholder]="form.get('materialType')?.value == null"
+                [attr.aria-invalid]="hasErr('materialType')">
+                <option [ngValue]="null" disabled>Select Type…</option>
+                <option *ngFor="let o of materialTypeOptions" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+            </div>
+            <small class="err" *ngIf="hasErr('materialType')">Required</small>
+          </label>
+        </div>
+
+        <!-- Manufacturer -->
+        <label class="field embedded accent-sky" [class.is-invalid]="hasErr('manufacturer')">
+          <span class="field__label">
+            <i class="fa-regular fa-building"></i> Manufacturer
+          </span>
+          <div class="ctrl">
+            <input
+              type="text"
+              formControlName="manufacturer"
+              placeholder="Manufacturer (optional)"
+              [attr.aria-invalid]="hasErr('manufacturer')" />
+          </div>
+          <small class="err" *ngIf="hasErr('manufacturer')">Max 100 chars</small>
+        </label>
+      </div>
+    </div>
+
+    <!-- Bottom actions (mobile) -->
+    <div class="form__footer">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back
+      </button>
+      <button class="btn btn--primary" type="submit" [disabled]="loading() || form.invalid">
+        <i class="fa-solid fa-floppy-disk"></i>
+        Create Material
+      </button>
+    </div>
+  </form>
+</section>

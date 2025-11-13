@@ -1,0 +1,379 @@
+/* =========================================================
+   CREATE MATERIAL – glossy form (match Materials List)
+   ========================================================= */
+
+/* Breakpoints */
+$bp-lg: 1024px;
+$bp-md: 820px;
+$bp-sm: 640px;
+
+/* -------------------- Design tokens -------------------- */
+:host {
+  --bg:          #0b1020;
+  --panel:       #0f172a;
+  --panel-soft:  #111a33;
+  --glass:       rgba(255,255,255,.06);
+  --border:      rgba(255,255,255,.14);
+  --text:        #e5e7eb;
+  --muted:       #9aa4b2;
+
+  --accent:   #6ee7ff;   /* cyan */
+  --accent-2: #a78bfa;   /* violet */
+  --accent-3: #22c55e;   /* green */
+
+  --green:  #10b981;
+  --amber:  #f59e0b;
+  --violet: #7c3aed;
+  --blue:   #60a5fa;
+  --rose:   #ef4444;
+  --sky:    #38bdf8;
+  --fuchsia:#e879f9;
+  --indigo: #6366f1;
+
+  --radius: 18px;
+  --radius-lg: 22px;
+
+  --shadow-sm: 0 2px 8px rgba(0,0,0,.25);
+  --shadow-md: 0 16px 40px rgba(0,0,0,.45);
+  --shadow-lg: 0 30px 80px rgba(0,0,0,.55);
+}
+
+/* Light mode */
+:host-context([data-theme='light']) {
+  --bg:         #f7f8fc;
+  --panel:      #ffffff;
+  --panel-soft: #f3f5fb;
+  --glass:      rgba(17,24,39,.06);
+  --border:     #e5e7eb;
+  --text:       #111827;
+  --muted:      #667085;
+
+  --accent:     #2563eb;
+}
+
+/* ----------------- Global safe box model ---------------- */
+*,*::before,*::after { box-sizing: border-box; }
+
+/* --------------- Keyframes / micro-animations ----------- */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes glowBorder {
+  0% { box-shadow: 0 0 0 0 rgba(110,231,255,.25) }
+  70%{ box-shadow: 0 0 0 12px rgba(110,231,255,0) }
+  100%{ box-shadow: 0 0 0 0 rgba(110,231,255,0) }
+}
+.animate-spin { animation: spin 1s linear infinite; }
+
+/* ------------------------ Page ------------------------- */
+.wrap-form {
+  min-height: 100vh;
+  padding: 20px;
+  color: var(--text);
+  background:
+    radial-gradient(1200px 700px at 20% -10%, rgba(110,231,255,.10), transparent 60%),
+    radial-gradient(1200px 800px at 120% 0%, rgba(124,58,237,.12), transparent 55%),
+    var(--bg);
+}
+
+/* ----------------------- Toolbar ----------------------- */
+.formbar {
+  position: sticky; top: 0; z-index: 5;
+  display:flex; align-items:center; justify-content:space-between;
+  gap: 12px; padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(10px) saturate(1.15);
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+  box-shadow: var(--shadow-sm);
+
+  &__title {
+    margin: 0;
+    display:flex; align-items:center; gap:10px;
+    font-size: 1.7rem; font-weight: 900;
+    i { color: var(--accent); filter: drop-shadow(0 4px 10px rgba(110,231,255,.35)); }
+  }
+  &__actions { display: inline-flex; gap: 10px; flex-wrap: wrap; }
+}
+
+/* ----------------------- Buttons ----------------------- */
+.btn {
+  --ring: color-mix(in srgb, var(--accent) 30%, transparent);
+  display:inline-flex; align-items:center; gap:10px;
+  border:1px solid var(--border); background: var(--panel);
+  padding: 10px 14px; border-radius: 14px; font-weight: 800;
+  color: var(--text);
+  transition: transform .08s, box-shadow .2s, background-color .2s, border-color .2s, filter .2s;
+  box-shadow: var(--shadow-sm);
+}
+.btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--ring);
+  box-shadow: var(--shadow-md);
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+}
+.btn:disabled { opacity:.55; cursor:not-allowed; transform:none; }
+
+.btn--ghost { border-style: dashed; color: var(--muted); }
+.btn--primary {
+  color:#fff; border-color:transparent;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent) 92%, #fff),
+    color-mix(in srgb, var(--accent) 70%, #000));
+  box-shadow: 0 12px 28px rgba(37,99,235,.28), 0 4px 10px rgba(0,0,0,.18);
+}
+.btn--primary:hover { transform: translateY(-2px); filter: saturate(1.04); }
+.btn--rose     { color:#ffe4e6; border-color: rgba(244,63,94,.35); background: linear-gradient(180deg,#f43f5e33,#f43f5e1a); }
+.btn--rose:hover{ border-color:#f43f5e; box-shadow: 0 10px 28px rgba(244,63,94,.28); }
+
+/* ------------------- State banners --------------------- */
+.banner {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+  display:flex; align-items:center; gap:10px; font-weight:700;
+}
+.banner--info    { color:#93c5fd; border-color: rgba(147,197,253,.35); }
+.banner--error   { color:#fecaca; border-color: rgba(239,68,68,.45); }
+.banner--success { color:#bbf7d0; border-color: rgba(22,163,74,.45); }
+
+/* -------------------- Form layout ---------------------- */
+.form { margin-top: 14px; }
+
+/* colonnes compressibles (pas de débordement) */
+.grid-2 {
+  display: grid; gap: 20px;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+}
+@media (max-width: $bp-md) { .grid-2 { grid-template-columns: 1fr; } }
+
+.stack { display: grid; gap: 14px; }
+
+.row-2 {
+  display: grid; gap: 14px;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+}
+@media (max-width: $bp-sm) { .row-2 { grid-template-columns: 1fr; } }
+
+/* Les enfants de la grille peuvent rétrécir */
+.grid-2 > *, .row-2 > *, .stack > * { min-width: 0; }
+
+/* ------------------- Fields (glossy) ------------------- */
+.field {
+  --acc: var(--accent); /* accent par défaut */
+
+  display: grid; gap: 8px; padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+  transition: border-color .2s, box-shadow .2s, transform .08s, background-color .2s;
+  overflow: hidden; /* clip interne pour éviter les débordements */
+
+  &:hover { transform: translateY(-1px); }
+  &:focus-within {
+    border-color: color-mix(in srgb, var(--acc) 45%, var(--border));
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 20%, transparent);
+    animation: glowBorder 1.2s ease 1;
+  }
+
+  .field__label {
+    display:flex; align-items:center; gap:8px;
+    color: var(--muted); font-weight: 900; text-transform: uppercase; letter-spacing: .35px;
+    i {
+      color: color-mix(in srgb, var(--acc) 80%, #ffffff);
+      filter: drop-shadow(0 6px 16px color-mix(in srgb, var(--acc) 40%, transparent));
+    }
+  }
+
+  input, select, textarea {
+    display:block;
+    width:100%;
+    max-width:100%;
+    border:0; outline:0;
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: var(--panel);
+    color: var(--text);
+    font-weight: 700;
+    border: 1px solid var(--border);
+    transition: border-color .2s, background-color .2s;
+  }
+  textarea { resize: vertical; min-height: 96px; }
+  input::placeholder, textarea::placeholder { color:#9aa4b2; font-weight:500; }
+
+  .hint { color: var(--muted); font-weight:700; }
+  .err  { color:#fecaca; font-weight:800; }
+}
+
+/* Accents pratiques (à mettre sur .field) */
+.accent-cyan    { --acc: #6ee7ff; }
+.accent-violet  { --acc: #a78bfa; }
+.accent-amber   { --acc: #f59e0b; }
+.accent-emerald { --acc: #10b981; }
+.accent-fuchsia { --acc: #e879f9; }
+.accent-indigo  { --acc: #6366f1; }
+.accent-sky     { --acc: #38bdf8; }
+
+/* Invalid / valid (Angular) */
+.field.is-invalid,
+.ng-invalid.ng-touched { border-color: rgba(239,68,68,.55); }
+.field.is-invalid input,
+.field.is-invalid select,
+.field.is-invalid textarea,
+.ng-invalid.ng-touched { border-color: rgba(239,68,68,.45) !important; }
+
+/* Select – chevron custom */
+select {
+  appearance: none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' fill='%239aa4b2' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 011.08 1.04l-4.25 4.25a.75.75 0 01-1.06 0L5.21 8.27a.75.75 0 01.02-1.06z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 36px;
+}
+
+/* ------------------- Footer actions -------------------- */
+.form__footer {
+  margin-top: 16px;
+  display:flex; gap:10px; justify-content:flex-end; flex-wrap: wrap;
+}
+
+
+/* ========== Placeholders (inputs & textareas) ========== */
+
+/* Couleurs par défaut, focus et disabled */
+:host {
+  --ph:        #9aa4b2; /* placeholder base */
+  --ph-focus:  color-mix(in srgb, var(--accent) 65%, #ffffff);
+  --ph-muted:  #7c8798; /* disabled */
+}
+
+/* Style commun */
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--ph);
+  font-weight: 600;
+  opacity: .85;
+  transition: color .18s ease, opacity .18s ease;
+}
+
+/* Safari (WebKit) */
+.field input::-webkit-input-placeholder,
+.field textarea::-webkit-input-placeholder {
+  color: var(--ph);
+  font-weight: 600;
+  opacity: .85;
+}
+
+/* Focus = placeholder teinté par l’accent du bloc */
+.field:focus-within input::placeholder,
+.field:focus-within textarea::placeholder,
+.field:focus-within input::-webkit-input-placeholder,
+.field:focus-within textarea::-webkit-input-placeholder {
+  color: var(--ph-focus);          /* prend la couleur d’accent (--acc) */
+  opacity: .95;
+}
+
+/* Hover léger */
+.field:hover input::placeholder,
+.field:hover textarea::placeholder {
+  opacity: .9;
+}
+
+/* Invalid (Angular) */
+.field.is-invalid input::placeholder,
+.field.is-invalid textarea::placeholder,
+.ng-invalid.ng-touched::placeholder {
+  color: color-mix(in srgb, var(--rose) 70%, #ffffff);
+  opacity: .95;
+}
+
+/* Disabled */
+.field input:disabled::placeholder,
+.field textarea:disabled::placeholder {
+  color: var(--ph-muted);
+  opacity: .6;
+  font-style: italic;
+}
+
+/* Optionnel : variantes "caps" si tu veux des placeholders en capitales */
+.placeholder-caps input::placeholder,
+.placeholder-caps textarea::placeholder {
+  text-transform: uppercase;
+  letter-spacing: .3px;
+  font-weight: 800;
+}
+
+/* -------- Select "placeholder" (astuce) --------
+   Pour simuler un placeholder sur <select>, utilise une
+   <option value="" disabled selected>…</option>
+   On baisse son opacité via :has() quand non choisi.
+*/
+.field:has(select) select {
+  color: var(--text);
+}
+.field:has(select) select:has(option[value=""]:checked) {
+  color: var(--ph);                 /* “placeholder” visible */
+  font-style: italic;
+}
+/* Safari n’a pas :has() partout → fallback : colore l’option vide */
+.field select option[disabled][value=""] { color: var(--ph); }
+/* === FIX: champs restent strictement DANS la box .field (Create) === */
+
+/* colonnes compressibles (pas de débordement) */
+.grid-2 { 
+  display:grid; gap:20px;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+}
+@media (max-width: 820px){ .grid-2 { grid-template-columns: 1fr; } }
+.stack, .row-2 { min-width: 0; }
+
+/* Grille interne .field => label | contrôle */
+.field{
+  display:grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); /* clé: minmax(0,1fr) */
+  align-items:start;
+  gap:10px 14px;
+  overflow:hidden;           /* clip interne */
+  position:relative;
+}
+
+/* pas de débordement des enfants */
+.field > *{ min-width:0; }
+.field > .ctrl{ min-width:0; width:100%; }
+
+/* colonnes */
+.field > .field__label{ grid-column:1; margin:0; white-space:nowrap; align-self:center; }
+.field > .ctrl,
+.field > input,
+.field > select,
+.field > textarea{ grid-column:2; }
+
+/* style des contrôles: bien “dans” la carte */
+.field > .ctrl,
+.field > input,
+.field > select,
+.field > textarea{
+  width:100%;
+  box-sizing:border-box;
+  border-radius:12px;
+  padding:10px 12px;
+  background: color-mix(in srgb, var(--panel) 88%, #ffffff 12%);
+  border:1px solid var(--border);
+  max-width:100%;
+}
+.field > textarea{ resize:vertical; min-height:110px; }
+.field .ctrl.select{ min-width:0; }
+.field .ctrl.select > select{ width:100%; }
+
+/* mobile: label au-dessus */
+@media (max-width: 720px){
+  .field{ grid-template-columns: 1fr; }
+  .field > .field__label,
+  .field > .ctrl,
+  .field > input,
+  .field > select,
+  .field > textarea,
+  .field > .hint,
+  .field > .err{ grid-column:1; }
+}

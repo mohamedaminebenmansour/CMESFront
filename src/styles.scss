@@ -1,0 +1,13 @@
+/* src/styles.scss */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+/* tes CSS tiers (optionnels) */
+@import "@fortawesome/fontawesome-free/css/all.min.css";
+/* @import "bootstrap/scss/bootstrap"; */
+
+/* garde utilities APRÈS pour que les utilitaires Tailwind gagnent si besoin */
+
+/* tes styles globaux SCSS en dessous… */

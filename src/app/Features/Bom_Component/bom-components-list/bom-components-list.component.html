@@ -1,0 +1,341 @@
+<button class="btn btn--nav" (click)="showNav = true">
+  <i class="fa-solid fa-compass"></i>
+  Navigate
+</button>
+
+<app-nav-modal
+  [(open)]="showNav"
+  title="Go to a list"
+  (closed)="onNavClosed()">
+</app-nav-modal>
+
+<section class="wrap">
+  <!-- Toolbar -->
+  <header class="toolbar">
+    <h2 class="title">
+      <i class="fa-solid fa-diagram-project"></i>
+      BOM Components
+    </h2>
+
+    <div class="actions">
+      <div class="select">
+        <i class="fa-solid fa-sitemap select__icon"></i>
+        <select class="select__control"
+                [ngModel]="selectedHeader()"
+                (ngModelChange)="onHeaderChange($event)">
+          <option *ngFor="let o of headerOptions()" [value]="o.value">{{ o.label }}</option>
+        </select>
+        <i class="fa-solid fa-chevron-down select__chev"></i>
+      </div>
+
+      <button class="btn" type="button" (click)="refresh()"
+              [disabled]="loading() || (!selectedHeader() && !headersOrder().length)">
+        <i class="fa-solid fa-rotate"></i>
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  <!-- Filters -->
+  <div class="bar">
+    <div class="bar__left">
+      <div class="search">
+        <i class="fa-solid fa-magnifying-glass search__icon"></i>
+        <input class="search__input" type="search"
+               [ngModel]="q()" (ngModelChange)="setQ($event)"
+               placeholder="Search… (component #, material, description)" />
+        <button *ngIf="q()" type="button" class="search__clear" (click)="setQ('')" aria-label="Clear">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="select">
+        <i class="fa-solid fa-ruler select__icon"></i>
+        <select class="select__control" [ngModel]="uom()" (ngModelChange)="setUom($event)">
+          <option *ngFor="let o of uomOptions" [value]="o.value">{{ o.label }}</option>
+        </select>
+        <i class="fa-solid fa-chevron-down select__chev"></i>
+      </div>
+
+      <div class="select">
+        <i class="fa-solid fa-arrow-down-wide-short select__icon"></i>
+        <select class="select__control" [ngModel]="sortKey()" (ngModelChange)="setSortKey($event)">
+          <option *ngFor="let o of sortOptions" [value]="o.value">{{ o.label }}</option>
+        </select>
+        <button class="select__chevBtn" type="button" (click)="toggleSortDir()"
+                [attr.aria-label]="sortDir()==='asc' ? 'Ascending' : 'Descending'">
+          <i class="fa-solid fa-sort select__chevIcon" [class.rotate]="sortDir()==='asc'"></i>
+        </button>
+      </div>
+
+      <button class="btnGhost" type="button" (click)="clearFilters()">
+        <i class="fa-solid fa-broom"></i> Clear
+      </button>
+    </div>
+
+    <div class="bar__right" *ngIf="selectedHeader()">
+      <div class="hint">
+        <i class="fa-regular fa-rectangle-list"></i>
+        <span>BOM:</span> <strong>{{ headerLabel() }}</strong>
+      </div>
+
+      <!-- Bouton Assign component (préremplit bomHeaderNumber) -->
+      <a
+        class="btn btn--teal"
+        [routerLink]="['/bom-components', 'create']"
+        [queryParams]="{ bomHeaderNumber: selectedHeader() }"
+        [attr.aria-label]="'Assign component to ' + headerLabel()"
+      >
+        <i class="fa-solid fa-screwdriver-wrench"></i>
+        Assign component
+      </a>
+    </div>
+  </div>
+
+  <!-- GLOBAL states -->
+  <p *ngIf="loading()" class="muted"><i class="fa-solid fa-spinner animate-spin"></i> Loading…</p>
+  <p *ngIf="!loading() && error()" class="error"><i class="fa-regular fa-circle-xmark"></i> {{ error() }}</p>
+
+  <!-- ============= MODE 1: SINGLE HEADER ============= -->
+  <ng-container *ngIf="!loading() && !error() && selectedHeader() as h">
+    <ng-container *ngIf="state(h) as st">
+      <p *ngIf="st.loading" class="muted"><i class="fa-solid fa-spinner animate-spin"></i> Loading components…</p>
+      <p *ngIf="!st.loading && st.error" class="error">
+        <i class="fa-regular fa-circle-xmark"></i> {{ st.error }}
+      </p>
+      <p *ngIf="!st.loading && !st.error && !st.filteredRows.length" class="muted">
+        <i class="fa-regular fa-circle-info"></i> No components found.
+      </p>
+
+      <div class="treeWrap" *ngIf="st.filteredRows.length">
+        <div class="treeControls">
+          <button class="mini" type="button" (click)="expandAllOf(h)">
+            <i class="fa-regular fa-square-plus"></i> Expand all
+          </button>
+          <button class="mini" type="button" (click)="collapseAllOf(h)">
+            <i class="fa-regular fa-square-minus"></i> Collapse all
+          </button>
+        </div>
+
+        <div class="treeHead grid">
+          <div class="h num"><i class="fa-solid fa-list-ol"></i><span>Seq</span></div>
+          <div class="h"><i class="fa-solid fa-hashtag"></i><span>Component</span></div>
+          <div class="h"><i class="fa-solid fa-align-left"></i><span>Description</span></div>
+          <div class="h"><i class="fa-solid fa-box-open"></i><span>Material</span></div>
+          <div class="h num"><i class="fa-solid fa-weight-scale"></i><span>Qty</span></div>
+          <div class="h"><i class="fa-solid fa-ruler"></i><span>UoM</span></div>
+          <div class="h num"><i class="fa-solid fa-scissors"></i><span>Scrap %</span></div>
+          <div class="h"><i class="fa-regular fa-calendar-plus"></i><span>Created</span></div>
+          <div class="h"><i class="fa-solid fa-clock-rotate-left"></i><span>Updated</span></div>
+          <div class="h h--act"><i class="fa-regular fa-eye"></i><span>View</span></div>
+        </div>
+
+        <div class="row grid" *ngFor="let n of st.pagedRows; trackBy: trackByRow"
+             [ngClass]="{ 'is-parent': (n.children.length) > 0, 'is-leaf': (n.children.length) === 0 }">
+          <div class="cell mono num">{{ n.sequence }}</div>
+
+          <div class="cell comp">
+            <div class="compWrap" [style.padding-left.px]="n.depth * 18">
+              <button *ngIf="n.children.length" class="caret" [class.is-open]="isExpanded(n)"
+                      type="button" (click)="toggle(n)">
+                <i class="fa-solid" [class.fa-chevron-down]="isExpanded(n)" [class.fa-chevron-right]="!isExpanded(n)"></i>
+              </button>
+              <span class="dot" [attr.data-kind]="(n.children.length) > 0 ? 'parent':'leaf'"></span>
+              <span class="ellipsis" [title]="n.componentNumber">{{ n.componentNumber }}</span>
+            </div>
+          </div>
+
+          <div class="cell">
+            <div class="desc">
+              <div class="desc__main ellipsis" [title]="n.description || '—'">{{ n.description || '—' }}</div>
+            </div>
+          </div>
+
+          <div class="cell">
+            <div class="desc__sub" *ngIf="n.materialName; else noMat">
+              <i class="fa-solid fa-box-open"></i>
+              <span class="ellipsis" [title]="n.materialName">{{ n.materialName }}</span>
+            </div>
+            <ng-template #noMat>—</ng-template>
+          </div>
+
+          <div class="cell mono num">{{ n.quantity | number:'1.0-4' }}</div>
+          <div class="cell"><span class="pill">{{ uomLabel(n.unitOfMeasurement) }}</span></div>
+          <div class="cell mono num">{{ n.scrapPercentage | number:'1.0-2' }}</div>
+
+          <div class="cell stamp">
+            <time class="mono" [attr.datetime]="n.createdDate">{{ n.createdDate | date:'yyyy-MM-dd' }}</time>
+            <span class="by ellipsis" [title]="n.createdBy"><i class="fa-regular fa-user"></i> {{ n.createdBy }}</span>
+          </div>
+          <div class="cell stamp">
+            <time class="mono" [attr.datetime]="n.lastModifiedDate">{{ n.lastModifiedDate | date:'yyyy-MM-dd' }}</time>
+            <span class="by ellipsis" [title]="n.lastModifiedBy"><i class="fa-regular fa-user"></i> {{ n.lastModifiedBy }}</span>
+          </div>
+
+          <div class="cell act">
+            <a class="iconbtn iconbtn--eye"
+               [routerLink]="['/bom-components', n.id]"
+               [attr.aria-label]="'View component ' + n.componentNumber">
+              <i class="fa-regular fa-eye"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="foot" *ngIf="st.filteredRows.length">
+        <div class="count">{{ rangeStartOf(h) }}–{{ rangeEndOf(h) }} / {{ totalOf(h) }}</div>
+        <nav class="pager" role="navigation" aria-label="Pagination">
+          <button class="pager__btn" (click)="prev()" [disabled]="st.page === 1">‹ Prev</button>
+          <button *ngFor="let p of st.pages"
+                  class="pager__num" [class.is-active]="p === st.page" (click)="goTo(p)">
+            {{ p }}
+          </button>
+          <button class="pager__btn" (click)="next()"
+                  [disabled]="st.pages.length && st.pages[st.pages.length-1] === st.page">Next ›</button>
+        </nav>
+        <div class="rows">
+          <label>Rows</label>
+          <select [ngModel]="st.pageSize" (ngModelChange)="onPageSizeChange($event)">
+            <option [value]="6">6</option>
+            <option [value]="12">12</option>
+            <option [value]="24">24</option>
+            <option [value]="48">48</option>
+          </select>
+        </div>
+      </div>
+    </ng-container>
+  </ng-container>
+
+  <!-- ============= MODE 2: OVERVIEW (tables / page) ============= -->
+  <ng-container *ngIf="!loading() && !error() && !selectedHeader()">
+    <section class="group" *ngFor="let h of overviewPagedHeaders">
+      <div class="group__title group__title--withBtn">
+        <span>
+          <i class="fa-regular fa-rectangle-list"></i>
+          {{ headerLabelOf(h) }}
+        </span>
+
+        <!-- Bouton Assign aussi en overview -->
+        <a
+          class="btn btn--teal btn--compact"
+          [routerLink]="['/bom-components', 'create']"
+          [queryParams]="{ bomHeaderNumber: h }"
+          [attr.aria-label]="'Assign component to ' + headerLabelOf(h)"
+        >
+          <i class="fa-solid fa-screwdriver-wrench"></i>
+          Assign
+        </a>
+      </div>
+
+      <ng-container *ngIf="state(h) as st">
+        <p *ngIf="st.loading" class="muted">
+          <i class="fa-solid fa-spinner animate-spin"></i> Loading…
+        </p>
+        <p *ngIf="!st.loading && st.error" class="error">
+          <i class="fa-regular fa-circle-xmark"></i> {{ st.error }}
+        </p>
+        <p *ngIf="!st.loading && !st.error && !st.filteredRows.length" class="muted">
+          <i class="fa-regular fa-circle-info"></i> No components.
+        </p>
+
+        <div class="treeWrap" *ngIf="st.filteredRows.length">
+          <div class="treeControls">
+            <button class="mini" type="button" (click)="expandAllOf(h)">
+              <i class="fa-regular fa-square-plus"></i> Expand all
+            </button>
+            <button class="mini" type="button" (click)="collapseAllOf(h)">
+              <i class="fa-regular fa-square-minus"></i> Collapse all
+            </button>
+          </div>
+
+          <div class="treeHead grid">
+            <div class="h num"><i class="fa-solid fa-list-ol"></i><span>Seq</span></div>
+            <div class="h"><i class="fa-solid fa-hashtag"></i><span>Component #</span></div>
+            <div class="h"><i class="fa-solid fa-align-left"></i><span>Description</span></div>
+            <div class="h"><i class="fa-solid fa-box-open"></i><span>Material</span></div>
+            <div class="h num"><i class="fa-solid fa-weight-scale"></i><span>Qty</span></div>
+            <div class="h"><i class="fa-solid fa-ruler"></i><span>UoM</span></div>
+            <div class="h num"><i class="fa-solid fa-scissors"></i><span>Scrap %</span></div>
+            <div class="h"><i class="fa-regular fa-calendar-plus"></i><span>Created</span></div>
+            <div class="h"><i class="fa-solid fa-clock-rotate-left"></i><span>Updated</span></div>
+            <div class="h h--act"><i class="fa-regular fa-eye"></i><span>View</span></div>
+          </div>
+
+          <div class="row grid" *ngFor="let n of st.filteredRows; trackBy: trackByRow"
+               [ngClass]="{ 'is-parent': (n.children.length) > 0, 'is-leaf': (n.children.length) === 0 }">
+            <div class="cell mono num">{{ n.sequence }}</div>
+
+            <div class="cell comp">
+              <div class="compWrap" [style.padding-left.px]="n.depth * 18">
+                <button *ngIf="n.children.length" class="caret" [class.is-open]="isExpandedOf(h, n)"
+                        type="button" (click)="toggleOf(h, n)">
+                  <i class="fa-solid" [class.fa-chevron-down]="isExpandedOf(h, n)" [class.fa-chevron-right]="!isExpandedOf(h, n)"></i>
+                </button>
+                <span class="dot" [attr.data-kind]="(n.children.length) > 0 ? 'parent':'leaf'"></span>
+                <span class="ellipsis" [title]="n.componentNumber">{{ n.componentNumber }}</span>
+              </div>
+            </div>
+
+            <div class="cell">
+              <div class="desc"><div class="desc__main ellipsis" [title]="n.description || '—'">{{ n.description || '—' }}</div></div>
+            </div>
+
+            <div class="cell">
+              <div class="desc__sub" *ngIf="n.materialName; else noMat2">
+                <i class="fa-solid fa-box-open"></i>
+                <span class="ellipsis" [title]="n.materialName">{{ n.materialName }}</span>
+              </div>
+              <ng-template #noMat2>—</ng-template>
+            </div>
+
+            <div class="cell mono num">{{ n.quantity | number:'1.0-4' }}</div>
+            <div class="cell"><span class="pill">{{ uomLabel(n.unitOfMeasurement) }}</span></div>
+            <div class="cell mono num">{{ n.scrapPercentage | number:'1.0-2' }}</div>
+
+            <div class="cell stamp">
+              <time class="mono" [attr.datetime]="n.createdDate">{{ n.createdDate | date:'yyyy-MM-dd' }}</time>
+              <span class="by ellipsis" [title]="n.createdBy"><i class="fa-regular fa-user"></i> {{ n.createdBy }}</span>
+            </div>
+            <div class="cell stamp">
+              <time class="mono" [attr.datetime]="n.lastModifiedDate">{{ n.lastModifiedDate | date:'yyyy-MM-dd' }}</time>
+              <span class="by ellipsis" [title]="n.lastModifiedBy"><i class="fa-regular fa-user"></i> {{ n.lastModifiedBy }}</span>
+            </div>
+
+            <div class="cell act">
+              <a class="iconbtn iconbtn--eye"
+                 [routerLink]="['/bom-components', n.id]"
+                 [attr.aria-label]="'View component ' + n.componentNumber">
+                <i class="fa-regular fa-eye"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </section>
+
+    <!-- Pagination GLOBALE (tables / page) -->
+    <div class="foot foot--overview" *ngIf="headersOrder().length">
+      <div class="count">
+        {{ overviewRangeStart() }}–{{ overviewRangeEnd() }} / {{ headersOrder().length }}
+      </div>
+      <nav class="pager" role="navigation" aria-label="Pagination (tables)">
+        <button class="pager__btn" (click)="prevOverview()" [disabled]="overviewPage() === 1">‹ Prev</button>
+        <button *ngFor="let p of overviewPages()"
+                class="pager__num" [class.is-active]="p === overviewPage()" (click)="goOverviewTo(p)">
+          {{ p }}
+        </button>
+        <button class="pager__btn" (click)="nextOverview()" [disabled]="overviewPage() === overviewTotalPages">Next ›</button>
+      </nav>
+      <div class="rows">
+        <label>Tables</label>
+        <select [ngModel]="overviewPageSize()" (ngModelChange)="onOverviewPageSizeChange($event)">
+          <option [value]="1">1</option>
+          <option [value]="3">3</option>
+          <option [value]="6">6</option>
+          <option [value]="9">9</option>
+          <option [value]="12">12</option>
+        </select>
+      </div>
+    </div>
+  </ng-container>
+</section>

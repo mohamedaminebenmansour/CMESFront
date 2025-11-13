@@ -1,0 +1,181 @@
+<!-- Confirm delete modal -->
+<div class="modal" *ngIf="confirmOpen()">
+  <div class="modal__backdrop" (click)="cancelDelete()"></div>
+
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <header class="modal__header">
+      <h3 id="delTitle">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        Delete Plant?
+      </h3>
+    </header>
+
+    <p class="modal__text">
+      Are you sure you want to delete
+      <strong>{{ item()?.name }}</strong>
+      (ID {{ item()?.id }})? This action cannot be undone.
+    </p>
+
+    <p *ngIf="deleteError()" class="banner banner--error">
+      <i class="fa-regular fa-circle-xmark"></i> {{ deleteError() }}
+    </p>
+
+    <footer class="modal__actions">
+      <button class="btn" type="button" (click)="cancelDelete()">Cancel</button>
+
+      <button class="btn btn--danger" type="button" (click)="confirmDelete()" [disabled]="deleting()">
+        <i class="fa-solid fa-trash-can"></i>
+        <ng-container *ngIf="!deleting(); else delSpin">Delete</ng-container>
+        <ng-template #delSpin>
+          <span><i class="fa-solid fa-spinner animate-spin"></i> Deleting…</span>
+        </ng-template>
+      </button>
+    </footer>
+  </div>
+</div>
+
+<!-- Details -->
+<section class="wrap-detail" [style.--accent-card]="accentFor(item())">
+  <header class="toolbar">
+    <h2 class="title">
+      <i class="fa-solid fa-city"></i>
+      {{ title() }}
+    </h2>
+
+    <div class="actions">
+      <button class="btn" type="button" (click)="back()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+
+      <button class="btn btn--teal" type="button" (click)="edit()">
+        <i class="fa-solid fa-pen-to-square"></i> Update
+      </button>
+
+      <button class="btn btn--danger" type="button" (click)="askDelete()" [disabled]="loading()">
+        <i class="fa-solid fa-trash-can"></i> Delete
+      </button>
+    </div>
+  </header>
+
+  <p *ngIf="loading()" class="muted flex items-center gap-2">
+    <i class="fa-solid fa-spinner animate-spin"></i> Loading…
+  </p>
+  <p *ngIf="!loading() && error()" class="error flex items-center gap-2">
+    <i class="fa-regular fa-circle-xmark"></i> {{ error() }}
+  </p>
+
+  <article *ngIf="!loading() && !error() && item()" class="card">
+    <!-- Header: show PLANT CODE instead of name -->
+    <header class="card__header">
+      <h3 class="card__title">
+        <i class="fa-solid fa-id-badge"></i>
+        {{ item()?.code }}
+      </h3>
+
+      <div class="card__actions">
+        <span class="chip">
+          <i class="fa-solid fa-gears"></i>
+          Work Centers {{ item()?.workCenterCount ?? 0 }}
+        </span>
+      </div>
+    </header>
+
+    <ul class="meta">
+      <!-- Name (moved into meta section) -->
+      <li class="meta__row">
+        <i class="fa-solid fa-industry meta__icon"></i>
+        <span class="meta__label">Name</span>
+        <span class="meta__value">{{ item()?.name || '—' }}</span>
+      </li>
+
+      <!-- Address -->
+      <li class="meta__row">
+        <i class="fa-solid fa-location-dot meta__icon"></i>
+        <span class="meta__label">Address</span>
+        <span class="meta__value">{{ item()?.addressLabel }}</span>
+      </li>
+
+      <!-- City -->
+      <li class="meta__row">
+        <i class="fa-solid fa-city meta__icon"></i>
+        <span class="meta__label">City</span>
+        <span class="meta__value">{{ item()?.cityLabel }}</span>
+      </li>
+
+      <!-- Country -->
+      <li class="meta__row">
+        <i class="fa-solid fa-flag meta__icon"></i>
+        <span class="meta__label">Country</span>
+        <span class="meta__value">{{ item()?.countryLabel }}</span>
+      </li>
+
+      <!-- Time zone -->
+      <li class="meta__row">
+        <i class="fa-regular fa-clock meta__icon"></i>
+        <span class="meta__label">Time zone</span>
+        <span class="meta__value">
+          <span class="pill">{{ timeZoneLabel(item()?.timeZoneId) }}</span>
+        </span>
+      </li>
+
+        <!-- Currency -->
+      <li class="meta__row">
+        <i class="fa-solid fa-coins meta__icon"></i>
+        <span class="meta__label">Currency</span>
+        <span class="meta__value">
+          <span class="pill">{{ currencyLabel(item()?.currency) }}</span>
+        </span>
+      </li>
+
+    
+
+      <!-- Audit -->
+      <li class="meta__row meta--created">
+        <i class="fa-regular fa-calendar-plus meta__icon"></i>
+        <span class="meta__label">Created</span>
+        <span class="meta__value">
+          {{ item()?.createdAt | date:'yyyy-MM-dd HH:mm' }}
+          <span class="sep">•</span>
+          {{ item()?.createdBy || '—' }}
+        </span>
+      </li>
+
+      <li class="meta__row meta--updated">
+        <i class="fa-solid fa-clock-rotate-left meta__icon"></i>
+        <span class="meta__label">Last Modified</span>
+        <span class="meta__value">
+          {{ item()?.updatedAt | date:'yyyy-MM-dd HH:mm' }}
+          <span class="sep">•</span>
+          {{ item()?.updatedBy || '—' }}
+        </span>
+      </li>
+    </ul>
+
+    <!-- Work centers (names) under the card -->
+    <section class="wc-under" *ngIf="item()?.workcenters?.length; else noWc">
+      <header class="wc-under__header">
+        <h4 class="wc-under__title">
+          <i class="fa-solid fa-gears"></i>
+          Work Centers
+        </h4>
+      </header>
+
+      <ul class="wc-under__list">
+        <li *ngFor="let w of item()?.workcenters; trackBy: trackByWcId">
+          <a class="chip chip--wc" [routerLink]="['/work-centers', w.id]" [attr.title]="w.name">
+            <i class="fa-solid fa-gear"></i>
+            <span class="name">{{ w.name }}</span>
+            <small *ngIf="w.code" class="code"> • {{ w.code }}</small>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <ng-template #noWc>
+      <p class="muted wc-under__empty">
+        <i class="fa-regular fa-circle-info"></i>
+        No work centers linked to this plant.
+      </p>
+    </ng-template>
+  </article>
+</section>

@@ -1,0 +1,161 @@
+<!-- Confirm delete modal -->
+<div class="modal" *ngIf="confirmOpen()">
+  <div class="modal__backdrop" (click)="cancelDelete()"></div>
+
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <header class="modal__header">
+      <h3 id="delTitle">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        Delete material?
+      </h3>
+    </header>
+
+    <p class="modal__text">
+      Are you sure you want to delete
+      <strong>{{ item()?.name }}</strong>
+      (ID {{ item()?.id }})? This action cannot be undone.
+    </p>
+
+    <p *ngIf="deleteError()" class="banner banner--error">
+      <i class="fa-regular fa-circle-xmark"></i> {{ deleteError() }}
+    </p>
+
+    <footer class="modal__actions">
+      <button class="btn" type="button" (click)="cancelDelete()">Cancel</button>
+
+      <button class="btn btn--danger" type="button" (click)="confirmDelete()" [disabled]="deleting()">
+        <i class="fa-solid fa-trash-can"></i>
+        <ng-container *ngIf="!deleting(); else delSpin">Delete</ng-container>
+        <ng-template #delSpin>
+          <span><i class="fa-solid fa-spinner animate-spin"></i> Deleting…</span>
+        </ng-template>
+      </button>
+    </footer>
+  </div>
+</div>
+
+<!-- material-details.component.html -->
+<section class="wrap-detail" [style.--accent-card]="accentFor(item())">
+  <header class="toolbar">
+    <h2 class="title">
+      <i class="fa-solid fa-box-open"></i>
+      {{ title() }}
+    </h2>
+
+    <div class="actions">
+      <button class="btn" type="button" (click)="back()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+
+      <!-- UPDATE = va vers la page d’édition -->
+      <a class="btn btn--primary" [routerLink]="['/edit-material', id()]">
+        <i class="fa-solid fa-pen-to-square"></i> Update
+      </a>
+
+      <!-- Delete -->
+      <button class="btn btn--danger" type="button" (click)="askDelete()" [disabled]="loading()">
+        <i class="fa-solid fa-trash-can"></i> Delete
+      </button>
+    </div>
+  </header>
+
+  <p *ngIf="loading()" class="muted flex items-center gap-2">
+    <i class="fa-solid fa-spinner animate-spin"></i> Loading…
+  </p>
+  <p *ngIf="!loading() && error()" class="error flex items-center gap-2">
+    <i class="fa-regular fa-circle-xmark"></i> {{ error() }}
+  </p>
+
+  <article *ngIf="!loading() && !error() && item()"
+           class="card"
+           [attr.data-type]="(item()?.type || '').toLowerCase()">
+    <header class="card__header">
+      <h3 class="card__title">
+        <i class="fa-solid fa-box-open"></i>
+        {{ item()?.name }}
+      </h3>
+
+      <div class="card__actions">
+        <span class="chip">
+          <i class="fa-solid fa-tag"></i>
+          {{ typeLabel(item()?.type) }}
+        </span>
+        <span class="chip chip--status">
+          <i class="fa-solid fa-circle-check"></i>
+          {{ statusLabel(item()?.status) }}
+        </span>
+      </div>
+    </header>
+
+    <ul class="meta">
+      <!-- ID -->
+      <li class="meta__row meta--id">
+        <i class="fa-solid fa-fingerprint meta__icon"></i>
+        <span class="meta__label">ID</span>
+        <span class="meta__value">{{ item()?.id }}</span>
+      </li>
+
+      <!-- ✅ Process (code) -->
+      <li class="meta__row meta--proc-code">
+        <i class="fa-solid fa-diagram-project meta__icon"></i>
+        <span class="meta__label">Process</span>
+        <span class="meta__value">
+          <span class="pill pill--cat">{{ item()?.processCode || '—' }}</span>
+        </span>
+      </li>
+
+      <li class="meta__row meta--uom">
+        <i class="fa-solid fa-ruler meta__icon"></i>
+        <span class="meta__label">UoM</span>
+        <span class="meta__value">
+          <span class="pill pill--uom">{{ uomLabel(item()?.uom) }}</span>
+        </span>
+      </li>
+
+      <li class="meta__row meta--sector">
+        <i class="fa-solid fa-industry meta__icon"></i>
+        <span class="meta__label">Sector</span>
+        <span class="meta__value">{{ item()?.sector || '—' }}</span>
+      </li>
+
+      <li class="meta__row meta--proc">
+        <i class="fa-solid fa-truck meta__icon"></i>
+        <span class="meta__label">Procurement</span>
+        <span class="meta__value">{{ item()?.procurement || '—' }}</span>
+      </li>
+
+      <li class="meta__row meta--mfr">
+        <i class="fa-regular fa-building meta__icon"></i>
+        <span class="meta__label">Manufacturer</span>
+        <span class="meta__value">{{ item()?.manufacturer || '—' }}</span>
+      </li>
+
+      <li class="meta__row meta--desc">
+        <i class="fa-regular fa-note-sticky meta__icon"></i>
+        <span class="meta__label">Description</span>
+        <span class="meta__value">{{ item()?.description || '—' }}</span>
+      </li>
+
+      <!-- Audit -->
+      <li class="meta__row meta--created">
+        <i class="fa-regular fa-calendar-plus meta__icon"></i>
+        <span class="meta__label">Created</span>
+        <span class="meta__value">
+          {{ item()?.createdAt | date:'yyyy-MM-dd HH:mm' }}
+          <span class="sep"> • </span>
+          {{ item()?.createdBy || '—' }}
+        </span>
+      </li>
+
+      <li class="meta__row meta--updated">
+        <i class="fa-solid fa-clock-rotate-left meta__icon"></i>
+        <span class="meta__label">Last Modified</span>
+        <span class="meta__value">
+          {{ item()?.updatedAt | date:'yyyy-MM-dd HH:mm' }}
+          <span class="sep"> • </span>
+          {{ item()?.updatedBy || '—' }}
+        </span>
+      </li>
+    </ul>
+  </article>
+</section>

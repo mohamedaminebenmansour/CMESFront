@@ -1,0 +1,273 @@
+/* ====================== TOKENS CYBERPUNK (Role) ====================== */
+$bg: #000000;
+$surface: #0a0a0f;
+$surface-light: rgba(255, 255, 255, 0.03);
+$border: #2a2a3a;
+$text: #f8f8f8;
+$text-muted: #cfcfd9;
+$primary: #3b82f6;
+$error: #ef4444;
+$success: #10b981;
+$warning: #f59e0b;
+
+$neon-blue: #00f3ff;
+$neon-purple: #b967ff;
+$neon-pink: #ff2a6d;
+$neon-green: #00ff88;
+$neon-amber: #ffb800;
+
+$radius-sm: 8px;
+$radius: 12px;
+$radius-lg: 16px;
+$radius-xl: 20px;
+
+$shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.3);
+$shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.4);
+
+/* ====================== ANIM (douces) ====================== */
+@keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: translateY(0);} }
+@keyframes spin { to { transform: rotate(360deg);} }
+
+/* ====================== LAYOUT PRINCIPAL ====================== */
+.wrap-form {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(0, 243, 255, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(185, 103, 255, 0.08) 0%, transparent 50%),
+    linear-gradient(135deg, #000000 0%, #0a0a1a 50%, #000000 100%);
+  color: $text;
+  position: relative;
+  overflow-x: hidden;
+
+  &[aria-busy="true"] {
+    opacity: .85;
+    pointer-events: none;
+  }
+}
+
+/* ====================== HEADER ====================== */
+.formbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 24px 32px;
+  background: rgba(10, 10, 20, 0.8);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid $border;
+  animation: slideIn .35s ease-out;
+
+  &__title {
+    display: flex; gap: 12px; align-items: center;
+    font-size: 1.5rem; font-weight: 800;
+    background: linear-gradient(135deg, $neon-green, $neon-blue 60%, $neon-purple);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+
+    i {
+      color: $neon-green;
+      text-shadow: 0 0 12px rgba(0, 255, 136, 0.35);
+    }
+  }
+
+  &__actions { display: flex; gap: 16px; align-items: center; }
+}
+
+/* ====================== BANNER ERREUR ====================== */
+.banner {
+  display: flex; gap: 12px; align-items: flex-start;
+  margin: 24px 32px; padding: 20px;
+  border-radius: $radius-lg; border: 1px solid;
+  position: relative; overflow: hidden;
+  animation: slideIn .25s ease-out;
+
+  &::before { content: ""; position: absolute; top: 0; left: 0; width: 4px; height: 100%; }
+
+  &--error {
+    background: rgba($error, 0.1); border-color: $error; color: #fecaca;
+    &::before { background: $error; }
+    i { color: $error; text-shadow: 0 0 8px rgba(239, 68, 68, 0.35); }
+  }
+
+  ul { margin: 8px 0 0 24px; padding: 0;
+    li { margin-bottom: 4px; position: relative;
+      &::before { content: "▶"; position: absolute; left: -16px; color: $error; font-size: .8em; }
+    }
+  }
+}
+
+/* ====================== FORM ====================== */
+.form { padding: 32px; animation: slideIn .4s ease-out; }
+
+.formcard {
+  background: rgba(10, 10, 20, 0.6);
+  border: 1px solid $border; border-radius: $radius-xl;
+  position: relative; overflow: hidden; backdrop-filter: blur(10px);
+  box-shadow: $shadow-xl; transition: border-color .2s ease, box-shadow .2s ease;
+
+  &--wide { max-width: 1200px; width: 95%; margin: 0 auto; }
+
+  &:hover { border-color: $neon-blue; box-shadow: $shadow-xl, 0 0 24px rgba(0, 243, 255, 0.18); }
+
+  &[data-ribbon]::before {
+    content: attr(data-ribbon);
+    position: absolute; top: 20px; right: -30px;
+    background: linear-gradient(135deg, $neon-green, $neon-blue);
+    color: #000; padding: 6px 40px; transform: rotate(45deg);
+    font-weight: 800; font-size: .85rem; text-transform: uppercase; letter-spacing: 1px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, .3); z-index: 2;
+  }
+}
+
+/* ====================== GRID ====================== */
+.grid-2 {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding: 32px;
+  @media (max-width: 768px) { grid-template-columns: 1fr; gap: 24px; padding: 24px; }
+}
+.row-2 {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  @media (max-width: 520px) { grid-template-columns: 1fr; }
+}
+.stack { display: flex; flex-direction: column; gap: 20px; }
+
+/* ====================== FIELDS ====================== */
+.field {
+  display: flex; flex-direction: column; gap: 8px; position: relative;
+
+  &.embedded {
+    padding: 20px; border: 1px solid $border; border-radius: $radius-lg;
+    background: rgba(255, 255, 255, 0.03);
+    transition: background .2s ease, border-color .2s ease, transform .2s ease;
+
+    &::before { content: ""; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: transparent; }
+
+    &:hover { background: rgba(255, 255, 255, 0.05); border-color: $neon-blue; transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,.2); }
+
+    &.is-invalid { border-color: $error; background: rgba($error, .05); &::before { background: $error; } }
+  }
+
+  &__label {
+    display: flex; gap: 10px; align-items: center;
+    font-weight: 700; color: $text; font-size: .95rem; text-transform: uppercase; letter-spacing: .5px;
+    i { width: 18px; }
+  }
+
+  input, select, textarea {
+    padding: 14px 16px; border: 1px solid $border; border-radius: $radius;
+    background: rgba(0, 0, 0, 0.4); color: $text;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    font-size: 1rem; font-family: inherit;
+
+    &::placeholder { color: $text-muted; opacity: .7; }
+
+    &:focus {
+      border-color: $neon-blue;
+      box-shadow: 0 0 0 3px rgba(0, 243, 255, 0.2), 0 0 18px rgba(0, 243, 255, 0.25);
+      outline: none; background: rgba(0, 0, 0, 0.55);
+    }
+
+    &:read-only { background: rgba(255, 255, 255, 0.06); color: $text-muted; cursor: not-allowed; opacity: .7; }
+    &:disabled { opacity: .5; cursor: not-allowed; }
+  }
+
+  textarea { resize: vertical; min-height: 80px; font-family: inherit; }
+}
+
+/* ====================== SELECT (custom arrow) ====================== */
+.ctrl.select {
+  position: relative;
+  select {
+    width: 100%; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%2300f3ff' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 16px center; background-size: 14px; padding-right: 40px;
+  }
+}
+
+/* ====================== ERREURS & HINTS ====================== */
+.err {
+  color: #fca5a5; font-size: .85rem; margin-top: 6px; display: flex; gap: 6px; align-items: center; font-weight: 600;
+  &::before { content: "⚠"; font-size: .8em; }
+}
+.hint { color: $text-muted; font-size: .85rem; font-style: italic; line-height: 1.4; }
+
+/* ====================== BOUTONS ====================== */
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 24px; border: 1px solid transparent; border-radius: $radius-lg;
+  cursor: pointer; transition: transform .2s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+  font-weight: 700; font-size: .95rem; text-decoration: none; position: relative; overflow: hidden;
+  text-transform: uppercase; letter-spacing: .5px;
+
+  &:disabled { opacity: .5; cursor: not-allowed; transform: none !important; }
+
+  &--ghost {
+    background: transparent; color: $text-muted; border-color: $border;
+    &:hover:not(:disabled) { color: $text; background: rgba(255,255,255,.05); border-color: $neon-blue; transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,.3); }
+  }
+
+  &--primary {
+    background: linear-gradient(135deg, $neon-green, $neon-blue);
+    color: #000; border: none; font-weight: 800; box-shadow: 0 4px 15px rgba(0, 243, 255, 0.3);
+    &:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,243,255,.45); }
+  }
+
+  i { transition: transform .2s ease; }
+  &:hover i { transform: scale(1.06); }
+}
+.animate-spin { animation: spin 1s linear infinite; }
+
+/* ====================== ACCENTS COLORÉS ====================== */
+.accent-sand    { border-left: 3px solid $neon-amber;   .field__label i { color: $neon-amber;  text-shadow: 0 0 10px rgba(255, 184, 0, .45);} }
+.accent-teal    { border-left: 3px solid $neon-green;   .field__label i { color: $neon-green;  text-shadow: 0 0 10px rgba(0, 255, 136, .45);} }
+.accent-amber   { border-left: 3px solid $neon-amber;   .field__label i { color: $neon-amber;  text-shadow: 0 0 10px rgba(255, 184, 0, .45);} }
+.accent-violet  { border-left: 3px solid $neon-purple;  .field__label i { color: $neon-purple; text-shadow: 0 0 10px rgba(185,103,255,.45);} }
+.accent-emerald { border-left: 3px solid $neon-green;   .field__label i { color: $neon-green;  text-shadow: 0 0 10px rgba(0,255,136,.45);} }
+.accent-cyan    { border-left: 3px solid $neon-blue;    .field__label i { color: $neon-blue;   text-shadow: 0 0 10px rgba(0,243,255,.45);} }
+
+/* ====================== FOOTER ====================== */
+.form__footer {
+  display: flex; justify-content: flex-end; gap: 16px; padding: 32px; border-top: 1px solid $border;
+}
+
+/* ====================== EXTRAS POUR LA PAGE ROLE ====================== */
+/* Aperçu de couleur pour Color (HEX) – place ce span à droite de l'input si tu veux */
+.colorchip {
+  width: 28px; height: 28px; border-radius: 50%; border: 1px solid $border;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.25);
+}
+
+/* Champs de lecture seule "audit" : un léger contraste */
+input[readonly]:not([type="checkbox"]):not([type="radio"]) {
+  background: rgba(255,255,255,.06);
+  border-color: rgba(255,255,255,.08);
+  color: $text-muted;
+}
+
+/* ====================== RESPONSIVE ====================== */
+@media (max-width: 768px) {
+  .wrap-form { padding: 16px; }
+  .formbar { padding: 20px; flex-direction: column; gap: 16px; align-items: stretch;
+    &__title { justify-content: center; text-align: center; }
+    &__actions { justify-content: center; }
+  }
+  .form { padding: 20px; }
+  .form__footer { padding: 24px; flex-direction: column;
+    .btn { width: 100%; justify-content: center; }
+  }
+  .banner { margin: 16px; padding: 16px; }
+}
+@media (max-width: 480px) {
+  .formcard {
+    &[data-ribbon]::before { font-size: .7rem; padding: 4px 30px; right: -25px; }
+  }
+  .field.embedded { padding: 16px; }
+  .btn { padding: 12px 20px; font-size: .9rem; }
+}
+
+/* ====================== REDUCED MOTION ====================== */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* ====== OVERRIDES — si tu veux 0 animation/scan/shimmer ====== */
+/*
+.wrap-form, .wrap-form * { animation: none !important; transition: none !important; }
+.wrap-form::before, .wrap-form::after, .formbar::before, .formcard::after { content: none !important; display: none !important; }
+.formcard:hover, .field.embedded:hover, .btn--primary:hover, .btn--ghost:hover { transform: none !important; box-shadow: none !important; border-color: inherit !important; }
+*/

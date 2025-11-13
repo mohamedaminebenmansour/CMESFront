@@ -1,0 +1,189 @@
+<section class="wrap">
+  <!-- Toolbar -->
+  <header class="toolbar">
+    <div class="toolbar__left">
+      <button class="btn btn--icon" type="button" (click)="goBack()" title="Back">
+        <i class="fa-solid fa-arrow-left-long"></i>
+      </button>
+
+      <div class="title-group">
+        <nav class="breadcrumb">
+          <span class="crumb"><i class="fa-solid fa-users"></i> Users</span>
+          <i class="fa-solid fa-chevron-right sep"></i>
+          <span class="crumb current"><i class="fa-solid fa-user-shield"></i> User Roles</span>
+        </nav>
+        <h1 class="page-title">Manage User Roles</h1>
+      </div>
+    </div>
+
+    <div class="toolbar__right">
+      <button class="btn btn--ghost" type="button" (click)="selectAll()" [disabled]="saving() || loadingRoles()">
+        <i class="fa-solid fa-check-double"></i> Select all
+      </button>
+      <button class="btn btn--ghost" type="button" (click)="clearAll()" [disabled]="saving() || loadingRoles()">
+        <i class="fa-regular fa-square"></i> Clear all
+      </button>
+      <button class="btn btn--primary" type="button" (click)="save()" [disabled]="saving() || loadingRoles()">
+        <i class="fa-solid fa-floppy-disk"></i>
+        <ng-container *ngIf="!saving(); else spinTpl">Save</ng-container>
+      </button>
+      <ng-template #spinTpl>
+        <span><i class="fa-solid fa-spinner animate-spin"></i> Saving…</span>
+      </ng-template>
+    </div>
+  </header>
+
+  <!-- Error user -->
+  <div class="state state--error" *ngIf="errorUser()">
+    <i class="fa-regular fa-circle-xmark"></i> {{ errorUser() }}
+  </div>
+
+  <!-- =================== USER CARD (WAAAW) =================== -->
+  <article class="card card--user" *ngIf="!errorUser() && user() as u">
+    <span class="cardfx cardfx--ring"></span>
+    <span class="cardfx cardfx--shine"></span>
+    <span class="cardfx cardfx--noise"></span>
+
+    <div class="card__banner card__banner--user">
+      <div class="banner__left user-head">
+        <!-- === CORRECTION: Avatar avec image réelle === -->
+        <div class="avatar" [class.avatar--placeholder]="!avatarUrl()">
+          <img *ngIf="avatarUrl()" 
+               [src]="avatarUrl()" 
+               (error)="onImgError($event)" 
+               alt="avatar" />
+          <span *ngIf="!avatarUrl()">{{ initials(u) }}</span>
+        </div>
+        <!-- === FIN CORRECTION === -->
+
+        <div class="meta">
+          <div class="title">
+            {{ u.fullName || u.userName || u.email || ('User #' + userId()) }}
+          </div>
+          <div class="sub">
+            <i class="fa-regular fa-id-badge"></i> ID {{ u.id }}
+            <span class="sep">•</span>
+            <i class="fa-regular fa-envelope"></i> {{ u.email || '—' }}
+            <span class="sep">•</span>
+            <i class="fa-solid fa-at"></i> {{ u.userName || '—' }}
+          </div>
+
+          <div class="badge-row">
+            <span class="chip chip--employee">
+              <i class="fa-solid fa-box"></i>
+              {{ u.employeeCode || 'No employee code' }}
+            </span>
+            <span class="chip chip--muted" *ngIf="u.isMale !== null && u.isMale !== undefined">
+              <i class="fa-solid fa-venus-mars"></i>
+              {{ genderLabel(u) }}
+            </span>
+            <span class="chip chip--muted" *ngIf="u.dateOfBirth">
+              <i class="fa-regular fa-calendar"></i>
+              {{ u.dateOfBirth | date:'mediumDate' }}
+              <ng-container *ngIf="age(u) as a"> — {{ a }} yrs</ng-container>
+            </span>
+            <span class="chip chip--muted" *ngIf="u.country">
+              <i class="fa-solid fa-earth-africa"></i> {{ u.country }}
+            </span>
+            <span class="chip chip--roles" *ngIf="u.roles?.length || u.rolesCount !== null">
+              <i class="fa-solid fa-user-shield"></i>
+              {{ (u.roles?.length ?? u.rolesCount) || 0 }} roles
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner__right">
+        <span class="pill" *ngIf="u.phoneNumber"><i class="fa-solid fa-phone"></i> {{ u.phoneNumber }}</span>
+      </div>
+    </div>
+
+    <!-- Extended info -->
+    <div class="card__content card__content--userinfo">
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label"><i class="fa-solid fa-location-dot"></i> Address</span>
+          <span class="info-value">{{ u.address || '—' }}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label"><i class="fa-regular fa-clock"></i> Created</span>
+          <span class="info-value">
+            {{ u.createdDate | date:'medium' }}
+            <small class="muted" *ngIf="u.createdBy">by {{ u.createdBy }}</small>
+          </span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label"><i class="fa-regular fa-pen-to-square"></i> Updated</span>
+          <span class="info-value">
+            {{ u.lastModifiedDate | date:'medium' }}
+            <small class="muted" *ngIf="u.lastModifiedBy">by {{ u.lastModifiedBy }}</small>
+          </span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label"><i class="fa-solid fa-list-check"></i> Roles (list)</span>
+          <span class="info-value">
+            <ng-container *ngIf="u.roles?.length; else noroles">
+              {{ roleNames(u) }}
+            </ng-container>
+            <ng-template #noroles>—</ng-template>
+          </span>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- Search -->
+  <div class="bar">
+    <div class="search">
+      <i class="fa-solid fa-magnifying-glass search__icon"></i>
+      <input class="search__input" type="search"
+             placeholder="Search roles (e.g. Admin, Manager)"
+             [(ngModel)]="search" />
+    </div>
+  </div>
+
+  <!-- Roles states -->
+  <div class="state state--loading" *ngIf="loadingRoles()">
+    <i class="fa-solid fa-spinner animate-spin"></i> Loading roles…
+  </div>
+  <div class="banner banner--error" *ngIf="!loadingRoles() && errorRoles()">
+    <i class="fa-regular fa-circle-xmark"></i> {{ errorRoles() }}
+  </div>
+  <div class="banner banner--info" *ngIf="!loadingRoles() && infoMsg()">
+    <i class="fa-regular fa-circle-check"></i> {{ infoMsg() }}
+  </div>
+
+  <!-- Roles grid -->
+  <ng-container *ngIf="!loadingRoles()">
+    <ul class="roles-grid" *ngIf="filteredRoles()?.length; else emptyTpl">
+      <li class="role-card" *ngFor="let r of filteredRoles()">
+        <div class="role-card__left">
+          <div class="role-card__icon" [class.on]="r.hasRole">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div class="role-card__text">
+            <div class="role-card__title">{{ r.name }}</div>
+            <div class="role-card__subtitle">{{ r.description || 'No description' }}</div>
+            <div class="role-card__meta">
+              <small class="muted">Created: {{ r.createdAt ? (r.createdAt | date:'shortDate') : '—' }}</small>
+            </div>
+          </div>
+        </div>
+
+        <label class="switch">
+          <input type="checkbox" [checked]="r.hasRole" (change)="onToggle(r, $event)" />
+          <span class="slider"></span>
+        </label>
+      </li>
+    </ul>
+
+    <ng-template #emptyTpl>
+      <div class="empty">
+        <i class="fa-regular fa-folder-open"></i> No roles found.
+      </div>
+    </ng-template>
+  </ng-container>
+</section>

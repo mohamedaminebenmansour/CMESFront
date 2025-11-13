@@ -1,0 +1,184 @@
+<section class="wrap-form">
+  <!-- Header -->
+  <header class="formbar" [attr.aria-busy]="loading()">
+    <h2 class="formbar__title">
+      <i class="fa-solid fa-gears"></i>
+      Create Process
+    </h2>
+
+    <div class="formbar__actions">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+      <button class="btn btn--rose" type="button" (click)="reset()" [disabled]="loading()">
+        <i class="fa-solid fa-eraser"></i> Reset
+      </button>
+      <button class="btn btn--primary" type="button" (click)="save()" [disabled]="loading()">
+        <i class="fa-solid fa-floppy-disk"></i> Create
+      </button>
+    </div>
+  </header>
+
+  <!-- Global errors -->
+  <div class="banner banner--error" *ngIf="submitted && form.invalid">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <div>
+      <strong>Please review the form:</strong>
+      <ul style="margin:6px 0 0 18px; padding:0;">
+        <li *ngFor="let m of globalErrors">{{ m }}</li>
+      </ul>
+    </div>
+  </div>
+
+  <form [formGroup]="form" class="form" (ngSubmit)="save()" novalidate>
+    <div class="formcard" data-ribbon="Process">
+      <div class="grid-2">
+        <!-- LEFT -->
+        <div class="stack">
+          <!-- CODE -->
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('code')">
+            <span class="field__label"><i class="fa-solid fa-barcode"></i> Code</span>
+            <input type="text" formControlName="code" placeholder="Unique code (≤ 128 chars)" />
+            <div class="err" *ngIf="hasErr('code')">
+              <ng-container *ngIf="form.get('code')?.errors?.['required']">Code is required.</ng-container>
+              <ng-container *ngIf="form.get('code')?.errors?.['maxlength']">Code must be ≤ 128 characters.</ng-container>
+              <ng-container *ngIf="form.get('code')?.errors?.['codeExists']">A process with this code already exists.</ng-container>
+            </div>
+          </label>
+
+          <!-- NAME -->
+          <label class="field embedded accent-violet" [class.is-invalid]="hasErr('name')">
+            <span class="field__label"><i class="fa-solid fa-signature"></i> Name</span>
+            <input type="text" formControlName="name" placeholder="Process name (≤ 128 chars)" />
+            <div class="err" *ngIf="hasErr('name')">
+              <ng-container *ngIf="form.get('name')?.errors?.['required']">Name is required.</ng-container>
+              <ng-container *ngIf="form.get('name')?.errors?.['maxlength']">Name must be ≤ 128 characters.</ng-container>
+            </div>
+          </label>
+
+          <!-- DESCRIPTION -->
+          <label class="field embedded accent-coral" [class.is-invalid]="hasErr('description')">
+            <span class="field__label"><i class="fa-solid fa-pen"></i> Description</span>
+            <textarea formControlName="description" placeholder="Optional (≤ 256 chars)"></textarea>
+            <div class="err" *ngIf="hasErr('description')">Description must be ≤ 256 characters.</div>
+          </label>
+
+          <!-- STATUS -->
+          <label class="field embedded accent-sand" [class.is-invalid]="hasErr('status')">
+            <span class="field__label"><i class="fa-solid fa-clipboard-check"></i> Status</span>
+            <select formControlName="status">
+              <option *ngFor="let o of statusOptions" [ngValue]="o.value">{{ o.label }}</option>
+            </select>
+            <div class="err" *ngIf="hasErr('status')">Status is invalid.</div>
+          </label>
+
+          <!-- TYPE -->
+          <label class="field embedded accent-amber" [class.is-invalid]="hasErr('processType')">
+            <span class="field__label"><i class="fa-solid fa-diagram-project"></i> Process type</span>
+            <select formControlName="processType">
+              <option *ngFor="let o of typeOptions" [ngValue]="o.value">{{ o.label }}</option>
+            </select>
+            <div class="err" *ngIf="hasErr('processType')">ProcessType is invalid.</div>
+          </label>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="stack">
+          <!-- DATES -->
+          <label class="field embedded accent-amber">
+            <span class="field__label">
+              <i class="fa-regular fa-calendar-plus icon-cal"></i> Effective from
+            </span>
+            <input type="datetime-local" formControlName="effectiveFrom" />
+          </label>
+
+          <label class="field embedded accent-amber">
+            <span class="field__label">
+              <i class="fa-regular fa-calendar icon-cal"></i> Effective to
+            </span>
+            <input type="datetime-local" formControlName="effectiveTo" />
+          </label>
+
+          <div class="err" *ngIf="form.errors?.['dateOrder']">
+            EffectiveFrom must be ≤ EffectiveTo.
+          </div>
+
+          <!-- (A) Time unit ↔ Cycle cost, puis Cycle cost ↔ Std cycle time => ICI: Std cycle time -->
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('stdCycleTime')">
+            <span class="field__label"><i class="fa-solid fa-rotate"></i> Std cycle time</span>
+            <input type="number" min="0" step="0.0001" formControlName="stdCycleTime" />
+            <div class="err" *ngIf="hasErr('stdCycleTime')">StdCycleTime must be ≥ 0.</div>
+          </label>
+
+          <!-- PAIRE 1 : Setup time + (Labor time ↔ Setup cost) => Setup cost -->
+          <div class="row-2">
+            <label class="field embedded accent-teal" [class.is-invalid]="hasErr('setupTime')">
+              <span class="field__label"><i class="fa-solid fa-screwdriver-wrench"></i> Setup time</span>
+              <input type="number" min="0" step="0.0001" formControlName="setupTime" />
+              <div class="err" *ngIf="hasErr('setupTime')">SetupTime must be ≥ 0.</div>
+            </label>
+
+            <label class="field embedded accent-violet" [class.is-invalid]="hasErr('setupCost')">
+              <span class="field__label"><i class="fa-solid fa-screwdriver"></i> Setup cost</span>
+              <input type="number" min="0" step="0.0001" formControlName="setupCost" />
+              <div class="err" *ngIf="hasErr('setupCost')">SetupCost must be ≥ 0.</div>
+            </label>
+          </div>
+
+          <!-- (C) Emplacement initial Std cycle time ↔ Cycle cost => ICI: Cycle cost -->
+          <label class="field embedded accent-violet" [class.is-invalid]="hasErr('cycleCost')">
+            <span class="field__label"><i class="fa-solid fa-arrows-rotate"></i> Cycle cost</span>
+            <input type="number" min="0" step="0.0001" formControlName="cycleCost" />
+            <div class="err" *ngIf="hasErr('cycleCost')">CycleCost must be ≥ 0.</div>
+          </label>
+
+           <label class="field embedded accent-teal" [class.is-invalid]="hasErr('timeUnit')">
+            <span class="field__label"><i class="fa-regular fa-clock"></i> Time unit</span>
+            <select formControlName="timeUnit">
+              <option *ngFor="let o of timeUnitOptions" [ngValue]="o.value">{{ o.label }}</option>
+            </select>
+            <div class="err" *ngIf="hasErr('timeUnit')">TimeUnit is invalid.</div>
+          </label>
+
+       
+
+          <!-- PAIRE 2 : (Setup cost ↔ Labor time) => Labor time + Labor cost -->
+          <div class="row-2">
+            <label class="field embedded accent-teal" [class.is-invalid]="hasErr('laborTime')">
+              <span class="field__label"><i class="fa-solid fa-user-gear"></i> Labor time</span>
+              <input type="number" min="0" step="0.0001" formControlName="laborTime" />
+              <div class="err" *ngIf="hasErr('laborTime')">LaborTime must be ≥ 0.</div>
+            </label>
+
+            <label class="field embedded accent-violet" [class.is-invalid]="hasErr('laborCost')">
+              <span class="field__label"><i class="fa-solid fa-user"></i> Labor cost</span>
+              <input type="number" min="0" step="0.0001" formControlName="laborCost" />
+              <div class="err" *ngIf="hasErr('laborCost')">LaborCost must be ≥ 0.</div>
+            </label>
+          </div>
+
+             <!-- CURRENCY (inchangé) -->
+          <label class="field embedded accent-violet" [class.is-invalid]="hasErr('currency')">
+            <span class="field__label"><i class="fa-solid fa-coins"></i> Currency</span>
+            <select formControlName="currency">
+              <option *ngFor="let o of currencyOptions" [ngValue]="o.value">{{ o.label }}</option>
+            </select>
+            <div class="err" *ngIf="hasErr('currency')">Currency is invalid.</div>
+          </label>
+
+         
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="form__footer">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+      <button class="btn btn--primary" type="submit" [disabled]="loading()">
+        <i class="fa-solid fa-floppy-disk"></i> Create
+      </button>
+    </div>
+  </form>
+</section>

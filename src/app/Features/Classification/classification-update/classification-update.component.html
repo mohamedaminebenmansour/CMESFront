@@ -1,0 +1,181 @@
+<section class="wrap-form" [attr.aria-busy]="loading() ? 'true' : 'false'">
+  <!-- Header -->
+  <header class="formbar">
+    <h2 class="formbar__title">
+      <i class="fa-solid fa-layer-group"></i>
+      {{ title() }}
+    </h2>
+
+    <div class="formbar__actions">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+
+      <button class="btn btn--primary" type="button"
+              (click)="save()" [disabled]="loading() || form.invalid || form.pending">
+        <i class="fa-solid" [ngClass]="(loading() || form.pending) ? 'fa-spinner animate-spin' : 'fa-floppy-disk'"></i>
+        <span *ngIf="!(loading() || form.pending); else savingTpl">Save changes</span>
+        <ng-template #savingTpl>Saving…</ng-template>
+      </button>
+    </div>
+  </header>
+
+  <!-- Global errors -->
+  <div class="banner banner--error" *ngIf="submitted && form.invalid">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <div>
+      <strong>Please review the form:</strong>
+      <ul style="margin:6px 0 0 18px; padding:0;">
+        <li *ngFor="let m of globalErrors">{{ m }}</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <form class="form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="formcard formcard--wide" data-ribbon="Classification">
+      <div class="grid-2">
+        <!-- LEFT -->
+        <div class="stack">
+          <!-- ID (locked) -->
+          <label class="field embedded accent-sand">
+            <span class="field__label">
+              <i class="fa-solid fa-id-badge"></i> Id
+            </span>
+            <input type="number" formControlName="id" readonly />
+            <small class="hint">Locked (database identity)</small>
+          </label>
+
+          <!-- CODE (locked) -->
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('code')">
+            <span class="field__label">
+              <i class="fa-solid fa-tag"></i> Code
+            </span>
+            <input type="text" formControlName="code" maxlength="200" readonly />
+            <small class="hint">Locked (immutable alternative key)</small>
+          </label>
+
+          <!-- CLASS TYPE (conditionally locked) -->
+          <label class="field embedded accent-amber" [class.is-invalid]="hasErr('classType')">
+            <span class="field__label">
+              <i class="fa-solid fa-diagram-project"></i> Class Type
+            </span>
+            <div class="ctrl select">
+              <select formControlName="classType" [disabled]="!canEditClassType()">
+                <option *ngFor="let o of classTypeOptions" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+            </div>
+
+            <small class="hint" *ngIf="canEditClassType(); else ctLocked">
+              Editable (no relations).
+            </small>
+            <ng-template #ctLocked>
+              <small class="hint">Locked (linked materials/characteristics exist).</small>
+            </ng-template>
+          </label>
+
+          <!-- DESCRIPTION -->
+          <label class="field embedded accent-violet" [class.is-invalid]="hasErr('description')">
+            <span class="field__label">
+              <i class="fa-solid fa-align-left"></i> Description
+            </span>
+            <textarea formControlName="description" rows="3" maxlength="500"
+                      placeholder="Optional free text (≤ 500 chars)"></textarea>
+            <div class="err" *ngIf="form.get('description')?.errors?.['maxlength']">
+              Description must be ≤ 500 characters.
+            </div>
+          </label>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="stack">
+          <!-- PROCUREMENT TYPE -->
+          <label class="field embedded accent-emerald" [class.is-invalid]="hasErr('procurementType')">
+            <span class="field__label">
+              <i class="fa-solid fa-industry"></i> Procurement Type
+            </span>
+            <div class="ctrl select">
+              <select formControlName="procurementType" [class.is-placeholder]="form.get('procurementType')?.value == null">
+                <option [ngValue]="null" disabled>Select procurement type…</option>
+                <option *ngFor="let o of procurementTypeOptions" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+            </div>
+            <div class="err" *ngIf="hasErr('procurementType')">ProcurementType is required.</div>
+          </label>
+
+          <!-- CATEGORY -->
+          <label class="field embedded accent-cyan" [class.is-invalid]="hasErr('category')">
+            <span class="field__label">
+              <i class="fa-solid fa-layer-group"></i> Category
+            </span>
+            <div class="ctrl select">
+              <select formControlName="category" [class.is-placeholder]="form.get('category')?.value == null">
+                <option [ngValue]="null" disabled>Select category…</option>
+                <option *ngFor="let o of categoryOptions" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+            </div>
+            <div class="err" *ngIf="hasErr('category')">Category is required.</div>
+          </label>
+
+          <!-- PRIORITY -->
+          <label class="field embedded accent-sand" [class.is-invalid]="hasErr('priority')">
+            <span class="field__label">
+              <i class="fa-solid fa-signal"></i> Priority
+            </span>
+            <div class="ctrl select">
+              <select formControlName="priority" [class.is-placeholder]="form.get('priority')?.value == null">
+                <option [ngValue]="null" disabled>Select priority…</option>
+                <option *ngFor="let o of priorityOptions" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+            </div>
+            <div class="err" *ngIf="hasErr('priority')">Priority is required.</div>
+          </label>
+
+          <!-- VALID FROM -->
+          <label class="field embedded accent-cyan datefield" [class.is-invalid]="hasErr('validityStartDate')">
+            <span class="field__label">
+              <i class="fa-regular fa-calendar-plus"></i> Validity start
+            </span>
+            <input type="datetime-local" formControlName="validityStartDate" [attr.lang]="'en-GB'"/>
+            <div class="err" *ngIf="hasErr('validityStartDate')">ValidityStartDate is required.</div>
+          </label>
+
+          <!-- VALID TO -->
+          <label class="field embedded accent-emerald datefield to" [class.is-invalid]="form.errors?.['dateOrder']">
+            <span class="field__label">
+              <i class="fa-regular fa-calendar"></i> Validity end
+            </span>
+            <input type="datetime-local"
+                   formControlName="validityEndDate"
+                   [attr.min]="form.get('validityStartDate')?.value || null"
+                   [attr.lang]="'en-GB'"/>
+            <div class="err" *ngIf="form.errors?.['dateOrder']">
+              ValidityEndDate must be on or after ValidityStartDate.
+            </div>
+          </label>
+
+          <!-- INFO -->
+          <div class="field embedded accent-sand">
+            <span class="field__label"><i class="fa-solid fa-circle-info"></i> Notes</span>
+            <small class="hint">
+              • <strong>Code</strong> is immutable.<br>
+              • <strong>ClassType</strong> is immutable if relations exist.<br>
+              • <strong>Procurement / Category / Priority</strong> are required.<br>
+              • <strong>ValidityEnd</strong> can be empty (open-ended).
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="form__footer">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+      <button class="btn btn--primary" type="submit" [disabled]="loading() || form.invalid || form.pending">
+        <i class="fa-solid fa-floppy-disk"></i> Save changes
+      </button>
+    </div>
+  </form>
+</section>

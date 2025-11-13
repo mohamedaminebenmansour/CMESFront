@@ -1,0 +1,359 @@
+<!-- ===================== Confirm delete modal ===================== -->
+<div class="modal" *ngIf="confirmOpen()">
+  <div class="modal__backdrop" (click)="cancelDelete()"></div>
+
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <div class="modal__icon">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+
+    <div class="modal__content">
+      <header class="modal__header">
+        <h3 id="delTitle">Delete Characteristic?</h3>
+      </header>
+
+      <p class="modal__text">
+        Are you sure you want to delete characteristic
+        <strong>{{ item()?.code }}</strong> (ID {{ id() }})?
+        This action cannot be undone.
+      </p>
+
+      <p *ngIf="deleteError()" class="banner banner--error">
+        <i class="fa-regular fa-circle-xmark"></i> {{ deleteError() }}
+      </p>
+
+      <footer class="modal__actions">
+        <button class="btn btn--ghost" type="button" (click)="cancelDelete()" [disabled]="deleting()">Cancel</button>
+        <button class="btn btn--danger" type="button" (click)="confirmDelete()" [disabled]="deleting()">
+          <i class="fa-solid fa-trash-can"></i>
+          <ng-container *ngIf="!deleting(); else delSpin">Delete</ng-container>
+          <ng-template #delSpin>
+            <span><i class="fa-solid fa-spinner animate-spin"></i> Deleting…</span>
+          </ng-template>
+        </button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<!-- ========================= Page header ========================= -->
+<section class="wrap-detail">
+  <header class="toolbar">
+    <div class="toolbar__left">
+      <button class="btn btn--icon" type="button" (click)="back()" title="Back">
+        <i class="fa-solid fa-arrow-left-long"></i>
+      </button>
+
+      <div class="title-group">
+        <nav class="breadcrumb">
+          <span class="crumb">
+            <i class="fa-solid fa-microscope"></i>
+            Characteristics
+          </span>
+          <i class="fa-solid fa-chevron-right sep"></i>
+          <span class="crumb current">
+            <i class="fa-solid fa-layer-group"></i>
+            Details
+          </span>
+        </nav>
+        <h1 class="page-title">{{ item()?.code || 'Loading…' }}</h1>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn--primary" [routerLink]="['/edit-characteristic', id()]">
+        <i class="fa-solid fa-pen-to-square"></i> Edit
+      </a>
+
+      <button class="btn btn--danger" type="button" (click)="askDelete()" [disabled]="loading()">
+        <i class="fa-solid fa-trash-can"></i> Delete
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================= Global states ====================== -->
+  <div *ngIf="loading()" class="state state--loading">
+    <i class="fa-solid fa-spinner animate-spin"></i> Loading…
+  </div>
+
+  <div *ngIf="!loading() && error()" class="state state--error">
+    <i class="fa-regular fa-circle-xmark"></i> {{ error() }}
+  </div>
+
+  <!-- ========================= Details card ======================= -->
+  <article *ngIf="!loading() && !error() && item() as c" class="card">
+    <!-- Header -->
+    <header class="card__header">
+      <div class="header__main">
+        <div class="identity">
+          <h2 class="pv-code">{{ c.code }}</h2>
+
+          <div class="identity__meta">
+            <span class="id-badge">
+              <i class="fa-solid fa-fingerprint"></i>
+              ID: {{ c.id }}
+            </span>
+
+            <span class="chip chip--validity" [attr.data-status]="validityBadge(c)">
+              <i class="fa-regular fa-calendar-check"></i>
+              {{ (validityBadge(c) | titlecase) }}
+            </span>
+
+            <span class="status-chip">
+              <i class="fa-solid" [ngClass]="dataTypeIcon(c)"></i>
+              {{ c.dataTypeLabel }}
+            </span>
+
+            <span class="status-chip">
+              <i class="fa-solid fa-cubes"></i>
+              {{ c.unitLabel }}
+            </span>
+          </div>
+        </div>
+
+        <div class="header__actions">
+          <span class="chip chip--validity" [attr.data-status]="validityBadge(c)">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            {{ c.validityLabel }}
+          </span>
+        </div>
+      </div>
+
+      <p *ngIf="c.description" class="desc">
+        <i class="fa-solid fa-align-left"></i>
+        {{ c.description }}
+      </p>
+    </header>
+
+    <!-- Main content grid -->
+    <div class="card__content">
+      <!-- Col 1 – General -->
+      <div class="content__column">
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-gears"></i>
+            Characteristic
+          </h3>
+
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">
+                <i class="fa-solid" [ngClass]="dataTypeIcon(c)"></i> Data Type
+              </span>
+              <span class="info-value">{{ c.dataTypeLabel }}</span>
+            </div>
+
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-cubes"></i> Unit</span>
+              <span class="info-value">{{ c.unitLabel }}</span>
+            </div>
+
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-diagram-project"></i> Multiple Values</span>
+              <span class="info-value">
+                <i class="fa-solid" [ngClass]="c.multipleValuesAllowed ? 'fa-toggle-on icon-context-success' : 'fa-toggle-off icon-context-muted'"></i>
+                {{ c.multipleValuesAllowed ? 'Allowed' : 'Single value' }}
+              </span>
+            </div>
+
+            <!-- Only for NUMERIC -->
+            <div class="info-item" *ngIf="isNumeric()">
+              <span class="info-label"><i class="fa-solid fa-ban"></i> Negatives</span>
+              <span class="info-value">
+                {{ c.allowNegativeValues ? 'Allowed' : 'Not allowed' }}
+              </span>
+            </div>
+
+            <!-- Default value for ALL types (if exists) -->
+            <div class="info-item full-width" *ngIf="hasDefault()">
+              <span class="info-label"><i class="fa-solid fa-star"></i> Default Value</span>
+              <span class="info-value">
+                {{ defaultValuePretty(c) }}
+              </span>
+            </div>
+
+            <div class="info-item full-width">
+              <span class="info-label">
+                <i class="fa-regular fa-calendar"></i> Validity
+              </span>
+              <span class="info-value status-line">
+                {{ c.validityLabel }}
+                <ng-container *ngIf="windowDays() as wd"><span class="info-hint"> • {{ wd }} days window</span></ng-container>
+                <ng-container *ngIf="remainingDays() as rd"><span class="info-hint"> • {{ rd }} days left</span></ng-container>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-lightbulb"></i>
+            Hints
+          </h3>
+          <ul class="meta">
+            <li class="meta__row" *ngFor="let h of hints()">
+              <i class="meta__icon fa-solid fa-circle-info icon-context-info"></i>
+              <span class="meta__label">Tip</span>
+              <span class="meta__value">{{ h }}</span>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- Col 2 – Constraints (type-specific) -->
+      <div class="content__column">
+        <section class="info-section" *ngIf="isNumeric()">
+          <h3 class="section-title">
+            <i class="fa-solid fa-ruler-combined"></i>
+            Numeric Constraints
+          </h3>
+
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-arrow-down-1-9"></i> Min</span>
+              <span class="info-value">{{ fmtNumber(c.numericMin, c.decimalPlaces) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-arrow-up-9-1"></i> Max</span>
+              <span class="info-value">{{ fmtNumber(c.numericMax, c.decimalPlaces) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-magnifying-glass"></i> Decimals</span>
+              <span class="info-value">{{ c.decimalPlaces != null ? c.decimalPlaces : '—' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-square-root-variable"></i> Unit</span>
+              <span class="info-value">{{ c.unitLabel }}</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-section" *ngIf="isText()">
+          <h3 class="section-title">
+            <i class="fa-solid fa-font"></i>
+            Text Constraints
+          </h3>
+
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-maximize"></i> Max Length</span>
+              <span class="info-value">{{ c.maxCharLength ?? '—' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-a"></i> Case Sensitivity</span>
+              <span class="info-value">
+                {{ c.caseSensitive == null ? '—' : (c.caseSensitive ? 'Case-sensitive' : 'Case-insensitive') }}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-section" *ngIf="isDate()">
+          <h3 class="section-title">
+            <i class="fa-solid fa-calendar-day"></i>
+            Date Constraints
+          </h3>
+
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-arrow-right-long"></i> From</span>
+              <span class="info-value">{{ fmtShort(c.dateMin) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-arrow-left-long"></i> To</span>
+              <span class="info-value">{{ fmtShort(c.dateMax) }}</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-section" *ngIf="isBoolean()">
+          <h3 class="section-title">
+            <i class="fa-solid fa-toggle-on"></i>
+            Boolean
+          </h3>
+
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-star"></i> Default</span>
+              <span class="info-value">{{ defaultValuePretty(c) }}</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Fallback when no specific constraints -->
+        <section class="info-section" *ngIf="!isNumeric() && !isText() && !isDate() && !isBoolean()">
+          <h3 class="section-title">
+            <i class="fa-solid fa-list"></i>
+            Constraints
+          </h3>
+          <p class="muted">No constraints for this data type.</p>
+        </section>
+      </div>
+
+      <!-- Col 3 – Facts + Metadata -->
+      <div class="content__column">
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-gauge-high"></i>
+            Quick Facts
+          </h3>
+
+          <div class="facts">
+            <div class="fact-item" *ngFor="let f of facts()">
+              <i class="fa-solid" [ngClass]="f.icon"></i>
+              <span>{{ f.label }}: <strong>{{ f.value }}</strong></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-clipboard-check"></i>
+            Constraints Summary
+          </h3>
+          <ul class="meta">
+            <li class="meta__row" *ngFor="let it of constraintsList()">
+              <i class="meta__icon fa-solid fa-circle-small"></i>
+              <span class="meta__label">Rule</span>
+              <span class="meta__value">{{ it }}</span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            Metadata
+          </h3>
+
+          <div class="metadata">
+            <div class="meta-item">
+              <span class="meta-label">Created</span>
+              <span class="meta-value">
+                {{ fmtDate(c.createdAt) }}<br />
+                <small>by {{ c.createdBy || '—' }}</small>
+              </span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Last Modified</span>
+              <span class="meta-value">
+                {{ fmtDate(c.updatedAt) }}<br />
+                <small>by {{ c.updatedBy || '—' }}</small>
+              </span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="card__footer">
+      <div class="hint">
+        <i class="fa-solid fa-lightbulb"></i>
+        <span>
+          Tip: Sections are contextual — only fields relevant to
+          <strong>{{ c.dataTypeLabel }}</strong> are shown.
+        </span>
+      </div>
+    </footer>
+  </article>
+</section>

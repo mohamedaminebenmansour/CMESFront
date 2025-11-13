@@ -1,0 +1,11 @@
+// src/app/shared/sidebar/sidebar.component.scss
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+a {
+  color: var(--tint);
+  &:hover {
+    background-color: rgba(var(--tint), 0.1);
+  }
+}

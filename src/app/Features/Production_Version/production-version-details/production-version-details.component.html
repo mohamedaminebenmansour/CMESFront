@@ -1,0 +1,302 @@
+<!-- ===================== Confirm delete modal ===================== -->
+<div class="modal" *ngIf="confirmOpen()">
+  <div class="modal__backdrop" (click)="cancelDelete()"></div>
+
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <div class="modal__icon">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+    
+    <div class="modal__content">
+      <header class="modal__header">
+        <h3 id="delTitle">Delete Production Version?</h3>
+      </header>
+
+      <p class="modal__text">
+        Are you sure you want to delete production version
+        <strong>{{ item()?.code }}</strong>
+        (ID {{ id() }}) for material <strong>{{ item()?.materialName }}</strong>?
+        This action cannot be undone.
+      </p>
+
+      <p *ngIf="deleteError()" class="banner banner--error">
+        <i class="fa-regular fa-circle-xmark"></i> {{ deleteError() }}
+      </p>
+
+      <footer class="modal__actions">
+        <button class="btn btn--ghost" type="button" (click)="cancelDelete()" [disabled]="deleting()">Cancel</button>
+        <button class="btn btn--danger" type="button" (click)="confirmDelete()" [disabled]="deleting()">
+          <i class="fa-solid fa-trash-can"></i>
+          <ng-container *ngIf="!deleting(); else delSpin">Delete</ng-container>
+          <ng-template #delSpin>
+            <span><i class="fa-solid fa-spinner animate-spin"></i> Deleting…</span>
+          </ng-template>
+        </button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<!-- ========================= Page header ========================= -->
+<section class="wrap-detail">
+  <header class="toolbar">
+    <div class="toolbar__left">
+      <button class="btn btn--icon" type="button" (click)="back()" title="Back">
+        <i class="fa-solid fa-arrow-left-long"></i>
+      </button>
+      
+      <div class="title-group">
+        <nav class="breadcrumb">
+          <span class="crumb">
+            <i class="fa-solid fa-industry"></i>
+            Production Version
+          </span>
+          <i class="fa-solid fa-chevron-right sep"></i>
+          <span class="crumb current">
+            <i class="fa-solid fa-layer-group"></i>
+            {{ title() }}
+          </span>
+        </nav>
+        <h1 class="page-title">{{ item()?.materialName  || 'Loading ...'}}</h1>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn--primary" [routerLink]="['/edit-production-version', id()]">
+        <i class="fa-solid fa-pen-to-square"></i> Edit
+      </a>
+
+      <button class="btn btn--danger" type="button" (click)="askDelete()" [disabled]="loading()">
+        <i class="fa-solid fa-trash-can"></i> Delete
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================= Global states ====================== -->
+  <div *ngIf="loading()" class="state state--loading">
+    <i class="fa-solid fa-spinner animate-spin"></i> Loading…
+  </div>
+  
+  <div *ngIf="!loading() && error()" class="state state--error">
+    <i class="fa-regular fa-circle-xmark"></i> {{ error() }}
+  </div>
+
+  <!-- ========================= Details card ======================= -->
+  <article *ngIf="!loading() && !error() && item() as pv" class="card">
+    <!-- Header with main identity -->
+    <header class="card__header">
+      <div class="header__main">
+        <div class="identity">
+          <h2 class="pv-code">{{ pv.code }}</h2>
+          <div class="identity__meta">
+            <span class="id-badge">ID: {{ pv.id }}</span>
+            <span class="status-badge"
+              [class]="'status--' + (pv.status || 'unknown').toLowerCase()">
+              {{ pv.status || 'Unknown' }}
+            </span>
+          </div>
+        </div>
+        
+        <div class="header__actions">
+          <span class="chip chip--validity" [attr.data-status]="validityBadge(pv)">
+            <i class="fa-regular fa-calendar-check"></i>
+            {{ validityBadge(pv) | titlecase }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Key relationships -->
+      <div class="relationships">
+        <div class="relationship">
+          <i class="fa-solid fa-box"></i>
+          <div class="relationship__info">
+            <span class="relationship__label">Material</span>
+            <span class="relationship__value">{{ pv.materialName }}</span>
+          </div>
+        </div>
+        
+        <div class="relationship">
+          <i class="fa-solid fa-diagram-project"></i>
+          <div class="relationship__info">
+            <span class="relationship__label">BOM</span>
+            <span class="relationship__value">{{ pv.bomHeaderNumber }}</span>
+          </div>
+        </div>
+        
+        <div class="relationship">
+          <i class="fa-solid fa-sitemap"></i>
+          <div class="relationship__info">
+            <span class="relationship__label">Routing</span>
+            <span class="relationship__value">{{ pv.routingCode }}</span>
+          </div>
+        </div>
+        
+        <div class="relationship">
+          <i class="fa-solid fa-city"></i>
+          <div class="relationship__info">
+            <span class="relationship__label">Plant</span>
+            <span class="relationship__value">{{ pv.plantCode }}</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main content grid -->
+    <div class="card__content">
+      <!-- Left column - Core information -->
+      <div class="content__column">
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-gears"></i>
+            Configuration
+          </h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Usage</span>
+              <span class="info-value">{{ pv.usage }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Priority</span>
+              <span class="info-value">{{ pv.priority ?? '—' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Procurement</span>
+              <span class="info-value">{{ getProcurement(pv) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Unit</span>
+              <span class="info-value">{{ pv.unit }}</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-ruler-combined"></i>
+            Lot Sizes
+          </h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">From</span>
+              <span class="info-value">{{ pv.fromLotSize | number:'1.0-4' }} {{ pv.unit }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">To</span>
+              <span class="info-value">{{ pv.toLotSize | number:'1.0-4' }} {{ pv.unit }}</span>
+            </div>
+            <div class="info-item full-width">
+              <span class="info-label">Span</span>
+              <span class="info-value">{{ lotSpan(pv) | number:'1.0-4' }} {{ pv.unit }}</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Middle column - Validity & Factors -->
+      <div class="content__column">
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-regular fa-calendar"></i>
+            Validity Period
+          </h3>
+          <div class="validity-info">
+            <div class="date-range">
+              <div class="date-item">
+                <span class="date-label">From</span>
+                <span class="date-value">{{ fmtDate(pv.validFrom) }}</span>
+              </div>
+              <div class="date-item">
+                <span class="date-label">To</span>
+                <span class="date-value">{{ fmtDate(pv.validTo) }}</span>
+              </div>
+            </div>
+            <div class="validity-stats">
+              <div class="stat-item">
+                <span class="stat-label">Window</span>
+                <span class="stat-value">{{ windowDays(pv) }} days</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Remaining</span>
+                <span class="stat-value">{{ remainingDays(pv) }} days</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-scale-balanced"></i>
+            Conversion Factors
+          </h3>
+          <div class="factors-grid">
+            <div class="factor-item">
+              <i class="fa-solid fa-diagram-project"></i>
+              <span class="factor-label">BOM Factor</span>
+              <span class="factor-value">{{ pv.unitFactorToBom | number:'1.0-6' }}</span>
+            </div>
+            <div class="factor-item">
+              <i class="fa-solid fa-sitemap"></i>
+              <span class="factor-label">Routing Factor</span>
+              <span class="factor-value">{{ pv.unitFactorToRouting | number:'1.0-6' }}</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right column - Metadata & Quick facts -->
+      <div class="content__column">
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            Metadata
+          </h3>
+          <div class="metadata">
+            <div class="meta-item">
+              <span class="meta-label">Created</span>
+              <span class="meta-value">
+                {{ fmtDate(pv.createdAt) }}<br>
+                <small>by {{ pv.createdBy || '—' }}</small>
+              </span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Last Modified</span>
+              <span class="meta-value">
+                {{ fmtDate(pv.updatedAt) }}<br>
+                <small>by {{ pv.updatedBy || '—' }}</small>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-gauge-high"></i>
+            Quick Facts
+          </h3>
+          <div class="facts">
+            <div class="fact-item">
+              <i class="fa-solid fa-calculator"></i>
+              <span>Average Lot: <strong>{{ avgLot(pv) | number:'1.0-4' }} {{ pv.unit }}</strong></span>
+            </div>
+            <div class="fact-item" *ngIf="lotInRouting(pv) as r">
+              <i class="fa-solid fa-sitemap"></i>
+              <span>Routing Window: <strong>{{ r.from | number:'1.0-4' }} – {{ r.to | number:'1.0-4' }}</strong></span>
+            </div>
+            <div class="fact-item" *ngIf="lotInBom(pv) as b">
+              <i class="fa-solid fa-diagram-project"></i>
+              <span>BOM Window: <strong>{{ b.from | number:'1.0-4' }} – {{ b.to | number:'1.0-4' }}</strong></span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Footer with hint -->
+    <footer class="card__footer">
+      <div class="hint">
+        <i class="fa-solid fa-lightbulb"></i>
+        <span>Tip: Update to adjust Unit, factors, or lot window when engineering changes happen.</span>
+      </div>
+    </footer>
+  </article>
+</section>

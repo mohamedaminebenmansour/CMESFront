@@ -1,0 +1,518 @@
+// Variables - Thème sombre
+$bg-primary: #0f0f0f;
+$bg-secondary: #2e2e2e;
+$bg-card: #000000;
+$border-color: #404040;
+$text-primary: #e0e0e0;
+$text-secondary: #a0a0a0;
+$text-muted: #666;
+
+$primary-color: #3b82f6;
+$error-color: #ef4444;
+$success-color: #10b981;
+$warning-color: #f59e0b;
+
+// Nouvelles couleurs pour les calendriers
+$calendar-planned: #8b5cf6;  // Violet pour planned
+$calendar-actual: #06b6d4;   // Cyan pour actual
+$calendar-icon-start: #10b981; // Émeraude pour start
+$calendar-icon-end: #f59e0b;   // Amber pour end
+
+$border-radius: 6px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+
+// Mixins
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+@mixin field-states {
+  &.is-invalid {
+    border-left: 3px solid $error-color;
+    background-color: rgba($error-color, 0.05);
+  }
+  
+  &:focus-within {
+    border-color: $primary-color;
+    box-shadow: 0 0 0 2px rgba($primary-color, 0.2);
+  }
+}
+
+@mixin glass-effect {
+  background: rgba(45, 45, 45, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+// Layout principal - Fond noir
+.wrap-form {
+  min-height: 100vh;
+  background: linear-gradient(135deg, $bg-primary 0%, #1a1a1a 100%);
+  color: $text-primary;
+  
+  &[aria-busy="true"] {
+    opacity: 0.7;
+    pointer-events: none;
+    
+    &::after {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+    }
+  }
+}
+
+// Header du formulaire - Version sombre
+.formbar {
+  @include flex-center;
+  justify-content: space-between;
+  padding: $spacing-lg;
+  @include glass-effect;
+  border-bottom: 1px solid $border-color;
+  
+  &__title {
+    @include flex-center;
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: $text-primary;
+    
+    i {
+      color: $primary-color;
+    }
+  }
+  
+  &__actions {
+    @include flex-center;
+    gap: $spacing-md;
+  }
+}
+
+// Bannière d'erreur - Version sombre
+.banner {
+  @include flex-center;
+  padding: $spacing-md;
+  margin: $spacing-lg;
+  border-radius: $border-radius;
+  
+  &--error {
+    background-color: rgba($error-color, 0.1);
+    border: 1px solid $error-color;
+    color: #fca5a5;
+    
+    i {
+      color: $error-color;
+      font-size: 1.2rem;
+    }
+    
+    ul {
+      margin: 6px 0 0 18px;
+      padding: 0;
+      color: $text-primary;
+    }
+  }
+}
+
+// Conteneur principal du formulaire
+.form {
+  padding: $spacing-lg;
+}
+
+// Carte du formulaire - Version sombre AVEC PLUS DE LARGEUR
+.formcard {
+  background: $bg-card;
+  border-radius: $border-radius;
+  box-shadow: 20 15px 40px rgba(0, 0, 0, 0.3);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid $border-color;
+  
+  &--wide {
+    max-width: 1400px; // ← LARGEUR AUGMENTÉE (était 1200px)
+    margin: 0 auto;
+    width: 95%; // ← Prend 95% de l'espace disponible
+  }
+  
+  // Ruban "Production Order" - Version sombre
+  &[data-ribbon]::before {
+    content: attr(data-ribbon);
+    position: absolute;
+    top: 20px;
+    right: -30px;
+    background: linear-gradient(135deg, $primary-color, #1e40af);
+    color: white;
+    padding: 4px 40px;
+    transform: rotate(45deg);
+    font-size: 0.8rem;
+    font-weight: 600;
+    z-index: 1;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+}
+
+// Grille principale AVEC PLUS D'ESPACE
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-lg + 8px; // ← GAP AUGMENTÉ
+  padding: $spacing-lg + 8px; // ← PADDING AUGMENTÉ
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: $spacing-md;
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+// Champs de formulaire - Version sombre
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  
+  &.embedded {
+    padding: $spacing-md;
+    border: 1px solid $border-color;
+    border-radius: $border-radius;
+    background: rgba(255, 255, 255, 0.05);
+    transition: all 0.3s ease;
+    
+    @include field-states;
+    
+    &:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: lighten($border-color, 10%);
+    }
+  }
+  
+  &__label {
+    @include flex-center;
+    font-weight: 600;
+    color: $text-primary;
+    font-size: 0.9rem;
+    
+    i {
+      width: 16px;
+      color: $text-secondary;
+    }
+  }
+  
+  input, select, textarea {
+    padding: 12px;
+    border: 1px solid $border-color;
+    border-radius: $border-radius;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    background: rgba(0, 0, 0, 0.3);
+    color: $text-primary;
+    
+    &::placeholder {
+      color: $text-muted;
+    }
+    
+    &:focus {
+      outline: none;
+      border-color: $primary-color;
+      background: rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+    }
+    
+    &:read-only {
+      background: rgba(255, 255, 255, 0.05);
+      color: $text-muted;
+      cursor: not-allowed;
+      border-color: $border-color;
+    }
+  }
+  
+  // Styles pour les champs en lecture seule
+  input[readonly], 
+  input:read-only {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: $border-color;
+    color: $text-muted;
+  }
+}
+
+// Contrôle select personnalisé - Version sombre
+.ctrl {
+  &.select {
+    position: relative;
+    
+    select {
+      width: 100%;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%23a0a0a0' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 12px;
+      
+      &.is-placeholder {
+        color: $text-muted;
+      }
+    }
+  }
+}
+
+// Grille des dates - NOUVELLES COULEURS POUR LES CALENDRIERS
+.dates-grid {
+  display: grid;
+  grid-template-columns: 40px 1fr 1fr;
+  gap: $spacing-md;
+  align-items: start;
+  
+  .spacer {
+    height: 100%;
+    border-left: 1px dashed $border-color;
+    margin: 0 20px;
+  }
+  
+  .datefield {
+    grid-column: span 1;
+    
+    // Planned dates - NOUVELLE COULEUR VIOLET
+    &.planned-start, 
+    &.planned-end {
+      border-left: 3px solid $calendar-planned;
+      
+      .field__label {
+        color: lighten($calendar-planned, 20%);
+        
+        .icon-cal-from,
+        .icon-cal-to {
+          color: $calendar-planned;
+        }
+      }
+      
+      input {
+        border-color: rgba($calendar-planned, 0.3);
+        background: rgba($calendar-planned, 0.05);
+        
+        &:focus {
+          border-color: $calendar-planned;
+          box-shadow: 0 0 0 3px rgba($calendar-planned, 0.1);
+        }
+      }
+    }
+    
+    // Actual dates - NOUVELLE COULEUR CYAN
+    &.actual-start,
+    &.actual-end {
+      border-left: 3px solid $calendar-actual;
+      
+      .field__label {
+        color: lighten($calendar-actual, 20%);
+        
+        .icon-cal-from,
+        .icon-cal-to {
+          color: $calendar-actual;
+        }
+      }
+      
+      input {
+        border-color: rgba($calendar-actual, 0.3);
+        background: rgba($calendar-actual, 0.05);
+        
+        &:focus {
+          border-color: $calendar-actual;
+          box-shadow: 0 0 0 3px rgba($calendar-actual, 0.1);
+        }
+      }
+    }
+    
+    // Couleurs spécifiques pour les icônes start/end
+    .icon-cal-from {
+      color: $calendar-icon-start !important;
+    }
+    
+    .icon-cal-to {
+      color: $calendar-icon-end !important;
+    }
+    
+    &.planned-start { grid-column: 2; }
+    &.planned-end { grid-column: 3; }
+    &.actual-start { grid-column: 2; }
+    &.actual-end { grid-column: 3; }
+  }
+}
+
+// Accents colorés - Version sombre
+@mixin accent-variant($color) {
+  border-left: 3px solid $color;
+  
+  .field__label i {
+    color: $color;
+  }
+}
+
+.accent-sand { @include accent-variant(#f59e0b); }
+.accent-teal { @include accent-variant(#14b8a6); }
+.accent-violet { @include accent-variant(#8b5cf6); }
+.accent-amber { @include accent-variant(#f59e0b); }
+.accent-emerald { @include accent-variant(#10b981); }
+.accent-cyan { @include accent-variant(#06b6d4); }
+
+// Messages d'erreur et hints - Version sombre
+.err {
+  color: #fca5a5;
+  font-size: 0.8rem;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hint {
+  color: $text-muted;
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+// Boutons - Version sombre
+.btn {
+  @include flex-center;
+  padding: 12px 20px;
+  border: none;
+  border-radius: $border-radius;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transition: left 0.5s;
+  }
+  
+  &:hover::before {
+    left: 100%;
+  }
+  
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  &--ghost {
+    background: transparent;
+    color: $text-secondary;
+    border: 1px solid $border-color;
+    
+    &:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: $text-secondary;
+      color: $text-primary;
+    }
+  }
+  
+  &--primary {
+    background: linear-gradient(135deg, $primary-color, #1e40af);
+    color: white;
+    box-shadow: 0 4px 15px rgba($primary-color, 0.3);
+    
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba($primary-color, 0.4);
+    }
+    
+    &:active {
+      transform: translateY(0);
+    }
+  }
+}
+
+// Animation du spinner
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+// Pied de formulaire - Version sombre
+.form__footer {
+  @include flex-center;
+  justify-content: flex-end;
+  gap: $spacing-md;
+  padding: $spacing-lg;
+  border-top: 1px solid $border-color;
+  margin-top: $spacing-lg;
+  @include glass-effect;
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .formbar {
+    flex-direction: column;
+    gap: $spacing-md;
+    align-items: flex-start;
+    
+    &__actions {
+      width: 100%;
+      justify-content: flex-end;
+    }
+  }
+  
+  .dates-grid {
+    grid-template-columns: 1fr;
+    
+    .spacer {
+      display: none;
+    }
+    
+    .datefield {
+      grid-column: 1 !important;
+    }
+  }
+  
+  .form__footer {
+    flex-direction: column;
+    
+    .btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}
+
+// Scrollbar personnalisée pour le thème sombre
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: $bg-primary;
+}
+
+::-webkit-scrollbar-thumb {
+  background: $border-color;
+  border-radius: 4px;
+  
+  &:hover {
+    background: lighten($border-color, 10%);
+  }
+}

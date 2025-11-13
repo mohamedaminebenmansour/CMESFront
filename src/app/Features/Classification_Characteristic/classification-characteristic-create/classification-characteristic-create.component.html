@@ -1,0 +1,140 @@
+<section class="wrap-form">
+  <!-- Header -->
+  <header class="formbar" [attr.aria-busy]="loading() ? 'true' : 'false'">
+    <h2 class="formbar__title">
+      <i class="fa-solid fa-link"></i>
+      {{ title() }}
+    </h2>
+
+    <div class="formbar__actions">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+
+      <button class="btn btn--rose" type="button" (click)="reset()" [disabled]="loading() || form.pending">
+        <i class="fa-solid fa-eraser"></i> Reset
+      </button>
+
+      <button class="btn btn--primary" type="button" (click)="save()"
+              [disabled]="loading() || form.invalid || form.pending">
+        <i class="fa-solid" [ngClass]="(loading() || form.pending) ? 'fa-spinner animate-spin' : 'fa-floppy-disk'"></i>
+        <span *ngIf="!(loading() || form.pending); else savingTpl">Create</span>
+        <ng-template #savingTpl>Saving…</ng-template>
+      </button>
+    </div>
+  </header>
+
+  <!-- Global errors -->
+  <div class="banner banner--error" *ngIf="submitted && form.invalid">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <div>
+      <strong>Please review the form:</strong>
+      <ul style="margin:6px 0 0 18px; padding:0;">
+        <li *ngFor="let m of globalErrors">{{ m }}</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <form class="form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="formcard formcard--wide" data-ribbon="Classification ⇄ Characteristic">
+      <div class="grid-2">
+        <!-- LEFT -->
+        <div class="stack">
+          <!-- CLASSIFICATION CODE -->
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('classificationCode')">
+            <span class="field__label">
+              <i class="fa-solid fa-layer-group"></i> Classification Code
+            </span>
+            <div class="ctrl select">
+              <select formControlName="classificationCode"
+                      [class.is-placeholder]="!form.get('classificationCode')?.value"
+                      (change)="onClassificationChange()">
+                <option [ngValue]="''" disabled>Select classification…</option>
+                <option *ngFor="let c of classificationCodes" [value]="c">{{ c }}</option>
+              </select>
+            </div>
+            <div class="err" *ngIf="form.get('classificationCode')?.errors?.['required'] && (submitted || touched('classificationCode'))">
+              ClassificationCode is required.
+            </div>
+          </label>
+
+          <!-- CHARACTERISTIC CODE -->
+          <label class="field embedded accent-violet" [class.is-invalid]="hasErr('characteristicCode')">
+            <span class="field__label">
+              <i class="fa-solid fa-ruler-horizontal"></i> Characteristic Code
+            </span>
+            <div class="ctrl select">
+              <select formControlName="characteristicCode"
+                      [class.is-placeholder]="!form.get('characteristicCode')?.value"
+                      (change)="onCharacteristicChange()">
+                <option [ngValue]="''" disabled>Select characteristic…</option>
+                <option *ngFor="let c of characteristicCodes" [value]="c">{{ c }}</option>
+              </select>
+            </div>
+            <div class="err" *ngIf="form.get('characteristicCode')?.errors?.['required'] && (submitted || touched('characteristicCode'))">
+              CharacteristicCode is required.
+            </div>
+          </label>
+
+          <!-- IS PRIMARY -->
+          <label class="field embedded accent-amber">
+            <span class="field__label">
+              <i class="fa-solid fa-star"></i> Primary
+            </span>
+            <label class="switch">
+              <input type="checkbox" formControlName="isPrimary" />
+              <span>Mark as Primary for this Classification during the period</span>
+            </label>
+          </label>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="stack">
+          <!-- VALID FROM -->
+          <label class="field embedded accent-cyan datefield" [class.is-invalid]="hasErr('validFrom')">
+            <span class="field__label">
+              <i class="fa-regular fa-calendar-plus icon-cal-from"></i> Valid from (UTC)
+            </span>
+            <input type="datetime-local" formControlName="validFrom" [attr.lang]="'en-GB'" />
+            <div class="err" *ngIf="form.get('validFrom')?.errors?.['required'] && (submitted || touched('validFrom'))">
+              ValidFrom is required.
+            </div>
+          </label>
+
+          <!-- VALID TO -->
+          <label class="field embedded accent-emerald datefield to" [class.is-invalid]="form.errors?.['dateOrder']">
+            <span class="field__label">
+              <i class="fa-regular fa-calendar icon-cal-to"></i> Valid to (UTC)
+            </span>
+            <input type="datetime-local" formControlName="validTo" [attr.lang]="'en-GB'" />
+            <div class="err" *ngIf="form.errors?.['dateOrder']">
+              ValidTo must be on or after ValidFrom.
+            </div>
+          </label>
+
+          <!-- INFO -->
+          <div class="field embedded accent-sand">
+            <span class="field__label"><i class="fa-solid fa-circle-info"></i> Notes</span>
+            <small class="hint">
+              • <strong>Classification / Characteristic</strong> are required.<br>
+              • <strong>Primary</strong> must be unique per Classification in a given period (checked server-side).<br>
+              • <strong>ValidTo</strong> may be empty → open-ended validity.<br>
+              • Audit fields are set by the service.
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="form__footer">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+      <button class="btn btn--primary" type="submit" [disabled]="loading() || form.invalid || form.pending">
+        <i class="fa-solid fa-floppy-disk"></i> Create
+      </button>
+    </div>
+  </form>
+</section>

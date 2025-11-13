@@ -1,0 +1,96 @@
+<section class="wrap-form" [attr.aria-busy]="loading() ? 'true' : 'false'">
+  <header class="formbar">
+    <h2 class="formbar__title"><i class="fa-solid fa-user-shield"></i>{{ title() }}</h2>
+    <div class="formbar__actions">
+      <button class="btn btn--ghost" type="button" (click)="cancel()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+      <button class="btn btn--primary" type="button" (click)="save()" [disabled]="loading() || form.invalid || form.pending">
+        <i class="fa-solid" [ngClass]="(loading() || form.pending) ? 'fa-spinner animate-spin' : 'fa-floppy-disk'"></i>
+        <span *ngIf="!(loading() || form.pending); else savingTpl">Save changes</span>
+        <ng-template #savingTpl>Saving…</ng-template>
+      </button>
+    </div>
+  </header>
+
+  <div class="banner banner--error" *ngIf="submitted && form.invalid">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <div><strong>Please review the form:</strong>
+      <ul style="margin:6px 0 0 18px; padding:0;"><li *ngFor="let m of globalErrors">{{ m }}</li></ul>
+    </div>
+  </div>
+
+  <form class="form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="formcard formcard--wide" data-ribbon="Role">
+      <div class="grid-2">
+
+        <div class="stack">
+          <label class="field embedded accent-sand">
+            <span class="field__label"><i class="fa-solid fa-id-badge"></i> Id</span>
+            <input type="number" formControlName="id" readonly />
+            <small class="hint">Locked (database identity)</small>
+          </label>
+
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('roleName')">
+            <span class="field__label"><i class="fa-solid fa-signature"></i> Role name</span>
+            <input type="text" formControlName="roleName" maxlength="100" placeholder="e.g. MES Administrator" />
+            <div class="err" *ngIf="hasErr('roleName')">Role name is required (≤ 100 chars).</div>
+            <small class="hint">Changing the name auto-updates the <strong>Code</strong> below.</small>
+          </label>
+
+          <label class="field embedded accent-cyan" [class.is-invalid]="hasErr('code')">
+            <span class="field__label"><i class="fa-solid fa-tag"></i> Code</span>
+            <input type="text" formControlName="code" maxlength="64" readonly />
+            <small class="hint">Auto-generated from Role name (immutable for system roles).</small>
+          </label>
+
+          <label class="field embedded accent-violet">
+            <span class="field__label"><i class="fa-solid fa-font"></i> Display name</span>
+            <input type="text" formControlName="displayName" maxlength="128" placeholder="Optional UI label" />
+          </label>
+        </div>
+
+        <div class="stack">
+          <label class="field embedded accent-amber" [class.is-invalid]="hasErr('description')">
+            <span class="field__label"><i class="fa-solid fa-align-left"></i> Description</span>
+            <textarea rows="3" formControlName="description" maxlength="250" placeholder="Short purpose of this role (≤ 250 chars)"></textarea>
+            <div class="err" *ngIf="hasErr('description')">Description is required (≤ 250 chars).</div>
+          </label>
+
+          <label class="field embedded accent-emerald">
+            <span class="field__label"><i class="fa-solid fa-palette"></i> Color (HEX)</span>
+            <input type="text" formControlName="colorHex" placeholder="#2563EB or #fff" />
+            <small class="hint">Used for chips/badges in the UI.</small>
+          </label>
+
+          <div class="row-2">
+            <label class="field embedded">
+              <span class="field__label"><i class="fa-solid fa-toggle-on"></i> Active</span>
+              <select formControlName="isActive">
+                <option [ngValue]="true">Active</option>
+                <option [ngValue]="false">Inactive</option>
+              </select>
+            </label>
+
+            <label class="field embedded">
+              <span class="field__label"><i class="fa-solid fa-shield-halved"></i> System</span>
+              <input type="text" formControlName="isSystem" readonly />
+              <small class="hint">System roles can’t be renamed.</small>
+            </label>
+          </div>
+
+          <label class="field embedded">
+            <span class="field__label"><i class="fa-solid fa-circle-info"></i> Notes</span>
+            <textarea rows="2" formControlName="notes" maxlength="512" placeholder="Admin-only notes (optional)"></textarea>
+          </label>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="form__footer">
+      <button class="btn btn--ghost" type="button" (click)="cancel()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+      <button class="btn btn--primary" type="submit" [disabled]="loading() || form.invalid || form.pending">
+        <i class="fa-solid fa-floppy-disk"></i> Save changes
+      </button>
+    </div>
+  </form>
+</section>

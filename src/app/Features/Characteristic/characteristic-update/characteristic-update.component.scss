@@ -1,0 +1,139 @@
+/* ===================== CONDITIONAL FIELDS ===================== */
+.conditional-fields {
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 1px solid $border;
+}
+
+.field-group {
+  margin-bottom: 32px;
+  
+  &__title {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: $neon-blue;
+    margin-bottom: 20px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid $border;
+    
+    i {
+      color: $neon-blue;
+      text-shadow: 0 0 8px rgba(0, 243, 255, 0.35);
+    }
+  }
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 20px;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+/* ===================== TOGGLE SWITCH ===================== */
+.ctrl.toggle {
+  .toggle__label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    color: $text;
+    
+    input {
+      display: none;
+      
+      &:checked + .toggle__track {
+        background: linear-gradient(135deg, $neon-green, $neon-blue);
+        
+        .toggle__thumb {
+          transform: translateX(20px);
+          background: #fff;
+        }
+      }
+    }
+  }
+  
+  .toggle__track {
+    width: 44px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    position: relative;
+    transition: background .2s ease;
+    border: 1px solid $border;
+  }
+  
+  .toggle__thumb {
+    width: 18px;
+    height: 18px;
+    background: $text-muted;
+    border-radius: 50%;
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    transition: transform .2s ease, background .2s ease;
+  }
+}
+
+/* ===================== ACCENTS ADDITIONNELS ===================== */
+.accent-blue {
+  border-left: 3px solid $neon-blue;
+  .field__label { color: $neon-blue; }
+}
+.accent-green {
+  border-left: 3px solid $neon-green;
+  .field__label { color: $neon-green; }
+}
+.accent-orange {
+  border-left: 3px solid $neon-amber;
+  .field__label { color: $neon-amber; }
+}
+.accent-purple {
+  border-left: 3px solid $neon-purple;
+  .field__label { color: $neon-purple; }
+}
+
+/* ===================== INFO BOX ===================== */
+.info-box {
+  margin-top: 24px;
+  background: rgba(0, 243, 255, 0.05) !important;
+  border-color: $neon-blue !important;
+  
+  .field__label {
+    color: $neon-blue !important;
+  }
+  
+  .hint {
+    color: $text !important;
+    line-height: 1.5;
+  }
+}
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width: 768px) {
+  .conditional-fields {
+    margin-top: 24px;
+    padding-top: 24px;
+  }
+  
+  .field-group {
+    margin-bottom: 24px;
+    
+    &__title {
+      font-size: 1rem;
+    }
+  }
+  
+  .grid-3,
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}

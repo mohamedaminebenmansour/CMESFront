@@ -1,0 +1,138 @@
+<!-- src/app/Features/Plant/plant-update/plant-update.component.html -->
+<section class="wrap-form">
+  <!-- Toolbar -->
+  <header class="formbar" [attr.aria-busy]="loading()">
+    <h2 class="formbar__title">
+      <i class="fa-solid fa-city"></i>
+      Update Plant
+      <small class="muted">
+        <!-- affiche code & nom courants depuis le form -->
+      </small>
+    </h2>
+
+    <div class="formbar__actions">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+
+      <button class="btn btn--rose" type="button" (click)="resetToLoaded()" [disabled]="loading()">
+        <i class="fa-solid fa-rotate-left"></i> Reset
+      </button>
+
+      <button class="btn btn--primary" type="button" (click)="save()" [disabled]="loading() || form.invalid">
+        <i class="fa-solid" [ngClass]="loading() ? 'fa-spinner animate-spin' : 'fa-floppy-disk'"></i>
+        <span *ngIf="!loading(); else savingTpl">Save changes</span>
+        <ng-template #savingTpl>Saving…</ng-template>
+      </button>
+    </div>
+  </header>
+
+  <!-- Erreurs globales (mêmes messages que le backend) -->
+  <div class="banner banner--error" *ngIf="submitted && form.invalid">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <div>
+      <strong>Please review the form:</strong>
+      <ul style="margin:6px 0 0 18px; padding:0;">
+        <li *ngFor="let m of globalErrors">{{ m }}</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <form [formGroup]="form" class="form" (ngSubmit)="save()" novalidate>
+    <div class="formcard" data-ribbon="Plant">
+      <div class="grid-2">
+        <!-- LEFT column -->
+        <div class="stack">
+          <!-- CODE (disabled, clé alternative) -->
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('code')">
+            <span class="field__label"><i class="fa-solid fa-qrcode"></i> Code</span>
+            <input type="text" formControlName="code" placeholder="Unique code (≤ 20 chars)" />
+            <small class="hint">Locked (alternate key)</small>
+            <div class="err" *ngIf="hasErr('code')">
+              <ng-container *ngIf="form.get('code')?.errors?.['required']">Code is required.</ng-container>
+              <ng-container *ngIf="form.get('code')?.errors?.['maxlength']">Code must be ≤ 20 characters.</ng-container>
+            </div>
+          </label>
+
+          <!-- NAME -->
+          <label class="field embedded accent-violet" [class.is-invalid]="hasErr('name')">
+            <span class="field__label"><i class="fa-solid fa-tag"></i> Name</span>
+            <input type="text" formControlName="name" placeholder="Plant name (≤ 120 chars)" />
+            <div class="err" *ngIf="hasErr('name')">
+              <ng-container *ngIf="form.get('name')?.errors?.['required']">Name is required.</ng-container>
+              <ng-container *ngIf="form.get('name')?.errors?.['maxlength']">Name must be ≤ 120 characters.</ng-container>
+            </div>
+          </label>
+
+          <!-- ADDRESS -->
+          <label class="field embedded accent-sand" [class.is-invalid]="hasErr('address')">
+            <span class="field__label"><i class="fa-solid fa-location-dot"></i> Address</span>
+            <input type="text" formControlName="address" placeholder="Optional (≤ 250 chars)" />
+            <div class="err" *ngIf="hasErr('address')">
+              <ng-container *ngIf="form.get('address')?.errors?.['maxlength']">Address must be ≤ 250 characters.</ng-container>
+            </div>
+          </label>
+
+          
+
+          <!-- CITY / COUNTRY -->
+          <div class="row-2">
+            <label class="field embedded accent-amber" [class.is-invalid]="hasErr('city')">
+              <span class="field__label"><i class="fa-solid fa-city"></i> City</span>
+              <input type="text" formControlName="city" placeholder="Optional (≤ 120 chars)" />
+              <div class="err" *ngIf="hasErr('city')">
+                <ng-container *ngIf="form.get('city')?.errors?.['maxlength']">City must be ≤ 120 characters.</ng-container>
+              </div>
+            </label>
+
+            <label class="field embedded accent-amber" [class.is-invalid]="hasErr('country')">
+              <span class="field__label"><i class="fa-solid fa-flag"></i> Country</span>
+              <input type="text" formControlName="country" placeholder="Optional (≤ 120 chars)" />
+              <div class="err" *ngIf="hasErr('country')">
+                <ng-container *ngIf="form.get('country')?.errors?.['maxlength']">Country must be ≤ 120 characters.</ng-container>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- RIGHT column -->
+        <div class="stack">
+          <!-- CURRENCY -->
+          <label class="field embedded accent-coral" [class.is-invalid]="hasErr('currency')">
+            <span class="field__label"><i class="fa-solid fa-coins"></i> Currency</span>
+            <select formControlName="currency" [class.is-placeholder]="form.get('currency')?.value == null">
+              <option [ngValue]="null" disabled>Select currency…</option>
+              <option *ngFor="let o of currencyOptions" [ngValue]="o.value">{{ o.label }}</option>
+            </select>
+            <div class="err" *ngIf="hasErr('currency')">
+              Currency is invalid.
+            </div>
+          </label>
+
+          <!-- TIME ZONE -->
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('timeZoneId')">
+            <span class="field__label"><i class="fa-regular fa-clock"></i> Time zone</span>
+            <select formControlName="timeZoneId" [class.is-placeholder]="form.get('timeZoneId')?.value == null">
+              <option [ngValue]="null" disabled>Select time zone…</option>
+              <option *ngFor="let o of timeZoneOptions" [ngValue]="o.value">{{ o.label }}</option>
+            </select>
+            <div class="err" *ngIf="hasErr('timeZoneId')">
+              TimeZoneId is invalid.
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer actions -->
+    <div class="form__footer">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+      <button class="btn btn--primary" type="submit" [disabled]="loading() || form.invalid">
+        <i class="fa-solid fa-floppy-disk"></i> Save changes
+      </button>
+    </div>
+  </form>
+</section>

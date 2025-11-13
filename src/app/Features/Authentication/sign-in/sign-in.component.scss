@@ -1,0 +1,856 @@
+// Variables
+$primary-color: #2c3e50;
+$secondary-color: #1a5276;
+$accent-color: #e74c3c;
+$security-color: #27ae60;
+$text-color: #333;
+$muted-color: #7f8c8d;
+$border-color: #ecf0f1;
+$error-color: #e74c3c;
+$success-color: #2ecc71;
+$white: #ffffff;
+$shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+$transition: all 0.3s ease;
+
+// Mixins
+@mixin flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@mixin responsive($breakpoint) {
+  @media (max-width: $breakpoint) {
+    @content;
+  }
+}
+
+// Styles principaux
+.signin {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+
+  @include responsive(768px) {
+    flex-direction: column;
+  }
+}
+
+// Partie gauche - Image avec messages de sécurité
+.signin__left {
+  flex: 1;
+  background: linear-gradient(135deg, $primary-color 0%, $secondary-color 100%);
+  position: relative;
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 1;
+  }
+
+  @include responsive(768px) {
+    min-height: 40vh;
+    flex: none;
+  }
+}
+
+.signin__brand {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  @include flex-center;
+  flex-direction: column;
+  color: $white;
+  padding: 2rem;
+  text-align: center;
+}
+
+.brand__title {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.brand__logo {
+  font-size: 3.5rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: $white;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  
+  @include responsive(1024px) {
+    font-size: 3rem;
+  }
+  
+  @include responsive(480px) {
+    font-size: 2.5rem;
+  }
+}
+
+.brand__tag {
+  font-size: 1.4rem;
+  font-weight: 300;
+  opacity: 0.9;
+  color: #ecf0f1;
+  
+  @include responsive(480px) {
+    font-size: 1.1rem;
+  }
+}
+
+// Section des messages de sécurité
+.security-messages {
+  position: relative;
+  z-index: 2;
+  margin-top: 2rem;
+  padding: 0 2rem;
+}
+
+.security-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 2rem;
+  color: $security-color;
+  text-align: center;
+  
+  @include responsive(480px) {
+    font-size: 1.3rem;
+  }
+}
+
+.security-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.security-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.2rem;
+  background: rgba($white, 0.1);
+  border-radius: 10px;
+  border-left: 4px solid $security-color;
+  backdrop-filter: blur(10px);
+  transition: $transition;
+  
+  &:hover {
+    background: rgba($white, 0.15);
+    transform: translateX(5px);
+  }
+  
+  i {
+    color: $security-color;
+    font-size: 1.2rem;
+    margin-top: 0.1rem;
+    flex-shrink: 0;
+  }
+}
+
+.security-text {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: $white;
+  
+  strong {
+    color: $security-color;
+    font-weight: 600;
+  }
+}
+
+// Partie droite - Formulaire
+.signin__right {
+  flex: 1;
+  @include flex-center;
+  padding: 2rem;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+
+  @include responsive(768px) {
+    padding: 1.5rem;
+  }
+}
+
+.card {
+  background: $white;
+  padding: 3rem;
+  border-radius: 16px;
+  box-shadow: $shadow;
+  width: 100%;
+  max-width: 420px;
+  border: 1px solid rgba($primary-color, 0.1);
+  
+  @include responsive(768px) {
+    padding: 2rem;
+    max-width: 100%;
+  }
+  
+  @include responsive(480px) {
+    padding: 1.5rem;
+  }
+}
+
+.card__header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+
+  h2 {
+    color: $primary-color;
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    
+    @include responsive(480px) {
+      font-size: 1.5rem;
+    }
+  }
+}
+
+.muted {
+  color: $muted-color;
+  font-size: 0.95rem;
+}
+
+// Formulaire
+.card__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.form__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  label {
+    font-weight: 600;
+    color: $text-color;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    
+    .icon-label {
+      color: $secondary-color;
+      font-size: 0.9em;
+      width: 16px;
+      text-align: center;
+    }
+  }
+}
+
+// Conteneur pour les inputs avec gestion correcte du password
+.input-with-icon {
+  position: relative;
+  width: 100%;
+  
+  input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid $border-color;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: $transition;
+    background: #fafbfc;
+    box-sizing: border-box;
+
+    &:focus {
+      outline: none;
+      border-color: $secondary-color;
+      box-shadow: 0 0 0 3px rgba($secondary-color, 0.1);
+      background: $white;
+    }
+
+    &.invalid {
+      border-color: $error-color;
+      
+      &:focus {
+        box-shadow: 0 0 0 3px rgba($error-color, 0.1);
+      }
+    }
+
+    &::placeholder {
+      color: $muted-color;
+    }
+  }
+}
+
+// CORRECTION DU CHAMP MOT DE PASSE
+.password {
+  position: relative;
+  width: 100%;
+  display: block;
+
+  input {
+    width: 100%;
+    padding-right: 3rem !important; // Espace pour le bouton toggle
+    box-sizing: border-box;
+  }
+}
+
+.password__toggle {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: $muted-color;
+  cursor: pointer;
+  padding: 0.5rem;
+  transition: $transition;
+  border-radius: 4px;
+  width: auto;
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    color: $text-color;
+    background: rgba(0, 0, 0, 0.05);
+  }
+  
+  i {
+    font-size: 1rem;
+  }
+}
+
+// Checkbox personnalisée
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: $text-color;
+  padding: 0.5rem 0;
+  position: relative;
+  
+  input[type="checkbox"] {
+    display: none;
+    
+    &:checked + .checkbox-custom {
+      background: $secondary-color;
+      border-color: $secondary-color;
+      
+      .check-icon {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+  }
+  
+  .checkbox-custom {
+    width: 20px;
+    height: 20px;
+    border: 2px solid $border-color;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: $transition;
+    flex-shrink: 0;
+    
+    .check-icon {
+      color: white;
+      font-size: 0.7rem;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: $transition;
+    }
+  }
+  
+  &:hover .checkbox-custom {
+    border-color: $secondary-color;
+  }
+}
+
+// Messages d'erreur
+.error {
+  color: $error-color;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  
+  i {
+    font-size: 0.7rem;
+    flex-shrink: 0;
+  }
+}
+
+.banner {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  &--error {
+    background-color: rgba($error-color, 0.1);
+    color: $error-color;
+    border: 1px solid rgba($error-color, 0.2);
+  }
+}
+
+// Bouton
+.btn {
+  background: linear-gradient(135deg, $secondary-color 0%, $primary-color 100%);
+  color: $white;
+  border: none;
+  padding: 0.875rem 1.5rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: $transition;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  width: 100%;
+  box-sizing: border-box;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba($secondary-color, 0.4);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+.loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  &::after {
+    content: '';
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid transparent;
+    border-top: 2px solid $white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+// Liens avec icônes
+.links {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid $border-color;
+
+  @include responsive(480px) {
+    flex-direction: column;
+    gap: 0.75rem;
+    text-align: center;
+  }
+
+  a {
+    color: $secondary-color;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: $transition;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    &:hover {
+      color: $primary-color;
+      text-decoration: underline;
+      
+      i {
+        transform: translateX(2px);
+      }
+    }
+    
+    i {
+      font-size: 0.8rem;
+      transition: $transition;
+      flex-shrink: 0;
+    }
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .signin {
+    flex-direction: column;
+  }
+  
+  .signin__left {
+    min-height: 35vh;
+  }
+  
+  .signin__right {
+    min-height: 65vh;
+  }
+  
+  .security-messages {
+    margin-top: 1.5rem;
+    padding: 0 1rem;
+  }
+  
+  .security-list {
+    gap: 1rem;
+  }
+  
+  .security-item {
+    padding: 1rem;
+  }
+  
+  // Ajustements responsive pour les inputs
+  .input-with-icon input {
+    padding: 0.75rem 0.875rem;
+  }
+  
+  .password input {
+    padding-right: 2.5rem !important;
+  }
+  
+  .password__toggle {
+    right: 0.5rem;
+    padding: 0.375rem;
+  }
+}
+
+// Animations
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card {
+  animation: fadeIn 0.6s ease-out;
+}
+
+.brand__title {
+  animation: fadeIn 0.8s ease-out;
+}
+
+.security-item {
+  animation: fadeIn 0.6s ease-out;
+  
+  &:nth-child(1) { animation-delay: 0.1s; }
+  &:nth-child(2) { animation-delay: 0.2s; }
+  &:nth-child(3) { animation-delay: 0.3s; }
+  &:nth-child(4) { animation-delay: 0.4s; }
+  &:nth-child(5) { animation-delay: 0.5s; }
+}
+
+// Correction pour l'animation du spinner FontAwesome
+.fa-spinner {
+  animation: spin 1s linear infinite;
+}
+
+// Ajoutez ces styles à votre sign-in.component.scss
+
+// Section du logo
+.logo-section {
+  text-align: center;
+  margin-bottom: 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid $border-color;
+}
+
+.logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.logo-img {
+  height: 60px;
+  width: auto;
+  max-width: 200px;
+  object-fit: contain;
+  filter: brightness(0.9);
+  transition: $transition;
+  
+  &:hover {
+    transform: scale(1.05);
+    filter: brightness(1);
+  }
+  
+  @include responsive(768px) {
+    height: 50px;
+    max-width: 180px;
+  }
+  
+  @include responsive(480px) {
+    height: 45px;
+    max-width: 160px;
+  }
+}
+
+// Ajustement du header pour s'adapter au logo
+.card__header {
+  margin-bottom: 2rem; // Réduit un peu la marge puisque le logo est ajouté
+  
+  h2 {
+    margin-bottom: 0.5rem;
+  }
+}
+
+// Ajustement responsive
+@include responsive(768px) {
+  .logo-section {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+}
+
+@include responsive(480px) {
+  .logo-section {
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+  }
+}
+
+// Nouveaux styles pour la section gauche simplifiée
+.security-hero {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  @include flex-center;
+  flex-direction: column;
+  color: $white;
+  padding: 2rem;
+  text-align: center;
+  gap: 3rem;
+}
+
+// Icône de sécurité animé
+.security-icon {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  @include flex-center;
+  
+  i {
+    font-size: 4rem;
+    color: $white;
+    z-index: 3;
+    text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+    animation: float 3s ease-in-out infinite;
+  }
+}
+
+// Anneaux de pulsation
+.pulse-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  animation: pulse 3s linear infinite;
+  
+  &.delay-1 {
+    animation-delay: 1s;
+  }
+  
+  &.delay-2 {
+    animation-delay: 2s;
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+// Message principal
+.security-message {
+  .message-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    animation: fadeInUp 0.8s ease-out;
+    
+    @include responsive(768px) {
+      font-size: 2rem;
+    }
+  }
+  
+  .message-subtitle {
+    font-size: 1.3rem;
+    font-weight: 300;
+    margin-bottom: 1.5rem;
+    opacity: 0.9;
+    animation: fadeInUp 0.8s ease-out 0.2s both;
+    
+    @include responsive(768px) {
+      font-size: 1.1rem;
+    }
+  }
+}
+
+// Badge de sécurité
+.security-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  padding: 1rem 1.5rem;
+  border-radius: 50px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  animation: fadeInUp 0.8s ease-out 0.4s both;
+  
+  i {
+    color: $security-color;
+    font-size: 1.2rem;
+  }
+  
+  span {
+    font-weight: 600;
+    font-size: 1rem;
+  }
+}
+
+// Points de sécurité
+.security-highlights {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 300px;
+  animation: fadeInUp 0.8s ease-out 0.6s both;
+}
+
+.highlight-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  transition: $transition;
+  
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateX(5px);
+  }
+  
+  i {
+    color: $security-color;
+    font-size: 1rem;
+  }
+  
+  span {
+    font-size: 0.95rem;
+    opacity: 0.9;
+  }
+}
+
+// Animation d'entrée
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Responsive
+@include responsive(768px) {
+  .security-hero {
+    gap: 2rem;
+    padding: 1.5rem;
+  }
+  
+  .security-icon {
+    width: 100px;
+    height: 100px;
+    
+    i {
+      font-size: 3rem;
+    }
+  }
+  
+  .security-badge {
+    padding: 0.75rem 1.25rem;
+    
+    span {
+      font-size: 0.9rem;
+    }
+  }
+}
+
+@include responsive(480px) {
+  .security-hero {
+    gap: 1.5rem;
+    padding: 1rem;
+  }
+  
+  .security-icon {
+    width: 80px;
+    height: 80px;
+    
+    i {
+      font-size: 2.5rem;
+    }
+  }
+  
+  .message-title {
+    font-size: 1.8rem !important;
+  }
+  
+  .message-subtitle {
+    font-size: 1rem !important;
+  }
+}

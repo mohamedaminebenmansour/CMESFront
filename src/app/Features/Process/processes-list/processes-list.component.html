@@ -1,0 +1,259 @@
+<button class="btn btn--nav" (click)="showNav = true">
+  <i class="fa-solid fa-compass"></i>
+  Navigate
+</button>
+
+<app-nav-modal
+  [(open)]="showNav"
+  title="Go to a list"
+  (closed)="onNavClosed()">
+</app-nav-modal>
+
+
+<section class="wrap">
+  <!-- Toolbar -->
+  <header class="toolbar">
+    <h2 class="title">
+      <i class="fa-solid fa-network-wired title__icon"></i>
+      Processes
+    </h2>
+
+    <div class="actions">
+      <button class="btn btn--primary" type="button" (click)="goCreate()">
+        <i class="fa-solid fa-plus"></i> Create Process
+      </button>
+      <button class="btn" type="button" (click)="load()" [disabled]="loading">
+        <i class="fa-solid fa-rotate"></i> Refresh
+      </button>
+    </div>
+  </header>
+
+  <!-- Filters -->
+  <div class="bar" *ngIf="!loading">
+    <div class="bar__left">
+      <!-- Search -->
+      <div class="search">
+        <i class="fa-solid fa-magnifying-glass search__icon"></i>
+        <input class="search__input"
+               type="search"
+               [(ngModel)]="q"
+               (ngModelChange)="onFilterChange()"
+               placeholder="Search… (code, name, status, type, time unit, currency…)" />
+        <button *ngIf="q"
+                type="button"
+                class="search__clear"
+                (click)="q=''; onFilterChange()"
+                aria-label="Clear">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Sort -->
+      <div class="fselect">
+        <i class="fa-solid fa-arrow-down-wide-short fselect__icon"></i>
+        <select [(ngModel)]="sortKey" (change)="onSortKeyChange()" class="fselect__control">
+          <option *ngFor="let o of sortOptions" [value]="o.value">{{ o.label }}</option>
+        </select>
+        <button type="button"
+                class="fselect__chev"
+                (click)="toggleSortDir()"
+                [attr.aria-label]="sortDir==='asc' ? 'Ascending' : 'Descending'">
+          <i class="fa-solid fa-sort fselect__chevIcon" [class.rotate]="sortDir==='asc'"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="bar__right">
+      <!-- Status -->
+      <div class="fselect">
+        <i class="fa-solid fa-signal fselect__icon"></i>
+        <select class="fselect__control" [(ngModel)]="status" (change)="onFilterChange()">
+          <option *ngFor="let o of statusOptions" [value]="o.value">{{ o.label }}</option>
+        </select>
+        <i class="fa-solid fa-chevron-down fselect__chevIcon"></i>
+      </div>
+
+      <!-- Type -->
+      <div class="fselect">
+        <i class="fa-solid fa-gears fselect__icon"></i>
+        <select class="fselect__control" [(ngModel)]="type" (change)="onFilterChange()">
+          <option *ngFor="let o of typeOptions" [value]="o.value">{{ o.label }}</option>
+        </select>
+        <i class="fa-solid fa-chevron-down fselect__chevIcon"></i>
+      </div>
+
+      <!-- TimeUnit -->
+      <div class="fselect">
+        <i class="fa-regular fa-clock fselect__icon"></i>
+        <select class="fselect__control" [(ngModel)]="timeUnit" (change)="onFilterChange()">
+          <option *ngFor="let o of timeUnitOptions" [value]="o.value">{{ o.label }}</option>
+        </select>
+        <i class="fa-solid fa-chevron-down fselect__chevIcon"></i>
+      </div>
+
+      <!-- Currency -->
+      <div class="fselect">
+        <i class="fa-solid fa-coins fselect__icon"></i>
+        <select class="fselect__control" [(ngModel)]="currency" (change)="onFilterChange()">
+          <option *ngFor="let o of currencyOptions" [value]="o.value">{{ o.label }}</option>
+        </select>
+        <i class="fa-solid fa-chevron-down fselect__chevIcon"></i>
+      </div>
+
+      <button class="btnGhost" type="button" (click)="clearFilters()">
+        <i class="fa-solid fa-broom"></i> Clear
+      </button>
+    </div>
+  </div>
+
+  <!-- States -->
+  <p *ngIf="loading" class="muted flex items-center gap-2">
+    <i class="fa-solid fa-spinner animate-spin"></i> Loading…
+  </p>
+  <p *ngIf="!loading && error" class="error flex items-center gap-2">
+    <i class="fa-regular fa-circle-xmark"></i> {{ error }}
+  </p>
+  <p *ngIf="!loading && !error && !filtered.length" class="muted flex items-center gap-2">
+    <i class="fa-regular fa-circle-info"></i> No processes found.
+  </p>
+
+  <!-- Cards -->
+  <div class="grid grid--two" *ngIf="!loading && !error && filtered.length">
+    <article class="card" *ngFor="let p of paged; trackBy: trackById" [attr.data-status]="p.statusLabel">
+      <header class="card__header">
+        <h3 class="card__title">
+          <i class="fa-solid fa-diagram-project"></i>
+          {{ p.name }}
+        </h3>
+
+        <div class="card__actions">
+          <span class="pill pill--type">
+            <i class="fa-solid fa-gears"></i> {{ p.processTypeLabel }}
+          </span>
+          <span class="pill pill--status" [class.ok]="p.statusLabel==='Active'" [class.warn]="p.statusLabel!=='Active'">
+            <i class="fa-solid fa-signal"></i> {{ p.statusLabel }}
+          </span>
+          <button class="iconbtn iconbtn--eye"
+                  type="button"
+                  (click)="openDetails(p)"
+                  [attr.aria-label]="'View ' + p.name"
+                  title="View">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="card__cols">
+        <!-- LEFT -->
+        <ul class="meta">
+          <!-- Identifiant -->
+          <li class="meta__row">
+            <i class="fa-solid fa-key meta__icon meta__icon--id"></i>
+            <span class="meta__label">Identifiant</span>
+            <span class="meta__value">{{ p.id }}</span>
+          </li>
+
+          <!-- Code process -->
+          <li class="meta__row">
+            <i class="fa-solid fa-barcode meta__icon meta__icon--code"></i>
+            <span class="meta__label">Code process</span>
+            <span class="meta__value">{{ p.code }}</span>
+          </li>
+
+          <li class="meta__row">
+            <i class="fa-regular fa-clock meta__icon meta__icon--time"></i>
+            <span class="meta__label">Time unit</span>
+            <span class="meta__value">{{ p.timeUnitLabel }}</span>
+          </li>
+
+          <!-- ✅ Times : all times (front-only) -->
+          <li class="meta__row">
+            <i class="fa-solid fa-hourglass-half meta__icon meta__icon--time"></i>
+            <span class="meta__label">Times</span>
+            <span class="meta__value">
+               {{ totalTime(p) | number:'1.0-4' }}
+              <span class="sep">•</span> {{ p.timeUnitLabel }}
+
+             
+            </span>
+          </li>
+
+          <li class="meta__row">
+            <i class="fa-regular fa-calendar-days meta__icon meta__icon--time"></i>
+            <span class="meta__label">Validity</span>
+            <span class="meta__value">{{ p.validityLabel }}</span>
+          </li>
+        </ul>
+
+        <!-- RIGHT -->
+        <ul class="meta">
+          <!-- ✅ Costs = all costs (front-only) -->
+          <li class="meta__row">
+            <i class="fa-solid fa-coins meta__icon meta__icon--costs"></i>
+            <span class="meta__label">Costs</span>
+            <span class="meta__value">
+              {{ totalCost(p) | number:'1.0-4' }}
+              <span class="sep">•</span> {{ p.currencyLabel }}
+              
+            </span>
+          </li>
+
+          <li class="meta__row">
+            <i class="fa-solid fa-database meta__icon"></i>
+            <span class="meta__label">Materials</span>
+            <span class="meta__value">{{ p.materialCount || 0 }}</span>
+          </li>
+
+          <li class="meta__row">
+            <i class="fa-regular fa-calendar-plus meta__icon meta__icon--created"></i>
+            <span class="meta__label">Created</span>
+            <span class="meta__value">
+              {{ p.createdAt | date:'yyyy-MM-dd HH:mm' }}
+              <span class="sep">•</span>
+              <i class="fa-regular fa-user"></i>
+              <span class="author" [title]="p.createdBy">{{ p.createdBy }}</span>
+            </span>
+          </li>
+
+          <li class="meta__row">
+            <i class="fa-solid fa-clock-rotate-left meta__icon meta__icon--updated"></i>
+            <span class="meta__label">Updated</span>
+            <span class="meta__value">
+              {{ p.updatedAt | date:'yyyy-MM-dd HH:mm' }}
+              <span class="sep">•</span>
+              <i class="fa-regular fa-user"></i>
+              <span class="author" [title]="p.updatedBy || '—'">{{ p.updatedBy || '—' }}</span>
+            </span>
+          </li>
+        </ul>
+      </div>
+    </article>
+  </div>
+
+  <!-- Footer / Pager -->
+  <div class="foot" *ngIf="!loading && !error && filtered.length">
+    <div class="count">{{ rangeStart }}–{{ rangeEnd }} / {{ total }}</div>
+
+    <nav class="pager" role="navigation" aria-label="Pagination">
+      <button class="pager__btn" (click)="prev()" [disabled]="page === 1">‹ Prev</button>
+      <button *ngFor="let p of pages"
+              class="pager__num"
+              [class.is-active]="p === page"
+              (click)="goTo(p)">{{ p }}</button>
+      <button class="pager__btn" (click)="next()" [disabled]="page === totalPages">Next ›</button>
+    </nav>
+
+    <div class="rows">
+      <label>Rows</label>
+      <select [(ngModel)]="pageSize" (change)="goTo(1)">
+        <option [value]="2">2</option>
+        <option [value]="4">4</option>
+        <option [value]="8">8</option>
+        <option [value]="10">10</option>
+        <option [value]="12">12</option>
+        <option [value]="24">24</option>
+        <option [value]="48">48</option>
+      </select>
+    </div>
+  </div>
+</section>

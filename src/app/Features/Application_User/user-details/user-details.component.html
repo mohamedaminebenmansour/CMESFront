@@ -1,0 +1,314 @@
+<!-- ===================== Confirm delete modal ===================== -->
+<div class="modal" *ngIf="confirmOpen">
+  <div class="modal__backdrop" (click)="cancelDelete()"></div>
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <div class="modal__icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    <div class="modal__content">
+      <header class="modal__header"><h3 id="delTitle">Delete User?</h3></header>
+      <p class="modal__text">
+        Are you sure you want to delete user
+        <strong>{{ user?.userName || user?.fullName }}</strong> (ID {{ id }})?
+        This action cannot be undone.
+      </p>
+      <p *ngIf="deleteError" class="banner banner--error">
+        <i class="fa-regular fa-circle-xmark"></i> {{ deleteError }}
+      </p>
+      <footer class="modal__actions">
+        <button class="btn btn--ghost" type="button" (click)="cancelDelete()" [disabled]="deleting">Cancel</button>
+        <button class="btn btn--danger" type="button" (click)="confirmDelete()" [disabled]="deleting">
+          <i class="fa-solid fa-trash-can"></i>
+          <ng-container *ngIf="!deleting; else delSpin">Delete</ng-container>
+          <ng-template #delSpin><span><i class="fa-solid fa-spinner animate-spin"></i> Deleting…</span></ng-template>
+        </button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<!-- ========================= Page wrapper ========================= -->
+<section class="wrap-detail">
+
+  <!-- Quote en haut -->
+  <section class="inspo">
+    <i class="fa-solid fa-quote-left"></i>
+    <blockquote class="quote">
+      <span class="quote__mark">“</span>
+      <span class="quote__text">{{ passionQuote }}</span>
+      <span class="quote__mark">”</span>
+      <footer class="quote__by"></footer>
+    </blockquote>
+  </section>
+
+  <!-- Toolbar -->
+  <header class="toolbar">
+    <div class="toolbar__left">
+      <button class="btn btn--icon" type="button" (click)="back()" title="Back">
+        <i class="fa-solid fa-arrow-left-long"></i>
+      </button>
+
+      <div class="title-group">
+        <nav class="breadcrumb">
+          <span class="crumb"><i class="fa-solid fa-users"></i> Users</span>
+          <i class="fa-solid fa-chevron-right sep"></i>
+          <span class="crumb current"><i class="fa-solid fa-id-card-clip"></i> Details</span>
+        </nav>
+        <h1 class="page-title">User details</h1>
+
+        <!-- ROLES: petit chip compteur sous le titre -->
+        <div class="title-meta" *ngIf="user">
+          
+        </div>
+        <!-- /ROLES -->
+      </div>
+    </div>
+  </header>
+
+  <!-- States -->
+  <div *ngIf="loading" class="state state--loading">
+    <i class="fa-solid fa-spinner animate-spin"></i> Loading…
+  </div>
+  <div *ngIf="!loading && error" class="state state--error">
+    <i class="fa-regular fa-circle-xmark"></i> {{ error }}
+  </div>
+
+  <!-- ========================= Card ======================= -->
+  <article *ngIf="!loading && !error && user as u" class="card">
+
+    <!-- Header: avatar + username + actions -->
+    <header class="card__header">
+      <div class="header__left">
+        <div class="avatar" [class.has-img]="!!avatarUrl()">
+          <img *ngIf="avatarUrl(); else initialsTpl" [src]="avatarUrl()" (error)="onImgError($event)" alt="avatar"/>
+          <ng-template #initialsTpl><span class="avatar__init">{{ initials() }}</span></ng-template>
+        </div>
+        <div class="id-block">
+          <h2 class="user-name">{{ u.userName || u.fullName }}</h2>
+
+          <!-- ROLES: rappel compteur dans l’entête -->
+          <div class="muted-line">
+            <i class="fa-solid fa-user-shield"></i>
+            <span>Roles:</span>
+            <strong>{{ rolesCount }}</strong>
+          </div>
+
+          <!-- /ROLES -->
+        </div>
+      </div>
+      <div class="header__right">
+
+        <!-- ROLES: bouton Manage Roles (routerLink, pas de TS supplémentaire) -->
+        <a class="btn btn--roles" [routerLink]="['/user', id, 'roles']">
+          <i class="fa-solid fa-users-gear"></i> Manage Roles
+        </a>
+
+        <!-- /ROLES -->
+
+        <button class="btn btn--primary" type="button" (click)="manageUserClaims()">
+          <i class="fa-solid fa-key"></i> Manage Claims
+        </button>
+        <button class="btn btn--danger" type="button" (click)="askDelete()">
+          <i class="fa-solid fa-trash-can"></i> Delete
+        </button>
+      </div>
+    </header>
+
+    <div class="card__content">
+      <!-- Section 1: Profile + Age + ID + Address -->
+      <section class="info-section">
+        <h3 class="section-title"><i class="fa-solid fa-user-gear"></i> Profile</h3>
+        <div class="info-grid">
+
+          <!-- ID -->
+          <div class="info-item">
+            <span class="info-label"><i class="fa-solid fa-fingerprint"></i> User ID</span>
+            <span class="info-value">{{ u.id }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fa-solid fa-id-badge"></i> Full name</span>
+            <span class="info-value">{{ u.fullName || '—' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fa-solid fa-envelope"></i> Email</span>
+            <span class="info-value">{{ u.email || '—' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fa-solid fa-phone"></i> Phone</span>
+            <span class="info-value">{{ u.phoneNumber || '—' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fa-solid fa-earth-africa"></i> Country</span>
+            <span class="info-value">{{ u.country || '—' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fa-regular fa-calendar"></i> Birth date</span>
+            <span class="info-value">{{ u.dateOfBirth | date : 'mediumDate' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fa-solid fa-child"></i> Age</span>
+            <span class="info-value">{{ age() ?? '—' }}</span>
+          </div>
+
+          <!-- Address -->
+          <div class="info-item">
+            <span class="info-label"><i class="fa-solid fa-location-dot"></i> Address</span>
+            <span class="info-value">{{ u.address || '—' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fa-solid fa-venus-mars"></i> Gender</span>
+            <span class="info-value">
+              {{ u.isMale === true ? 'Male' : u.isMale === false ? 'Female' : '—' }}
+            </span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label"><i class="fa-solid fa-id-card-clip"></i> Employee code</span>
+            <span class="info-value">{{ u.employeeCode || '—' }}</span>
+          </div>
+
+          <!-- ROLES: compteur également dans la grille (optionnel) -->
+          <div class="info-item">
+            <span class="info-label"><i class="fa-solid fa-user-shield"></i> Roles</span>
+            <span class="info-value"><strong>{{ rolesCount }}</strong></span>
+          </div>
+          <!-- /ROLES -->
+        </div>
+      </section>
+
+      <!-- Section 2: Horoscope & Best wishes -->
+      <section class="info-section">
+        <h3 class="section-title"><i class="fa-solid fa-star"></i> Horoscope & Best wishes</h3>
+        <div class="horo">
+          <div class="horo__line">
+            <span class="chip"><i class="fa-regular fa-sun"></i> {{ zodiac() || '—' }}</span>
+            <span class="chip chip--muted" *ngIf="age() !== null"><i class="fa-solid fa-cake-candles"></i> {{ age() }} yrs</span>
+          </div>
+          <p class="horo__msg">{{ horoscopeMsg }}</p>
+          <ul class="wishes">
+            <li *ngFor="let w of wishes"><i class="fa-solid fa-heart"></i> {{ w }}</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 3: Audit -->
+      <section class="info-section">
+        <h3 class="section-title"><i class="fa-solid fa-clock-rotate-left"></i> Audit</h3>
+        <div class="metadata">
+          <div class="meta-item">
+            <span class="meta-label">Created</span>
+            <span class="meta-value">
+              {{ u.createdDate | date : 'medium' }}<br />
+              <small>by {{ u.createdBy || '—' }}</small>
+            </span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Last Modified</span>
+            <span class="meta-value">
+              {{ u.lastModifiedDate | date : 'medium' }}<br />
+              <small>by {{ u.lastModifiedBy || '—' }}</small>
+            </span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </article>
+</section>
+
+
+<!-- ========================= User's Roles ======================= -->
+<section class="info-section" *ngIf="user">
+  <h3 class="section-title">
+    <i class="fa-solid fa-user-shield"></i>
+    Roles of this user
+    <span class="chip chip--roles" style="margin-left:8px">
+      <i class="fa-solid fa-user-shield"></i>
+      Roles: <strong>{{ rolesCount }}</strong>
+    </span>
+  </h3>
+
+  <!-- barre d’actions: filtre + boutons -->
+  <div class="bar" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
+    <div class="search" style="display:flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06);">
+      <i class="fa-solid fa-magnifying-glass" style="opacity:.8"></i>
+      <input
+        type="search"
+        [(ngModel)]="roleQ"
+        (ngModelChange)="0"
+        placeholder="Search roles by name/code…"
+        style="background:transparent; border:0; outline:0; color:var(--ink); min-width:220px;"
+      />
+    </div>
+
+    <div style="margin-left:auto; display:flex; gap:8px;">
+      <button class="btn btn--ghost" type="button" (click)="toggleRoleSort('displayName')">
+        <i class="fa-solid fa-arrow-up-a-z"></i>
+        Sort by Display Name <small *ngIf="roleSortKey==='displayName'">({{ roleSortAsc ? 'asc' : 'desc' }})</small>
+      </button>
+      <button class="btn btn--ghost" type="button" (click)="toggleRoleSort('name')">
+        <i class="fa-solid fa-arrow-up-a-z"></i>
+        Sort by Name <small *ngIf="roleSortKey==='name'">({{ roleSortAsc ? 'asc' : 'desc' }})</small>
+      </button>
+
+      <button class="btn btn--roles" type="button" (click)="manageUserRoles()">
+        <i class="fa-solid fa-users-gear"></i> Manage Roles
+      </button>
+    </div>
+  </div>
+
+  <!-- liste rôles -->
+  <div *ngIf="filteredRoles.length === 0" class="state state--error" style="margin-top:8px;">
+    <i class="fa-regular fa-circle-xmark"></i> No roles match your filter.
+  </div>
+
+  <div class="roles-grid" style="display:grid; gap:12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+    <article class="role-card"
+              *ngFor="let r of filteredRoles; trackBy: trackByRole"
+
+             [style.borderColor]="r.colorHex || '#8b5cf6'"
+             style="
+               border:1px solid rgba(255,255,255,.12);
+               border-left-width:4px;
+               background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.35));
+               border-radius:16px; padding:14px; display:flex; gap:12px; align-items:flex-start;
+             ">
+
+            <!-- Bouton View (icône œil) -->
+      <a class="role-card__view"
+        [routerLink]="['/role', r.id]"
+        [attr.aria-label]="'View role ' + (r.displayName || r.name || r.code)"
+        title="View role">
+        <i class="fa-regular fa-eye"></i>
+      </a>
+
+      <div style="flex:0 0 auto;">
+        <i class="fa-solid fa-shield-halved" [style.color]="r.colorHex || 'var(--violet)'" style="font-size:1.4rem;"></i>
+      </div>
+      <div style="min-width:0;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h4 style="margin:0; font-weight:900; color:var(--ink);">
+            {{ r.displayName || r.name }}
+          </h4>
+          <span class="chip chip--muted"><i class="fa-solid fa-tag"></i> {{ r.code || '—' }}</span>
+          <span class="chip" *ngIf="r.isSystem"><i class="fa-solid fa-lock"></i> System</span>
+          <span class="chip" *ngIf="r.isActive === false" style="background:rgba(239,68,68,.12); border-color:rgba(239,68,68,.24); color:var(--rose);">
+            <i class="fa-solid fa-circle-xmark"></i> Inactive
+          </span>
+        </div>
+        <p style="margin:.4rem 0 0; color:var(--muted); font-weight:800;">
+          {{ r.description || '—' }}
+        </p>
+        <div style="margin-top:8px; display:flex; gap:10px; flex-wrap:wrap; color:var(--muted); font-weight:800;">
+          <span><i class="fa-regular fa-clock"></i> {{ r.createdDate | date:'mediumDate' }}</span>
+          <span *ngIf="r.lastModifiedDate"><i class="fa-solid fa-pen-to-square"></i> {{ r.lastModifiedDate | date:'mediumDate' }}</span>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+

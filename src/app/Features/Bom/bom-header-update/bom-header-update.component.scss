@@ -1,0 +1,326 @@
+/* =========================================================
+   UPDATE/CREATE BOM HEADER — simple, dark, animated
+   * Drop-in replacement: mêmes classes/structure que ton CSS
+   ========================================================= */
+
+/* ---------- Tokens (palette + timings) ---------- */
+:host {
+  display: block; position: relative;
+
+  /* Palette retouchée (plus “twilight”) */
+  --bg:        #0b1020;
+  --surface:   #0f1424;
+  --surface-2: #161c2e;
+  --ink:       #e6e9f2;
+  --muted:     #9aa7bd;
+
+  /* Accents (plus “cyan/mint” + lime en highlight) */
+  --teal:      #22d3ee; /* ex: principal */
+  --coral:     #fb7185; /* alternative */
+  --amber:     #fbbf24;
+  --violet:    #a78bfa;
+  --sand:      #eab308;
+  --lime:      #a3e635;
+
+  --ok:        #34d399;
+  --warn:      #f59e0b;
+  --off:       #64748b;
+
+  --ring:      color-mix(in srgb, var(--teal) 40%, transparent);
+  --shadow-1:  0 10px 26px rgba(0,0,0,.40);
+  --shadow-2:  0 22px 48px rgba(0,0,0,.55);
+  --radius-xl: 28px;
+  --title:     1.85rem;
+
+  /* Animations */
+  --ease: cubic-bezier(.22, .61, .36, 1);
+  --t-fast: 140ms;
+  --t-med:  240ms;
+}
+
+/* Backdrop léger, teintes cyan/rose */
+:host::before{
+  content:""; position:fixed; inset:0; z-index:-1;
+  background:
+    radial-gradient(900px 500px at -10% -10%, rgba(34,211,238,.18), transparent 60%),
+    radial-gradient(800px 400px at 120% 0%, rgba(251,113,133,.18), transparent 60%),
+    var(--bg);
+  animation: bg-float 12s var(--ease) infinite alternate;
+}
+
+/* ---------- Page ---------- */
+.wrap-form{ min-height:100dvh; padding:18px; color:var(--ink); }
+
+/* ---------- Toolbar ---------- */
+.formbar{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:12px 14px; border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(0,0,0,.04)), var(--surface);
+  border:1px solid rgba(255,255,255,.08); box-shadow: var(--shadow-1);
+  position: sticky; top:0; z-index:5;
+  transform: translateY(8px); opacity: .0; animation: pop-in .6s var(--ease) .05s forwards;
+
+  &__title{
+    margin:0; font-size:var(--title); font-weight:1000; letter-spacing:.3px;
+    display:flex; gap:10px; align-items:center;
+    i{ color:var(--teal); filter: drop-shadow(0 4px 12px rgba(34,211,238,.45)); }
+  }
+  &__actions{ display:inline-flex; gap:10px; flex-wrap:wrap; }
+}
+
+/* ---------- Buttons ---------- */
+.btn, .btn--primary, .btn--ghost, .btn--rose{
+  display:inline-flex; align-items:center; gap:10px; font-weight:900;
+  border-radius:14px; padding:10px 14px; border:2px solid transparent; cursor:pointer;
+  background:var(--surface-2); color:var(--ink); box-shadow: var(--shadow-1);
+  transition: transform var(--t-fast) var(--ease), box-shadow var(--t-med) var(--ease), 
+              border-color var(--t-med) var(--ease), background-color var(--t-med) var(--ease), 
+              filter var(--t-med) var(--ease);
+  will-change: transform, box-shadow, filter;
+}
+.btn:hover{ transform: translateY(-2px); box-shadow: var(--shadow-2); }
+.btn:active{ transform: translateY(0); filter: brightness(.98); }
+
+.btn--ghost{ background:transparent; border-color: rgba(255,255,255,.18); color: var(--muted); }
+
+.btn--rose{
+  background: linear-gradient(180deg, rgba(251,113,133,.16), rgba(251,113,133,.08));
+  border-color: color-mix(in srgb, var(--coral) 35%, transparent);
+  color: color-mix(in srgb, var(--coral) 85%, #fff);
+}
+
+.btn--primary{
+  position: relative; overflow: hidden;
+  background: linear-gradient(180deg,
+     color-mix(in srgb, var(--teal) 92%, #fff),
+     color-mix(in srgb, var(--teal) 62%, #000));
+  color:#051b1f; border-color: color-mix(in srgb, var(--teal) 45%, transparent);
+}
+.btn--primary::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background: linear-gradient(120deg, transparent 0 40%, rgba(255,255,255,.18) 50%, transparent 60% 100%);
+  transform: translateX(-120%); 
+  transition: transform .7s var(--ease);
+}
+.btn--primary:hover::after{ transform: translateX(120%); }
+
+/* ---------- Layout ---------- */
+.form{ margin-top:14px; }
+.grid-2{ display:grid; gap:22px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.stack{ display:grid; gap:14px; }
+.row-2{ display:grid; gap:14px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+@media (max-width: 820px){ .grid-2{ grid-template-columns:1fr } }
+@media (max-width: 640px){ .row-2{ grid-template-columns:1fr } }
+
+/* ---------- Form card (perforations animées + ruban) ---------- */
+.formcard{
+  position: relative; padding:18px 18px 18px 86px;
+  border-radius:16px; background: var(--surface);
+  border:1px solid rgba(255,255,255,.10); box-shadow: var(--shadow-1);
+  overflow:hidden; isolation:isolate;
+  transform: translateY(8px); opacity: .0; animation: pop-in .6s var(--ease) .08s forwards;
+
+  /* Perforations gauche avec “breathing” très léger */
+  &::before{
+    content:""; position:absolute; inset:0 auto 0 0; width:72px; z-index:0;
+    background:
+      radial-gradient(circle at 18px 16px, var(--bg) 0 6px, transparent 7px),
+      radial-gradient(circle at 18px 48px, var(--bg) 0 6px, transparent 7px),
+      radial-gradient(circle at 18px 80px, var(--bg) 0 6px, transparent 7px),
+      radial-gradient(circle at 18px 112px, var(--bg) 0 6px, transparent 7px),
+      linear-gradient(180deg, color-mix(in srgb, var(--lime) 28%, transparent), transparent 60%),
+      linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+    border-right:2px dashed rgba(255,255,255,.20);
+    animation: strip-breathe 6s var(--ease) infinite alternate;
+  }
+
+  /* Ruban */
+  &::after{
+    content: attr(data-ribbon);
+    position:absolute; top:12px; right:-36px; z-index:1; transform: rotate(12deg);
+    padding:6px 14px; font-weight:1000; letter-spacing:.4px;
+    color:#072022; background: var(--teal);
+    border:2px solid #0a3b43; border-radius:12px;
+    box-shadow: 0 10px 18px rgba(34,211,238,.25);
+  }
+
+  &:hover{ border-color: var(--ring); box-shadow: var(--shadow-2); }
+}
+.formcard.is-variant-principal::after   { background: var(--teal);  border-color:#0a3b43; }
+.formcard.is-variant-alternative::after { background: var(--coral); border-color:#4c0b13; }
+
+/* ---------- Fields ---------- */
+.field{
+  --acc: var(--teal);
+  position:relative; display:grid; gap:8px; padding:14px 16px;
+  border-radius:14px; border:1px dashed rgba(255,255,255,.16);
+  background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(0,0,0,.03)), var(--surface-2);
+  transition: transform var(--t-fast) var(--ease), border-color var(--t-med) var(--ease), 
+              box-shadow var(--t-med) var(--ease), background-color var(--t-med) var(--ease);
+
+  &:hover{ transform: translateY(-1px); }
+  &:focus-within{
+    border-color: color-mix(in srgb, var(--acc) 45%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 18%, transparent);
+    animation: pulse-ring .9s var(--ease) 1;
+  }
+
+  .field__label{
+    display:inline-flex; align-items:center; gap:8px;
+    color:var(--muted); font-weight:900; text-transform:uppercase; letter-spacing:.35px;
+    i{ color: color-mix(in srgb, var(--acc) 80%, #fff);
+       filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--acc) 36%, transparent)); }
+  }
+
+  input, select, textarea{
+    width:100%; border:0; outline:0; border-radius:12px;
+    padding:10px 12px; font-weight:800;
+    color:var(--ink); background: var(--surface);
+    border:1px solid rgba(255,255,255,.12);
+    transition: border-color var(--t-med) var(--ease), background-color var(--t-med) var(--ease), transform var(--t-fast) var(--ease);
+  }
+  input:focus, select:focus, textarea:focus{ transform: translateY(-1px); }
+  textarea{ resize:vertical; min-height:96px; }
+
+  .hint{ color:var(--muted); font-weight:700; }
+  .err{ color:#fecaca; font-weight:800; }
+}
+
+/* Accents */
+.accent-teal   { --acc: var(--teal); }
+.accent-coral  { --acc: var(--coral); }
+.accent-amber  { --acc: var(--amber); }
+.accent-violet { --acc: var(--violet); }
+.accent-sand   { --acc: var(--sand); }
+
+/* Invalid */
+.field.is-invalid,
+.ng-invalid.ng-touched{ border-color: color-mix(in srgb, var(--coral) 45%, transparent); }
+.field.is-invalid input,
+.field.is-invalid select,
+.field.is-invalid textarea,
+.ng-invalid.ng-touched{ border-color: color-mix(in srgb, var(--coral) 45%, transparent) !important; }
+
+/* Select chevron */
+select{
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' fill='%239aa7bd' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 011.08 1.04l-4.25 4.25a.75.75 0 01-1.06 0L5.21 8.27a.75.75 0 01.02-1.06z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 10px center; padding-right:36px;
+}
+.is-placeholder { color: var(--muted); font-style: italic; }
+
+/* ---------- Footer ---------- */
+.form__footer{ margin-top:16px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; }
+.muted{ color:var(--muted); }
+.animate-spin{ animation: spin 1s linear infinite; }
+
+/* ---------- Animations ---------- */
+@keyframes pop-in{
+  from{ transform: translateY(8px); opacity: 0; }
+  to  { transform: translateY(0);   opacity: 1; }
+}
+@keyframes bg-float{
+  from{ transform: translate3d(0,0,0); }
+  to  { transform: translate3d(0,-10px,0); }
+}
+@keyframes strip-breathe{
+  0%  { filter: brightness(1); }
+  100%{ filter: brightness(1.08); }
+}
+@keyframes pulse-ring{
+  0%  { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 24%, transparent); }
+  100%{ box-shadow: 0 0 0 10px color-mix(in srgb, var(--acc) 0%, transparent); }
+}
+@keyframes spin{ to{ transform: rotate(360deg); } }
+
+/* Respect accessibility: réduit les anims si demandé */
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+
+
+
+/* ── 1) Champs à plat dans la boîte parente ─────────────────────────── */
+.field.embedded input,
+.field.embedded select,
+.field.embedded textarea{
+  background: transparent !important;
+  border: 0 !important;
+  outline: 0;
+  padding: 6px 0 4px 0;    /* sensation “ligne” */
+  box-shadow: none !important;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+/* Pour les <select>, on garde juste le chevron */
+.field.embedded select{
+  appearance: none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' fill='%239aa7bd' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 011.08 1.04l-4.25 4.25a.75.75 0 01-1.06 0L5.21 8.27a.75.75 0 01.02-1.06z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+  padding-right: 28px;
+}
+
+/* Petite ligne de séparation interne optionnelle au survol/focus */
+.field.embedded:focus-within{
+  border-color: color-mix(in srgb, var(--teal) 45%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal) 18%, transparent);
+}
+
+/* ── 2) Habillage du conteneur de date ──────────────────────────────── */
+.datewrap{
+  display:flex; align-items:center; gap:8px;
+  border:1px solid rgba(255,255,255,.10);
+  background: linear-gradient(180deg, rgba(245, 238, 238, 0.02), rgba(0,0,0,.02));
+  border-radius:10px;
+  padding:6px 10px;
+}
+
+/* Input date “flat” + teinte générale (selon navigateur) */
+.field.embedded input[type="date"]{
+  background: transparent;
+  color: var(--ink);
+  accent-color: var(--teal);       /* certains navigateurs l’appliquent au popover */
+}
+
+/* Couleur de l’icône calendrier (Chromium/WebKit) */
+.field.embedded input[type="date"]::-webkit-calendar-picker-indicator{
+  opacity:.9; cursor:pointer;
+  filter: sepia(1) saturate(350%) hue-rotate(160deg) brightness(1.1) contrast(1.05);
+}
+
+/* Couleur du texte interne de l’input (Chromium/WebKit) */
+.field.embedded input[type="date"]::-webkit-datetime-edit,
+.field.embedded input[type="date"]::-webkit-datetime-edit-text,
+.field.embedded input[type="date"]::-webkit-datetime-edit-year-field,
+.field.embedded input[type="date"]::-webkit-datetime-edit-month-field,
+.field.embedded input[type="date"]::-webkit-datetime-edit-day-field{
+  color: var(--ink);
+}
+
+/* Hover/focus “glow” pour rappeler la teinte */
+.field.embedded input[type="date"]:focus-visible{
+  outline: none;
+}
+.datewrap:focus-within{
+  border-color: color-mix(in srgb, var(--teal) 50%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal) 18%, transparent);
+}
+
+/* ── 3) États disabled (immutables) ─────────────────────────────────── */
+.field.embedded select:disabled,
+.field.embedded input:disabled,
+.field.embedded textarea:disabled{
+  color: color-mix(in srgb, var(--muted) 85%, #fff);
+  opacity: .85;
+  cursor: not-allowed;
+}
+
+/* ── 4) Micro-anim : l’icône dans le label respire au focus ─────────── */
+.field.embedded:focus-within .field__label i{
+  transform: translateY(-1px);
+  filter: drop-shadow(0 6px 16px color-mix(in srgb, var(--teal) 45%, transparent));
+  transition: transform .18s ease, filter .25s ease;
+}

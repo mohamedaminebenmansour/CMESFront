@@ -1,0 +1,365 @@
+<!-- Confirm delete modal -->
+<div class="modal" *ngIf="confirmOpen()">
+  <div class="modal__backdrop" (click)="cancelDelete()"></div>
+
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <header class="modal__header">
+      <h3 id="delTitle">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        Delete Process?
+      </h3>
+    </header>
+
+    <p class="modal__text">
+      Are you sure you want to delete
+      <strong>{{ p()?.code }}</strong>
+      (ID {{ p()?.id }})? This action cannot be undone.
+    </p>
+
+    <p *ngIf="deleteError()" class="banner banner--error">
+      <i class="fa-regular fa-circle-xmark"></i> {{ deleteError() }}
+    </p>
+
+    <footer class="modal__actions">
+      <button class="btn" type="button" (click)="cancelDelete()">Cancel</button>
+
+      <button class="btn btn--danger" type="button" (click)="confirmDelete()" [disabled]="deleting()">
+        <i class="fa-solid fa-trash-can"></i>
+        <ng-container *ngIf="!deleting(); else delSpin">Delete</ng-container>
+        <ng-template #delSpin>
+          <span><i class="fa-solid fa-spinner animate-spin"></i> Deleting…</span>
+        </ng-template>
+      </button>
+    </footer>
+  </div>
+</div>
+
+<section class="wrap">
+  <!-- Toolbar -->
+  <header class="toolbar">
+    <h2 class="title">
+      <i class="fa-solid fa-diagram-project"></i>
+      Process Details
+    </h2>
+
+    <div class="actions">
+      <button class="btn" type="button" (click)="back()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+      <button class="btn" type="button" (click)="refresh()" [disabled]="loading()">
+        <i class="fa-solid fa-rotate"></i> Refresh
+      </button>
+      <button class="btn btn--teal" type="button" (click)="edit()" [disabled]="!p()">
+        <i class="fa-solid fa-pen-to-square"></i> Edit
+      </button>
+      <!-- NEW: delete -->
+      <button class="btn btn--danger" type="button" (click)="askDelete()" [disabled]="loading() || !p()">
+        <i class="fa-solid fa-trash-can"></i> Delete
+      </button>
+    </div>
+  </header>
+
+  <!-- States -->
+  <p *ngIf="loading()" class="muted">
+    <i class="fa-solid fa-spinner animate-spin"></i> Loading…
+  </p>
+  <p *ngIf="!loading() && error()" class="error">
+    <i class="fa-regular fa-circle-xmark"></i> {{ error() }}
+  </p>
+
+  <ng-container *ngIf="!loading() && !error() && p() as x">
+    <!-- Header card -->
+    <article class="formcard" data-ribbon="Process">
+      <div class="grid-2">
+        <!-- Left -->
+        <div class="stack">
+          <div class="field">
+            <span class="field__label"><i class="fa-solid fa-barcode"></i> Code</span>
+            <div class="mono">{{ x.code }}</div>
+          </div>
+
+          <div class="field">
+            <span class="field__label"><i class="fa-solid fa-signature"></i> Name</span>
+            <div class="strong">{{ x.name }}</div>
+          </div>
+
+          <div class="field">
+            <span class="field__label"><i class="fa-regular fa-file-lines"></i> Description</span>
+            <div>{{ x.description || '—' }}</div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <span class="field__label"><i class="fa-solid fa-clipboard-check"></i> Status</span>
+              <div><span class="pill">{{ x.status }}</span></div>
+            </div>
+            <div class="field">
+              <span class="field__label"><i class="fa-solid fa-diagram-project"></i> Type</span>
+              <div><span class="pill">{{ x.processType }}</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right -->
+        <div class="stack">
+          <div class="row-2">
+            <div class="field">
+              <span class="field__label"><i class="fa-regular fa-calendar-plus"></i> Effective from</span>
+              <div>
+                <time [attr.datetime]="toIso(x.effectiveFrom)">
+                    {{ x.effectiveFrom ? (x.effectiveFrom | date:'yyyy-MM-dd HH:mm') : '—' }}
+                </time>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field__label"><i class="fa-regular fa-calendar"></i> Effective to</span>
+              <div>
+                <time [attr.datetime]="toIso(x.effectiveTo)">
+                    {{ x.effectiveTo ? (x.effectiveTo | date:'yyyy-MM-dd HH:mm') : '—' }}
+                </time>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field__label"><i class="fa-regular fa-calendar-days"></i> Validity</span>
+            <div>{{ validityLabel() }}</div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <span class="field__label"><i class="fa-regular fa-clock"></i> Time unit</span>
+              <div><span class="pill">{{ x.timeUnit }}</span></div>
+            </div>
+
+            <div class="field">
+              <span class="field__label"><i class="fa-solid fa-coins"></i> Currency</span>
+              <div><span class="pill">{{ x.currency }}</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Times & Costs -->
+    <article class="formcard" data-ribbon="Times & Costs">
+      <div class="grid-2">
+        <!-- Col 1 -->
+        <div class="stack">
+          <div class="row-2">
+            <div class="field">
+              <span class="field__label">
+                <i class="fa-solid fa-screwdriver-wrench"></i> Setup time
+              </span>
+              <div class="mono">
+                {{ setupTime() | number:'1.0-4' }} {{ unitShort(timeUnit()) }}
+              </div>
+            </div>
+            <div class="field">
+              <span class="field__label">
+                <i class="fa-solid fa-screwdriver"></i> Setup cost
+              </span>
+              <div class="mono">{{ setupCost() | number:'1.0-4' }} {{ currency() }}</div>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <span class="field__label">
+                <i class="fa-solid fa-user-gear"></i> Labor time
+              </span>
+              <div class="mono">
+                {{ laborTime() | number:'1.0-4' }} {{ unitShort(timeUnit()) }}
+              </div>
+            </div>
+            <div class="field">
+              <span class="field__label">
+                <i class="fa-solid fa-user"></i> Labor cost
+              </span>
+              <div class="mono">{{ laborCost() | number:'1.0-4' }} {{ currency() }}</div>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <span class="field__label">
+                <i class="fa-solid fa-rotate"></i> Std cycle time
+              </span>
+              <div class="mono">
+                {{ cycleTime() | number:'1.0-4' }} {{ unitShort(timeUnit()) }}
+              </div>
+            </div>
+            <div class="field">
+              <span class="field__label">
+                <i class="fa-solid fa-arrows-rotate"></i> Cycle cost
+              </span>
+              <div class="mono">{{ cycleCost() | number:'1.0-4' }} {{ currency() }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Col 2 (Totals) -->
+        <div class="stack">
+          <div class="field">
+            <span class="field__label"><i class="fa-solid fa-hourglass-half"></i> Total times</span>
+            <div class="mono strong">
+              {{ totalTimes() | number:'1.0-4' }} {{ unitShort(timeUnit()) }}
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field__label"><i class="fa-solid fa-sack-dollar"></i> Total costs</span>
+            <div class="mono strong">
+              {{ totalCosts() | number:'1.0-4' }} {{ currency() }}
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field__label"><i class="fa-solid fa-scale-balanced"></i> Cost / time unit</span>
+            <div class="mono strong">
+              <ng-container *ngIf="costPerTime() !== null; else noRatio">
+                {{ costPerTime() | number:'1.0-4' }} {{ currency() }}/{{ unitShort(timeUnit()) }}
+              </ng-container>
+              <ng-template #noRatio>—</ng-template>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- audit -->
+      <div class="row-2" style="margin-top:14px">
+        <div class="field">
+          <span class="field__label"><i class="fa-regular fa-calendar-plus"></i> Created</span>
+          <div class="mono">
+            <time [attr.datetime]="toIso(x.createdDate)">
+                {{ x.createdDate | date:'yyyy-MM-dd HH:mm' }}
+            </time>
+            <span class="sep">•</span>
+            <i class="fa-regular fa-user"></i> {{ x.createdBy }}
+          </div>
+        </div>
+        <div class="field">
+          <span class="field__label"><i class="fa-solid fa-clock-rotate-left"></i> Updated</span>
+          <div class="mono">
+            <time [attr.datetime]="toIso(x.lastModifiedDate)">
+                {{ x.lastModifiedDate ? (x.lastModifiedDate | date:'yyyy-MM-dd HH:mm') : '—' }}
+            </time>
+            <span class="sep">•</span>
+            <i class="fa-regular fa-user"></i> {{ x.lastModifiedBy || '—' }}
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===================== MATERIALS (cards + pagination) ===================== -->
+    <article class="formcard" data-ribbon="Materials">
+      <!-- États -->
+      <p *ngIf="matsLoading()" class="muted">
+        <i class="fa-solid fa-spinner animate-spin"></i> Loading materials…
+      </p>
+      <p *ngIf="!matsLoading() && matsError()" class="error">
+        <i class="fa-regular fa-circle-xmark"></i> {{ matsError() }}
+      </p>
+
+      <!-- Vide -->
+      <p *ngIf="!matsLoading() && !matsError() && matTotal() === 0" class="muted">
+        <i class="fa-solid fa-box-open"></i> No materials linked to this process.
+      </p>
+
+      <!-- Cartes -->
+      <ng-container *ngIf="!matsLoading() && !matsError() && matTotal() > 0">
+        <div class="opc-grid">
+          <article class="opc" *ngFor="let m of matPageRows(); trackBy: trackByMat">
+            <!-- Header: name + status -->
+            <div class="opc__header">
+              <div class="opc__code" title="Material name">
+                <i class="fa-solid fa-box"></i>
+                <span class="mono">{{ m.name }}</span>
+              </div>
+              <div class="opc__actions">
+                <span class="chip">
+                  <i class="fa-solid fa-clipboard-check"></i> {{ m.status }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Body -->
+            <div class="opc__body">
+              <!-- ID -->
+              <div class="opc__field">
+                <div class="opc__label">
+                  <i class="fa-solid fa-fingerprint icon-seq"></i>
+                  <span>ID</span>
+                </div>
+                <div class="opc__value mono">{{ m.id }}</div>
+              </div>
+
+              <!-- Type -->
+              <div class="opc__field">
+                <div class="opc__label">
+                  <i class="fa-solid fa-tags icon-onum"></i>
+                  <span>Material Type</span>
+                </div>
+                <div class="opc__value">
+                  <span class="pill">{{ m.type }}</span>
+                </div>
+              </div>
+
+              <!-- UoM -->
+              <div class="opc__field">
+                <div class="opc__label">
+                  <i class="fa-solid fa-ruler icon-wc"></i>
+                  <span>UoM</span>
+                </div>
+                <div class="opc__value">
+                  <span class="pill">{{ m.uom }}</span>
+                </div>
+              </div>
+
+              <!-- Name (description line) -->
+              <div class="opc__field">
+                <div class="opc__label">
+                  <i class="fa-regular fa-file-lines icon-desc"></i>
+                  <span>Name</span>
+                </div>
+                <div class="opc__value muted">{{ m.name }}</div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pager" style="margin-top:16px">
+          <div class="count">
+            {{ pageStart() }}–{{ pageEnd() }} / {{ matTotal() }}
+          </div>
+
+          <nav class="pager__nav" role="navigation" aria-label="Pagination">
+            <button class="pager__btn" (click)="matPrev()" [disabled]="matPage() === 1">‹ Prev</button>
+
+            <button *ngFor="let p of matPages()"
+                    class="pager__num"
+                    [class.is-active]="p === matPage()"
+                    (click)="matGoTo(p)">
+              {{ p }}
+            </button>
+
+            <button class="pager__btn" (click)="matNext()" [disabled]="matPage() === matTotalPages()">Next ›</button>
+          </nav>
+
+          <div class="rows">
+            <label>Rows</label>
+            <select [ngModel]="matPageSize()" (ngModelChange)="matOnPageSizeChange($event)">
+              <option [ngValue]="2">2</option>
+              <option [ngValue]="4">4</option>
+              <option [ngValue]="8">8</option>
+              <option [ngValue]="16">16</option>
+              <option [ngValue]="32">32</option>
+            </select>
+          </div>
+        </div>
+      </ng-container>
+    </article>
+  </ng-container>
+</section>

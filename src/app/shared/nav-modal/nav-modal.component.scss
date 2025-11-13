@@ -1,0 +1,436 @@
+/* ===== Design Tokens Cyberpunk ===== */
+:host {
+  --bg: #000000;
+  --surface: #100f0f;
+  --surface-2: #020202;
+  --ink: #e1e8ef;
+  --muted: #a7bbcf;
+  --teal: #2dd4bf;
+  --violet: #9c82ec;
+  --coral: #fb7185;
+  --amber: #f59e0b;
+  --emerald: #34d399;
+  --cyan: #22d3ee;
+  --blue: #60a5fa;
+  --pink: #f472b6;
+  --radius: 18px;
+  --radius-xl: 26px;
+  --shadow-1: 0 8px 24px rgba(0,0,0,.35);
+  --shadow-2: 0 18px 46px rgba(0,0,0,.5);
+}
+
+/* ===== Overlay / container ===== */
+.gmod { 
+  position: fixed; 
+  inset: 0; 
+  z-index: 60; 
+}
+
+.gmod__scrim {
+  position: absolute; 
+  inset: 0;
+  background: rgba(0,0,0,.75);
+  backdrop-filter: blur(12px) saturate(180%);
+  animation: fadeIn .2s ease-out both;
+}
+
+/* ===== Panel (glass cyberpunk) ===== */
+.gmod__panel {
+  position: relative;
+  margin: 10vh auto 0;
+  max-width: 900px;
+  border-radius: 24px;
+  padding: 0;
+  background: linear-gradient(135deg, 
+    rgba(255,255,255,.08), 
+    rgba(255,255,255,.02));
+  border: 1px solid rgba(255,255,255,.2);
+  color: var(--ink);
+  box-shadow: 
+    0 32px 64px rgba(0,0,0,.6),
+    0 0 0 1px rgba(255,255,255,.1),
+    inset 0 1px 0 rgba(255,255,255,.1);
+  backdrop-filter: blur(25px) saturate(200%);
+  transform: scale(.95);
+  animation: cyberPopIn .25s cubic-bezier(0.34, 1.56, 0.64, 1) .1s both;
+  overflow: hidden;
+  
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg,
+      rgba(45,212,191,.03),
+      rgba(156,130,236,.03),
+      rgba(251,113,133,.03));
+    pointer-events: none;
+  }
+}
+
+/* ===== Header Cyberpunk ===== */
+.gmod__head {
+  position: sticky; 
+  top: 0;
+  display: flex; 
+  align-items: center; 
+  justify-content: space-between;
+  padding: 24px 28px;
+  background: linear-gradient(135deg, 
+    rgba(255,255,255,.12), 
+    rgba(255,255,255,.06));
+  border-bottom: 1px solid rgba(255,255,255,.15);
+  backdrop-filter: blur(10px);
+  z-index: 10;
+  
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 28px;
+    right: 28px;
+    height: 1px;
+    background: linear-gradient(90deg, 
+      transparent, 
+      rgba(34,211,238,.6), 
+      rgba(156,130,236,.6),
+      rgba(251,113,133,.6),
+      transparent);
+    filter: blur(.5px);
+  }
+}
+
+.gmod__title {
+  margin: 0; 
+  font-weight: 900; 
+  letter-spacing: .4px;
+  display: flex; 
+  gap: 14px; 
+  align-items: center; 
+  font-size: 1.5rem;
+  text-shadow: 0 2px 8px rgba(0,0,0,.5);
+  
+  i {
+    background: conic-gradient(from 0deg, 
+      var(--teal), 
+      var(--cyan), 
+      var(--blue), 
+      var(--violet), 
+      var(--pink),
+      var(--teal));
+    -webkit-background-clip: text; 
+    background-clip: text; 
+    color: transparent;
+    filter: drop-shadow(0 4px 16px rgba(34,211,238,.5));
+    animation: hueRotate 8s linear infinite;
+  }
+}
+
+.gmod__close {
+  appearance: none; 
+  border: 0; 
+  cursor: pointer;
+  background: linear-gradient(135deg, 
+    rgba(255,255,255,.1), 
+    rgba(255,255,255,.05));
+  border: 1px solid rgba(255,255,255,.25);
+  color: var(--ink); 
+  border-radius: 14px; 
+  width: 44px; 
+  height: 44px;
+  display: grid; 
+  place-items: center;
+  transition: all .3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, 
+      rgba(255,255,255,.2), 
+      transparent);
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+  
+  &:hover {
+    background: linear-gradient(135deg, 
+      rgba(251,113,133,.2), 
+      rgba(255,255,255,.1));
+    border-color: rgba(251,113,133,.4);
+    transform: rotate(90deg) scale(1.1);
+    
+    &::before {
+      opacity: 1;
+    }
+    
+    i {
+      filter: drop-shadow(0 0 8px rgba(251,113,133,.6));
+    }
+  }
+  
+  i {
+    transition: filter .3s ease;
+  }
+}
+
+/* ===== Grid of links ===== */
+.gmod__grid {
+  display: grid; 
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  padding: 28px;
+  position: relative;
+}
+
+/* ===== Cyber Cards ===== */
+.gcard {
+  --tint: #6b7280;
+  --glow: color-mix(in srgb, var(--tint) 40%, transparent);
+  
+  text-decoration: none; 
+  color: inherit;
+  display: grid; 
+  grid-template-columns: 48px 1fr auto; 
+  align-items: center;
+  gap: 16px; 
+  padding: 20px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, 
+    rgba(255,255,255,.06), 
+    rgba(255,255,255,.02));
+  border: 1px solid rgba(255,255,255,.12);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, 
+      var(--glow) 0%, 
+      transparent 50%);
+    opacity: 0;
+    transition: opacity .4s ease;
+  }
+  
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 18px;
+    padding: 2px;
+    background: conic-gradient(
+      from 0deg at 50% 50%,
+      var(--tint),
+      color-mix(in srgb, var(--tint) 60%, transparent),
+      var(--tint)
+    );
+    opacity: 0;
+    transition: opacity .4s ease;
+    z-index: -1;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    -webkit-mask-composite: xor;
+  }
+  
+  &:hover {
+    transform: translateY(-6px) scale(1.02);
+    border-color: color-mix(in srgb, var(--tint) 60%, transparent);
+    background: linear-gradient(135deg, 
+      color-mix(in srgb, var(--tint) 15%, rgba(255,255,255,.08)),
+      color-mix(in srgb, var(--tint) 8%, rgba(255,255,255,.03)));
+    box-shadow: 
+      0 16px 40px var(--glow),
+      0 8px 24px rgba(0,0,0,.4),
+      inset 0 1px 0 rgba(255,255,255,.1);
+    
+    &::before {
+      opacity: 0.1;
+    }
+    
+    &::after {
+      opacity: 1;
+    }
+    
+    .gcard__icon {
+      transform: scale(1.15) rotate(12deg);
+      background: linear-gradient(135deg,
+        color-mix(in srgb, var(--tint) 40%, rgba(255,255,255,.25)),
+        color-mix(in srgb, var(--tint) 20%, transparent));
+      border-color: color-mix(in srgb, var(--tint) 80%, transparent);
+      box-shadow: 
+        0 8px 24px var(--glow),
+        inset 0 1px 0 rgba(255,255,255,.2);
+      
+      i {
+        filter: 
+          drop-shadow(0 0 16px color-mix(in srgb, var(--tint) 70%, transparent))
+          drop-shadow(0 4px 12px rgba(0,0,0,.3));
+        animation: iconPulse 2s ease-in-out infinite;
+      }
+    }
+    
+    .gcard__label {
+      color: var(--ink);
+      text-shadow: 0 0 12px var(--glow);
+      transform: translateX(2px);
+    }
+    
+    .gcard__chev {
+      opacity: 1;
+      transform: translateX(4px);
+      color: var(--tint);
+      filter: drop-shadow(0 0 8px var(--glow));
+    }
+  }
+}
+
+/* Icône Cyberpunk */
+.gcard__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, 
+    rgba(255,255,255,.12), 
+    rgba(255,255,255,.05));
+  border: 1px solid rgba(255,255,255,.2);
+  transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  overflow: hidden;
+  
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, 
+      color-mix(in srgb, var(--tint) 30%, transparent),
+      transparent);
+    opacity: 0;
+    transition: opacity .4s ease;
+  }
+  
+  i {
+    color: var(--tint);
+    font-size: 1.3rem;
+    filter: drop-shadow(0 4px 12px color-mix(in srgb, var(--tint) 50%, transparent));
+    transition: all 0.4s ease;
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.gcard:hover .gcard__icon::before {
+  opacity: 0.3;
+}
+
+.gcard__label { 
+  font-weight: 700; 
+  letter-spacing: .3px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+}
+
+.gcard__chev { 
+  opacity: .6;
+  transition: all 0.3s ease 0.1s;
+  font-size: 0.9rem;
+}
+
+/* ===== Animations Cyberpunk ===== */
+@keyframes cyberPopIn { 
+  0% { 
+    opacity: 0; 
+    transform: scale(.9) translateY(30px) rotateX(10deg);
+  } 
+  100% { 
+    opacity: 1; 
+    transform: scale(1) translateY(0) rotateX(0);
+  } 
+}
+
+@keyframes fadeIn { 
+  from { opacity: 0; } 
+  to { opacity: 1; } 
+}
+
+@keyframes hueRotate {
+  0% { filter: hue-rotate(0deg) drop-shadow(0 4px 16px rgba(34,211,238,.5)); }
+  100% { filter: hue-rotate(360deg) drop-shadow(0 4px 16px rgba(34,211,238,.5)); }
+}
+
+@keyframes iconPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .gmod__panel { 
+    margin: 5vh 20px 0; 
+    max-width: calc(100vw - 40px);
+  }
+  
+  .gmod__grid { 
+    grid-template-columns: 1fr 1fr;
+    padding: 20px;
+    gap: 12px;
+  }
+  
+  .gcard {
+    padding: 16px;
+    gap: 12px;
+  }
+  
+  .gcard__icon {
+    width: 42px;
+    height: 42px;
+    
+    i {
+      font-size: 1.1rem;
+    }
+  }
+}
+
+@media (max-width: 560px) {
+  .gmod__panel { 
+    margin: 4vh 16px 0; 
+    padding: 0;
+  }
+  
+  .gmod__head {
+    padding: 20px 24px;
+  }
+  
+  .gmod__grid { 
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+  
+  .gcard {
+    grid-template-columns: 42px 1fr auto;
+    padding: 18px;
+  }
+}
+
+/* Effet de scan lines subtil */
+.gmod__panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(255,255,255,.02) 2px,
+    rgba(255,255,255,.02) 4px
+  );
+  pointer-events: none;
+  opacity: .3;
+  z-index: 1;
+}

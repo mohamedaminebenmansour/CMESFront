@@ -1,0 +1,363 @@
+<button class="btn btn--nav" (click)="showNav = true">
+  <i class="fa-solid fa-compass"></i>
+  Navigate
+</button>
+
+<app-nav-modal
+  [(open)]="showNav"
+  title="Go to a list"
+  (closed)="onNavClosed()">
+</app-nav-modal>
+
+<section class="wrap">
+  <!-- Toolbar -->
+  <header class="toolbar">
+    <h2 class="title">
+      <i class="fa-solid fa-diagram-project"></i>
+      Routing Operations
+    </h2>
+
+    <div class="actions">
+      <div class="select">
+        <i class="fa-solid fa-sitemap select__icon"></i>
+        <select class="select__control"
+                [ngModel]="selectedRouting()"
+                (ngModelChange)="onRoutingChange($event)">
+          <option *ngFor="let o of routingOptions()" [value]="o.value">{{ o.label }}</option>
+        </select>
+        <i class="fa-solid fa-chevron-down select__chev"></i>
+      </div>
+
+      <button class="btn" type="button" (click)="refresh()"
+              [disabled]="loading() || (!selectedRouting() && !routingOrder().length)">
+        <i class="fa-solid fa-rotate"></i>
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  <!-- Filters -->
+  <div class="bar">
+    <div class="bar__left">
+      <div class="search">
+        <i class="fa-solid fa-magnifying-glass search__icon"></i>
+        <input class="search__input" type="search"
+               [ngModel]="q()" (ngModelChange)="setQ($event)"
+               placeholder="Search… (routing code, op #, work center, description)" />
+        <button *ngIf="q()" type="button" class="search__clear" (click)="setQ('')" aria-label="Clear">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="select">
+        <i class="fa-solid fa-arrow-down-wide-short select__icon"></i>
+        <select class="select__control" [ngModel]="sortKey()" (ngModelChange)="setSortKey($event)">
+          <option *ngFor="let o of sortOptions" [value]="o.value">{{ o.label }}</option>
+        </select>
+        <button class="select__chevBtn" type="button" (click)="toggleSortDir()"
+                [attr.aria-label]="sortDir()==='asc' ? 'Ascending' : 'Descending'">
+          <i class="fa-solid fa-sort select__chevIcon" [class.rotate]="sortDir()==='asc'"></i>
+        </button>
+      </div>
+
+      <button class="btnGhost" type="button" (click)="clearFilters()">
+        <i class="fa-solid fa-broom"></i> Clear
+      </button>
+    </div>
+
+    <div class="bar__right">
+      <!-- Routing code (overview only) -->
+      <div class="select" *ngIf="!selectedRouting()">
+        <i class="fa-solid fa-diagram-project select__icon"></i>
+        <select class="select__control" [ngModel]="code()" (ngModelChange)="setCode($event)">
+          <option *ngFor="let o of codeOptions()" [value]="o.value">{{ o.label }}</option>
+        </select>
+        <i class="fa-solid fa-chevron-down select__chev"></i>
+      </div>
+
+      <!-- Work Center -->
+      <div class="select">
+        <i class="fa-solid fa-toolbox select__icon"></i>
+        <select class="select__control" [ngModel]="workCenter()" (ngModelChange)="setWorkCenter($event)">
+          <option *ngFor="let o of workCenterOptions()" [value]="o.value">{{ o.label }}</option>
+        </select>
+        <i class="fa-solid fa-chevron-down select__chev"></i>
+      </div>
+
+      <!-- UoM -->
+      <div class="select">
+        <i class="fa-solid fa-ruler select__icon"></i>
+        <select class="select__control" [ngModel]="uom()" (ngModelChange)="setUom($event)">
+          <option *ngFor="let o of uomOptions()" [value]="o.value">{{ o.label }}</option>
+        </select>
+        <i class="fa-solid fa-chevron-down select__chev"></i>
+      </div>
+
+      <!-- Plant -->
+      <div class="select">
+        <i class="fa-solid fa-city select__icon"></i>
+        <select class="select__control" [ngModel]="plant()" (ngModelChange)="setPlant($event)">
+          <option *ngFor="let o of plantOptions()" [value]="o.value">{{ o.label }}</option>
+        </select>
+        <i class="fa-solid fa-chevron-down select__chev"></i>
+      </div>
+
+      <!-- Hint + Updated + Add operation (single mode) -->
+      <div class="bar__rightSlot" *ngIf="selectedRouting()">
+        <div class="hint">
+          <i class="fa-regular fa-rectangle-list"></i>
+          <span>Routing:</span> <strong>{{ routingLabel() }}</strong>
+        </div>
+
+        <div class="hint hint--updated" *ngIf="latestUpdatedOf(selectedRouting()) as upd">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>Updated:</span>
+          <strong>
+            <time [attr.datetime]="upd | date:'yyyy-MM-dd'">{{ upd | date:'yyyy-MM-dd' }}</time>
+          </strong>
+        </div>
+
+        <!-- ✅ Bouton Add operation (single routing) : route SINGULIER + plantCode -->
+        <a
+          class="btn btn--teal"
+          [routerLink]="['/routing-operation', 'create']"
+          [queryParams]="{
+            routingCode: selectedRouting(),
+            plantCode: (plant() || plantOf(selectedRouting()))
+          }"
+          [attr.aria-label]="'Add operation to ' + routingLabel()"
+        >
+          <i class="fa-solid fa-screwdriver-wrench"></i>
+          Add operation
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- GLOBAL states -->
+  <p *ngIf="loading()" class="muted"><i class="fa-solid fa-spinner animate-spin"></i> Loading…</p>
+  <p *ngIf="!loading() && error()" class="error"><i class="fa-regular fa-circle-xmark"></i> {{ error() }}</p>
+
+  <!-- ============= MODE 1: SINGLE ROUTING ============= -->
+  <ng-container *ngIf="!loading() && !error() && selectedRouting() as rc">
+    <ng-container *ngIf="state(rc) as st">
+      <p *ngIf="st.loading" class="muted"><i class="fa-solid fa-spinner animate-spin"></i> Loading operations…</p>
+      <p *ngIf="!st.loading && st.error" class="error">
+        <i class="fa-regular fa-circle-xmark"></i> {{ st.error }}
+      </p>
+      <p *ngIf="!st.loading && !st.error && !st.filtered.length" class="muted">
+        <i class="fa-solid fa-database"></i> No operations found.
+      </p>
+
+      <div
+        class="tableWrap"
+        *ngIf="st.filtered.length"
+        (pointerdown)="onTablePointerDown($event)"
+        (pointermove)="onTablePointerMove($event)"
+        (pointerup)="onTablePointerUp($event)"
+        (pointercancel)="onTablePointerUp($event)"
+        (pointerleave)="onTablePointerUp($event)"
+      >
+        <div class="tableHead grid">
+          <div class="h num"><i class="fa-solid fa-list-ol"></i><span>Seq</span></div>
+          <div class="h"><i class="fa-solid fa-hashtag"></i><span>Operation #</span></div>
+          <div class="h"><i class="fa-solid fa-toolbox"></i><span>Work Center</span></div>
+          <div class="h"><i class="fa-regular fa-file-lines"></i><span>Description</span></div>
+          <div class="h num"><i class="fa-regular fa-hourglass-half"></i><span>Setup</span></div>
+          <div class="h num"><i class="fa-regular fa-clock"></i><span>Machine</span></div>
+          <div class="h num"><i class="fa-regular fa-user"></i><span>Labor</span></div>
+          <div class="h num"><i class="fa-solid fa-gauge"></i><span>Time / U</span></div>
+          <div class="h num"><i class="fa-solid fa-boxes-stacked"></i><span>Base Qty</span></div>
+          <div class="h"><i class="fa-solid fa-ruler"></i><span>UoM</span></div>
+          <div class="h"><i class="fa-regular fa-calendar-plus"></i><span>Created</span></div>
+          <div class="h"><i class="fa-solid fa-clock-rotate-left"></i><span>Updated</span></div>
+          <div class="h h--act"><i class="fa-regular fa-eye"></i><span>View</span></div>
+        </div>
+
+        <div class="row grid" *ngFor="let n of st.pageRows; trackBy: trackByRow">
+          <div class="cell mono num">{{ n.sequence }}</div>
+          <div class="cell mono">{{ n.operationNumber }}</div>
+          <div class="cell">{{ n.workCenterName }}</div>
+
+          <!-- Description -->
+          <div class="cell ellipsis" [title]="n.description || ''">
+            {{ n.description || '—' }}
+          </div>
+
+          <div class="cell mono num">{{ n.setupTime | number:'1.0-4' }} {{ unitShort(n.timeUnit) }}</div>
+          <div class="cell mono num">{{ n.machineTime | number:'1.0-4' }} {{ unitShort(n.timeUnit) }}</div>
+          <div class="cell mono num">{{ n.laborTime  | number:'1.0-4' }} {{ unitShort(n.timeUnit) }}</div>
+
+          <div class="cell mono num" [title]="n.timePerUnit + ' ' + unitShort(n.timeUnit) + '/'+ n.uom">
+            {{ timePerUnit(n) | number:'1.0-4' }} {{ unitShort(n.timeUnit) }}/{{ n.uom }}
+          </div>
+
+          <div class="cell mono num">{{ n.baseQuantity | number:'1.0-4' }}</div>
+          <div class="cell"><span class="pill">{{ n.uom }}</span></div>
+
+          <div class="cell stamp">
+            <time class="mono"
+                  [attr.datetime]="n.createdAt | date:'yyyy-MM-dd'">
+              {{ n.createdAt | date:'yyyy-MM-dd' }}
+            </time>
+            <span class="by ellipsis" [title]="n.createdBy"><i class="fa-regular fa-user"></i> {{ n.createdBy }}</span>
+          </div>
+          <div class="cell stamp">
+            <time class="mono"
+                  [attr.datetime]="n.updatedAt | date:'yyyy-MM-dd'">
+              {{ n.updatedAt | date:'yyyy-MM-dd' }}
+            </time>
+            <span class="by ellipsis" [title]="n.updatedBy"><i class="fa-regular fa-user"></i> {{ n.updatedBy }}</span>
+          </div>
+
+          <div class="cell act">
+            <a class="iconbtn iconbtn--eye"
+               [routerLink]="['/routing-operations', n.id]"
+               [attr.aria-label]="'View operation ' + n.operationNumber">
+              <i class="fa-regular fa-eye"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="foot" *ngIf="st.filtered.length">
+        <div class="count">
+          {{ (st.page - 1) * st.pageSize + 1 }}–{{ Math.min(st.page * st.pageSize, st.filtered.length) }} / {{ st.filtered.length }}
+        </div>
+        <nav class="pager" role="navigation" aria-label="Pagination">
+          <button class="pager__btn" (click)="prev()" [disabled]="st.page === 1">‹ Prev</button>
+          <button *ngFor="let p of st.pages"
+                  class="pager__num" [class.is-active]="p === st.page" (click)="goTo(p)">
+            {{ p }}
+          </button>
+          <button class="pager__btn" (click)="next()"
+                  [disabled]="st.pages.length && st.pages[st.pages.length-1] === st.page">Next ›</button>
+        </nav>
+        <div class="rows">
+          <label>Rows</label>
+          <select [ngModel]="st.pageSize" (ngModelChange)="onPageSizeChange($event)">
+            <option [value]="6">6</option>
+            <option [value]="12">12</option>
+            <option [value]="24">24</option>
+            <option [value]="48">48</option>
+          </select>
+        </div>
+      </div>
+    </ng-container>
+  </ng-container>
+
+  <!-- ============= MODE 2: OVERVIEW (tables / page) ============= -->
+  <ng-container *ngIf="!loading() && !error() && !selectedRouting()">
+    <section class="group" *ngFor="let rc of overviewPagedRoutings">
+      <div class="group__title group__title--withBtn">
+        <span>
+          <i class="fa-regular fa-rectangle-list"></i>
+          {{ routingLabelOf(rc) }}
+        </span>
+
+        <!-- ✅ Bouton Add (overview) : route SINGULIER + plantCode déduit -->
+        <a
+          class="btn btn--teal btn--compact"
+          [routerLink]="['/routing-operation', 'create']"
+          [queryParams]="{ routingCode: rc, plantCode: plantOf(rc) }"
+          [attr.aria-label]="'Add operation to ' + routingLabelOf(rc)"
+        >
+          <i class="fa-solid fa-screwdriver-wrench"></i>
+          Add
+        </a>
+      </div>
+
+      <ng-container *ngIf="state(rc) as st">
+        <p *ngIf="st.loading" class="muted">
+          <i class="fa-solid fa-spinner animate-spin"></i> Loading…
+        </p>
+        <p *ngIf="!st.loading && st.error" class="error">
+          <i class="fa-regular fa-circle-xmark"></i> {{ st.error }}
+        </p>
+        <p *ngIf="!st.loading && !st.error && !st.filtered.length" class="muted">
+          <i class="fa-solid fa-box-open"></i> No operations found.
+        </p>
+
+        <div
+          class="tableWrap"
+          *ngIf="st.filtered.length"
+          (pointerdown)="onTablePointerDown($event)"
+          (pointermove)="onTablePointerMove($event)"
+          (pointerup)="onTablePointerUp($event)"
+          (pointercancel)="onTablePointerUp($event)"
+          (pointerleave)="onTablePointerUp($event)"
+        >
+          <div class="tableHead grid">
+            <div class="h num"><i class="fa-solid fa-list-ol"></i><span>Seq</span></div>
+            <div class="h"><i class="fa-solid fa-gears"></i><span>Operation</span></div>
+            <div class="h"><i class="fa-solid fa-toolbox"></i><span>Work Center</span></div>
+            <div class="h"><i class="fa-regular fa-file-lines"></i><span>Description</span></div>
+            <div class="h num"><i class="fa-solid fa-gauge"></i><span>Time per Unit</span></div>
+            <div class="h num"><i class="fa-solid fa-boxes-stacked"></i><span>Base Qty</span></div>
+            <div class="h"><i class="fa-solid fa-ruler"></i><span>UoM</span></div>
+            <div class="h"><i class="fa-regular fa-calendar-plus"></i><span>Created</span></div>
+            <div class="h"><i class="fa-solid fa-clock-rotate-left"></i><span>Updated</span></div>
+            <div class="h h--act"><i class="fa-regular fa-eye"></i><span>View</span></div>
+          </div>
+
+          <div class="row grid" *ngFor="let n of st.filtered; trackBy: trackByRow">
+            <div class="cell mono num">{{ n.sequence }}</div>
+            <div class="cell mono">{{ n.operationNumber }}</div>
+            <div class="cell">{{ n.workCenterName }}</div>
+
+            <div class="cell ellipsis" [title]="n.description || ''">
+              {{ n.description || '—' }}
+            </div>
+
+            <div class="cell mono num">{{ timePerUnit(n) | number:'1.0-4' }} {{ unitShort(n.timeUnit) }}/{{ n.uom }}</div>
+            <div class="cell mono num">{{ n.baseQuantity | number:'1.0-4' }}</div>
+            <div class="cell"><span class="pill">{{ n.uom }}</span></div>
+            <div class="cell mono">
+              <time [attr.datetime]="n.createdAt | date:'yyyy-MM-dd'">{{ n.createdAt | date:'yyyy-MM-dd' }}</time>
+            </div>
+            <div class="cell mono">
+              <time [attr.datetime]="n.updatedAt | date:'yyyy-MM-dd'">{{ n.updatedAt | date:'yyyy-MM-dd' }}</time>
+            </div>
+            <div class="cell act">
+              <a
+                class="iconbtn iconbtn--eye"
+                [routerLink]="['/routing-operation', n.id]"
+                [queryParams]="{ routingCode: n.code }"
+                [attr.aria-label]="'View operation ' + (n.operationNumber || n.id)"
+                title="View operation"
+              >
+                <i class="fa-regular fa-eye"></i>
+              </a>
+            </div>
+
+          </div>
+        </div>
+      </ng-container>
+    </section>
+
+    <!-- Overview pagination -->
+    <div class="foot foot--overview" *ngIf="routingOrder().length">
+      <div class="count">
+        {{ overviewRangeStart() }}–{{ overviewRangeEnd() }} / {{ routingOrder().length }}
+      </div>
+      <nav class="pager" role="navigation" aria-label="Pagination (tables)">
+        <button class="pager__btn" (click)="prevOverview()" [disabled]="overviewPage() === 1">‹ Prev</button>
+        <button *ngFor="let p of overviewPages()"
+                class="pager__num" [class.is-active]="p === overviewPage()" (click)="goOverviewTo(p)">
+          {{ p }}
+        </button>
+        <button class="pager__btn" (click)="nextOverview()" [disabled]="overviewPage() === overviewTotalPages">Next ›</button>
+      </nav>
+      <div class="rows">
+        <label>Tables</label>
+        <select [ngModel]="overviewPageSize()" (ngModelChange)="onOverviewPageSizeChange($event)">
+          <option [value]="1">1</option>
+          <option [value]="3">3</option>
+          <option [value]="6">6</option>
+          <option [value]="9">9</option>
+          <option [value]="12">12</option>
+        </select>
+      </div>
+    </div>
+  </ng-container>
+</section>

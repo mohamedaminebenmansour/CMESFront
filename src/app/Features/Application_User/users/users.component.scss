@@ -1,0 +1,585 @@
+/* ===========================================
+   Users List — Full Dark (Pure Black), Icon Colors
+   One card per row
+   =========================================== */
+
+/* Indice navigateur : thème sombre */
+:host, :root { color-scheme: dark; }
+
+:host {
+  display: block;
+
+  /* ===== Design tokens ===== */
+  --bg:             #010112;  /* fond global noir */
+  --ink:            #ffffff;  /* texte principal blanc */
+  --muted:          #cbd5e1;  /* texte secondaire (gris bleuté) */
+
+  --surface:        #140b36;  /* cartes / panneaux */
+  --surface-2:      #0e0e0e;  /* contrôles */
+  --glass:          rgba(255,255,255,.03);
+
+  --ring:           #22d3ee;  /* cyan pour focus/anneau */
+  --radius:         20px;
+  --radius-xl:      28px;
+
+  --shadow-1:       0 10px 28px rgba(0,0,0,.5);
+  --shadow-2:       0 20px 52px rgba(0,0,0,.65);
+
+  --title:          clamp(1.7rem, 2.4vw, 2.3rem);
+  --uname:          clamp(1.05rem, 1.4vw, 1.25rem);
+
+  /* Couleurs d'icônes (solides) */
+  --c-user:    #7dd3fc; /* user */
+  --c-at:      #67e8f9; /* @ */
+  --c-eye:     #93c5fd; /* eye */
+  --c-email:   #60a5fa; /* envelope */
+  --c-phone:   #34d399; /* phone */
+  --c-country: #f472b6; /* location/flag */
+  --c-gender:  #22d3ee; /* venus-mars */
+  --c-birth:   #f59e0b; /* calendar */
+  --c-created: #a78bfa; /* calendar-plus */
+  --c-updated: #94a3b8; /* clock-rotate-left */
+
+  /* Contrôles */
+  --control-bg:     #0e0e0e;
+  --control-brd:    rgba(255,255,255,.18);
+  --control-brd-h:  rgba(255,255,255,.32);
+}
+
+/* ===== Fond global 100% noir (sans halo) ===== */
+:host::before {
+  content: "";
+  position: fixed; inset: 0; z-index: -1;
+  background: var(--bg);
+}
+
+.wrap { min-height: 100dvh; padding: 20px; color: var(--ink); }
+
+/* =========================================================
+   Toolbar (fond noir, pas de reflets clairs)
+   =========================================================*/
+.toolbar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 16px 18px;
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,.08);
+  box-shadow: var(--shadow-1);
+
+  .title {
+    margin: 0; font-size: var(--title); font-weight: 1000; letter-spacing: .3px;
+    display:flex; align-items:center; gap:12px;
+    .title__icon{ color: var(--c-user); }
+  }
+
+  .actions{ display:flex; gap:10px; align-items:center; }
+}
+
+/* =========================================================
+   Boutons & Contrôles (dark forcé)
+   =========================================================*/
+.btn, .btn--primary, .btnGhost, .iconbtn {
+  display:inline-flex; align-items:center; gap:10px;
+  font-weight: 900; padding: 10px 14px; border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.16); cursor: pointer; color: var(--ink);
+  background: #0d0d0d;
+  box-shadow: 0 6px 16px rgba(0,0,0,.45);
+  transition: transform .12s ease, box-shadow .25s ease, border-color .2s ease, filter .2s ease, background .2s ease;
+}
+.btn:hover, .btnGhost:hover, .iconbtn:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+.btn--primary{
+  background: #081f22;
+  border-color: #114e57;
+  color: #e5feff;
+}
+.btnGhost{
+  background: transparent;
+  color: var(--muted);
+  border-color: rgba(255,255,255,.18);
+}
+
+/* Barre de filtres */
+.bar{
+  margin-top: 14px;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding: 12px; border-radius: var(--radius-xl);
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,.10);
+  box-shadow: var(--shadow-1);
+
+  &__left, &__right { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+}
+
+/* Champ de recherche */
+.search{
+  position:relative; display:inline-flex; align-items:center; gap:10px;
+  min-width: clamp(260px, 34vw, 520px); height: 44px; padding: 0 16px 0 46px;
+  border-radius: 999px; background: var(--control-bg);
+  border: 1px solid var(--control-brd);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.03);
+  transition: border-color .2s ease, box-shadow .25s ease;
+
+  &:focus-within{
+    border-color: var(--control-brd-h);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 0 0 3px rgba(34,211,238,.18);
+  }
+}
+.search__icon{ position:absolute; left:14px; color: var(--c-user); }
+.search__input{
+  width:100%; border:0; outline:0; background:transparent; color:var(--ink); font-weight:800;
+  &::placeholder{ color: color-mix(in srgb, var(--muted) 75%, #fff); }
+}
+.search__clear{
+  position:absolute; right:8px; width:32px; height:32px; border-radius:999px;
+  display:grid; place-items:center;
+  border:1px solid var(--control-brd); background:#0a0a0a; color:var(--muted);
+}
+
+/* Selects */
+.fselect{
+  position:relative; display:inline-flex; align-items:center; height:40px; padding:0 36px 0 38px;
+  border-radius: 12px; background: var(--control-bg);
+  border: 1px solid var(--control-brd);
+  transition: border-color .2s ease, box-shadow .25s ease;
+
+  &:hover, &:focus-within{ border-color: var(--control-brd-h); box-shadow: 0 0 0 3px rgba(34,211,238,.14); }
+}
+.fselect__icon{ position:absolute; left:10px; color: var(--muted); }
+.fselect__control{
+  appearance:none; -webkit-appearance:none; -moz-appearance:none;
+  border:0; outline:0; background:transparent; color:var(--ink); font-weight:800; cursor:pointer;
+}
+.fselect__chev, .fselect__chevIcon{ position:absolute; right:10px; background:transparent; border:0; color: var(--muted); cursor:pointer; }
+.fselect__chevIcon{ transition: transform .2s ease; }
+.fselect__chevIcon.rotate{ transform: rotate(180deg); }
+
+/* Options (sombre) */
+select, option { background-color: #0b0b0b; color: var(--ink); }
+
+/* Autofill Chrome en sombre */
+input:-webkit-autofill,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ink);
+  transition: background-color 9999s ease-in-out 0s;
+  box-shadow: 0 0 0px 1000px var(--control-bg) inset;
+}
+
+/* Focus */
+:focus-visible{ outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* Etats */
+.muted{ color: var(--muted); }
+.error{ color: #ffc1c1; }
+.flex{ display:flex;} .items-center{ align-items:center;} .gap-2{ gap:8px;}
+@keyframes spin { to { transform: rotate(360deg);} }
+.animate-spin{ animation: spin 1s linear infinite; }
+
+/* =========================================================
+   Grid — Une carte par ligne
+   =========================================================*/
+.grid.grid--one{
+  display:grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  margin-top: 16px;
+}
+
+/* =========================================================
+   Cards
+   =========================================================*/
+.card{
+  position:relative; padding: 18px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,.10);
+  box-shadow: var(--shadow-1);
+  overflow: hidden; isolation: isolate;
+  transition: transform .12s ease, box-shadow .25s ease, border-color .2s ease, background .25s ease;
+
+  &:hover{
+    transform: translateY(-4px);
+    border-color: rgba(34,211,238,.45);
+    box-shadow: var(--shadow-2);
+  }
+}
+
+/* Header: avatar + username + actions (username devant photo) */
+.usercard__header{
+  display:grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items:center;
+  margin-bottom: 10px;
+}
+
+.avatar{
+  position: relative;
+  width: 88px; height: 88px;
+  border-radius: 999px;
+  display:grid; place-items:center;
+  background: #0d0d0d;
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 10px 24px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06);
+  overflow:hidden;
+}
+.avatar__img{ width:100%; height:100%; object-fit:cover; display:block; }
+.avatar__icon{ font-size: 44px; color: var(--c-user); }
+
+.usercard__headMeta{
+  min-width: 0; display:flex; align-items:center;
+}
+.usercard__uname{
+  margin:0; font-size: var(--uname); font-weight: 1000; letter-spacing:.2px;
+  display:flex; align-items:center; gap:10px; color: var(--ink);
+}
+.usercard__uname .fa-at{ color: var(--c-at); }
+
+/* Actions */
+.iconbtn{
+  width:40px; height:40px; padding:0; justify-content:center; border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: #0d0d0d;
+  transition: transform .1s ease, box-shadow .25s ease, border-color .2s ease;
+  i{ color: var(--c-eye); }
+  &:hover{ border-color: var(--ring); transform: translateY(-1px); }
+}
+
+/* =========================================================
+   Body (deux colonnes meta)
+   =========================================================*/
+.card__cols{
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px;
+}
+@media (max-width: 680px){ .card__cols{ grid-template-columns: 1fr; } }
+
+.meta{ list-style: none; padding:0; margin:0; display:grid; gap:10px; }
+.meta__row{
+  display:grid; grid-template-columns: 22px clamp(130px, 22vw, 240px) 1fr;
+  align-items: center; column-gap: 18px;
+  padding: 10px 12px; border-radius: 14px;
+  border: 1px dashed rgba(255,255,255,.12);
+  background: #0d0d0d;
+  transition: transform .08s ease, border-color .2s ease, box-shadow .25s ease;
+
+  &:hover{
+    transform: translateY(-2px);
+    border-color: rgba(34,211,238,.35);
+    box-shadow: 0 8px 22px rgba(0,0,0,.45);
+  }
+}
+.meta__icon{ color: var(--muted); }
+.meta__label{
+  color: var(--muted); font-weight: 900; text-transform: uppercase; letter-spacing: .35px;
+}
+.meta__value{
+  font-weight: 800; color: var(--ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* Couleurs d'icônes (solides, lisibles) */
+.meta__row .fa-envelope         { color: var(--c-email); }
+.meta__row .fa-phone            { color: var(--c-phone); }
+.meta__row .fa-location-dot,
+.meta__row .fa-flag             { color: var(--c-country); }
+.meta__row .fa-venus-mars       { color: var(--c-gender); }
+.meta__row .fa-calendar         { color: var(--c-birth); }
+.meta__row .fa-calendar-plus    { color: var(--c-created); }
+.meta__row .fa-clock-rotate-left{ color: var(--c-updated); }
+.usercard__title .fa-user       { color: var(--c-user); }
+
+/* =========================================================
+   Footer / Pagination (dark forcé)
+   =========================================================*/
+.foot{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top: 16px;
+}
+.count{ color: var(--muted); font-weight: 900; }
+
+.pager{
+  display:inline-flex; gap:10px; padding:8px 12px; border-radius:999px;
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: var(--shadow-1);
+}
+.pager__btn, .pager__num{
+  background: #0d0d0d; border: 1px solid rgba(255,255,255,.16); color: var(--ink); font-weight: 900;
+  border-radius: 999px; padding: 8px 12px; cursor: pointer;
+  transition: background-color .15s ease, transform .06s ease, box-shadow .25s ease, border-color .2s ease;
+}
+.pager__btn:hover, .pager__num:hover{
+  background: #111; transform: translateY(-1px);
+  border-color: rgba(34,211,238,.35);
+}
+.pager__num.is-active{
+  background: #0f2124;
+  border-color: rgba(34,211,238,.55);
+  box-shadow: 0 0 0 3px rgba(34,211,238,.18);
+}
+
+/* A11y & disabled */
+button[disabled]{ opacity:.6; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
+
+/* Responsive */
+@media (max-width: 900px){
+  .bar{ flex-direction: column; align-items: stretch; }
+  .foot{ flex-direction: column; gap: 16px; }
+}
+
+/* Print */
+@media print {
+  .actions, .bar, .foot { display:none !important; }
+  .card { border-color:#000; background:#fff; color:#000; }
+}
+
+
+// pour navigate  hedhi
+/* ====================== NAVIGATION BUTTON - COSMIC PORTAL STYLE ====================== */
+.btn--nav {
+  --portal-primary: #06b6d4;
+  --portal-secondary: #8b5cf6;
+  --portal-glow: 0 0 20px rgba(6, 182, 212, 0.6);
+  --portal-bg: linear-gradient(135deg, 
+    rgba(6, 182, 212, 0.1) 0%, 
+    rgba(139, 92, 246, 0.05) 50%,
+    rgba(6, 182, 212, 0.1) 100%);
+  
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px;
+  border-radius: 20px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  background: var(--portal-bg);
+  border: 1px solid rgba(6, 182, 212, 0.3);
+  color: #e0f2fe;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  backdrop-filter: blur(12px);
+  box-shadow: 
+    var(--portal-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  
+  /* Portal ring effect */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 22px;
+    padding: 2px;
+    background: conic-gradient(
+      from 0deg at 50% 50%,
+      var(--portal-primary) 0%,
+      var(--portal-secondary) 25%,
+      var(--portal-primary) 50%,
+      var(--portal-secondary) 75%,
+      var(--portal-primary) 100%
+    );
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    animation: portalSpin 3s linear infinite;
+    opacity: 0.7;
+  }
+
+  /* Cosmic particles background */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: 
+      radial-gradient(circle at 20% 30%, rgba(6, 182, 212, 0.15) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+    background-size: 200% 200%;
+    animation: cosmicFloat 6s ease-in-out infinite;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  /* Compass icon with portal effect */
+  i.fa-compass {
+    position: relative;
+    z-index: 2;
+    font-size: 1.2em;
+    background: linear-gradient(135deg, var(--portal-primary), var(--portal-secondary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 8px rgba(6, 182, 212, 0.5));
+    transition: all 0.4s ease;
+    animation: compassPulse 2s ease-in-out infinite;
+  }
+}
+
+/* Hover state - Portal activation */
+.btn--nav:hover {
+  transform: translateY(-3px) scale(1.02);
+  background: linear-gradient(135deg, 
+    rgba(6, 182, 212, 0.15) 0%, 
+    rgba(139, 92, 246, 0.08) 50%,
+    rgba(6, 182, 212, 0.15) 100%);
+  border-color: rgba(6, 182, 212, 0.6);
+  box-shadow: 
+    0 0 30px rgba(6, 182, 212, 0.8),
+    0 12px 30px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  
+  &::after {
+    opacity: 1;
+  }
+  
+  i.fa-compass {
+    transform: scale(1.2) rotate(180deg);
+    animation: compassSpin 1.5s linear infinite;
+    filter: drop-shadow(0 0 12px rgba(6, 182, 212, 0.8));
+  }
+}
+
+/* Active state - Portal engaged */
+.btn--nav:active {
+  transform: translateY(-1px) scale(1.01);
+  transition-duration: 0.1s;
+  
+  i.fa-compass {
+    transform: scale(1.1) rotate(90deg);
+  }
+}
+
+/* Focus state for accessibility */
+.btn--nav:focus-visible {
+  outline: 2px solid var(--portal-primary);
+  outline-offset: 4px;
+  
+  &::before {
+    animation-duration: 1s;
+    opacity: 1;
+  }
+}
+
+/* When modal is open - Portal stabilized */
+.show-nav .btn--nav,
+.btn--nav.active {
+  background: linear-gradient(135deg, 
+    rgba(6, 182, 212, 0.2) 0%, 
+    rgba(139, 92, 246, 0.12) 50%,
+    rgba(6, 182, 212, 0.2) 100%);
+  
+  &::before {
+    animation-duration: 2s;
+    opacity: 0.9;
+  }
+  
+  i.fa-compass {
+    animation: portalStable 2s ease-in-out infinite;
+  }
+}
+
+/* ========= ANIMATIONS ========= */
+@keyframes portalSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes compassSpin {
+  from { transform: rotate(0deg) scale(1.2); }
+  to { transform: rotate(360deg) scale(1.2); }
+}
+
+@keyframes compassPulse {
+  0%, 100% { 
+    transform: scale(1);
+    filter: drop-shadow(0 2px 8px rgba(6, 182, 212, 0.5));
+  }
+  50% { 
+    transform: scale(1.1);
+    filter: drop-shadow(0 4px 12px rgba(6, 182, 212, 0.7));
+  }
+}
+
+@keyframes cosmicFloat {
+  0%, 100% { background-position: 0% 0%; }
+  50% { background-position: 100% 100%; }
+}
+
+@keyframes portalStable {
+  0%, 100% { 
+    transform: scale(1);
+    filter: drop-shadow(0 0 15px rgba(6, 182, 212, 0.8));
+  }
+  50% { 
+    transform: scale(1.15);
+    filter: drop-shadow(0 0 25px rgba(139, 92, 246, 0.9));
+  }
+}
+
+/* ========= RESPONSIVE ========= */
+@media (max-width: 768px) {
+  .btn--nav {
+    padding: 12px 20px;
+    font-size: 0.9rem;
+    gap: 10px;
+    
+    i.fa-compass {
+      font-size: 1.1em;
+    }
+  }
+}
+
+/* High contrast mode */
+@media (prefers-contrast: high) {
+  .btn--nav {
+    border-width: 2px;
+    --portal-primary: #06b6d4;
+    --portal-secondary: #8b5cf6;
+    
+    &::before {
+      display: none;
+    }
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .btn--nav {
+    &::before,
+    &::after,
+    i.fa-compass {
+      animation: none !important;
+    }
+    
+    &:hover i.fa-compass {
+      transform: scale(1.1);
+    }
+  }
+}
+
+/* Print styles */
+@media print {
+  .btn--nav {
+    display: none;
+  }
+}
+
+
+
+/* ===== Badge Roles ===== */
+.badge-roles{
+  display:inline-flex; align-items:center; gap:8px;
+  margin-left: 10px; padding: 6px 10px; border-radius: 999px;
+  font-weight: 900; letter-spacing: .2px;
+  background: #0a0a0a; color: #e2f2ff;
+  border: 1px solid rgba(255,255,255,.16);
+  box-shadow: 0 6px 16px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.04);
+}
+.badge-roles i.fa-user-shield{ color:#60a5fa; }
+.badge-roles__num{
+  min-width: 1.6em; text-align:center;
+  background: #0f2124; border-radius: 8px; padding: 2px 6px;
+  border: 1px solid rgba(34,211,238,.35);
+  box-shadow: 0 0 0 3px rgba(34,211,238,.12);
+}

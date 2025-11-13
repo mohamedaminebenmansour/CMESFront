@@ -1,0 +1,230 @@
+<section class="wrap-form">
+  <!-- Header -->
+  <header class="formbar" [attr.aria-busy]="loading() ? 'true' : 'false'">
+    <h2 class="formbar__title">
+      <i class="fa-solid fa-industry"></i>
+      {{ title() }}
+    </h2>
+
+    <div class="formbar__actions">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+
+      <button class="btn btn--rose" type="button" (click)="reset()" [disabled]="loading() || form.pending">
+        <i class="fa-solid fa-eraser"></i> Reset
+      </button>
+
+      <button class="btn btn--primary" type="button"
+              (click)="save()"
+              [disabled]="loading() || form.invalid || form.pending">
+        <i class="fa-solid" [ngClass]="(loading() || form.pending) ? 'fa-spinner animate-spin' : 'fa-floppy-disk'"></i>
+        <span *ngIf="!(loading() || form.pending); else savingTpl">Create</span>
+        <ng-template #savingTpl>Saving…</ng-template>
+      </button>
+    </div>
+  </header>
+
+  <!-- Global errors -->
+  <div class="banner banner--error" *ngIf="submitted && form.invalid">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <div>
+      <strong>Please review the form:</strong>
+      <ul style="margin:6px 0 0 18px; padding:0;">
+        <li *ngFor="let m of globalErrors">{{ m }}</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <form class="form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="formcard formcard--wide" data-ribbon="Production Order">
+      <div class="grid-2">
+        <!-- LEFT -->
+        <div class="stack">
+          <!-- MATERIAL -->
+          <label class="field embedded accent-teal"
+                 [class.is-invalid]="hasErr('materialName') || form.get('materialName')?.errors?.['materialNotAllowed']">
+            <span class="field__label"><i class="fa-solid fa-box"></i> Material</span>
+            <div class="ctrl select">
+              <select formControlName="materialName" [class.is-placeholder]="!form.get('materialName')?.value">
+                <option [ngValue]="''" disabled>Select material…</option>
+                <option *ngFor="let o of materialOptions" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+            </div>
+            <div class="err" *ngIf="form.get('materialName')?.errors?.['required'] && (submitted || form.get('materialName')?.touched)">MaterialName is required.</div>
+            <div class="err" *ngIf="form.get('materialName')?.errors?.['maxlength']">MaterialName must be ≤ 200 characters.</div>
+            <div class="err" *ngIf="form.get('materialName')?.errors?.['materialNotAllowed']">
+              Material must be Active and of type FinishedProduct, SemiFinished, or Scrap.
+            </div>
+          </label>
+
+          <!-- PV CODE -->
+          <label class="field embedded accent-violet"
+                 [class.is-invalid]="hasErr('productionVersionCode') || form.errors?.['pvNotOk']">
+            <span class="field__label"><i class="fa-solid fa-layer-group"></i> Production Version</span>
+            <div class="ctrl select">
+              <select formControlName="productionVersionCode" [class.is-placeholder]="!form.get('productionVersionCode')?.value">
+                <option [ngValue]="''" disabled>Select PV…</option>
+                <option *ngFor="let c of pvCodes" [ngValue]="c">{{ c }}</option>
+              </select>
+            </div>
+            <div class="err" *ngIf="form.get('productionVersionCode')?.errors?.['required'] && (submitted || form.get('productionVersionCode')?.touched)">ProductionVersionCode is required.</div>
+            <div class="err" *ngIf="form.errors?.['pvNotOk']">
+              PV must be Released, match Material &amp; Plant, and be valid at order date.
+            </div>
+          </label>
+
+          <!-- PROCESS -->
+          <label class="field embedded accent-amber"
+                 [class.is-invalid]="hasErr('processCode') || form.errors?.['processNotActive'] || form.errors?.['materialProcessMismatch']">
+            <span class="field__label"><i class="fa-solid fa-diagram-project"></i> Process</span>
+            <div class="ctrl select">
+              <select formControlName="processCode" [class.is-placeholder]="!form.get('processCode')?.value">
+                <option [ngValue]="''" disabled>Select process…</option>
+                <option *ngFor="let c of processCodes" [ngValue]="c">{{ c }}</option>
+              </select>
+            </div>
+            <div class="err" *ngIf="form.get('processCode')?.errors?.['required'] && (submitted || form.get('processCode')?.touched)">ProcessCode is required.</div>
+            <div class="err" *ngIf="form.errors?.['processNotActive']">Process must exist and be Active.</div>
+            <div class="err" *ngIf="form.errors?.['materialProcessMismatch']">Material.ProcessCode (if any) must match Process.</div>
+          </label>
+
+          <!-- PLANT -->
+          <label class="field embedded accent-sand"
+                 [class.is-invalid]="hasErr('plantCode') || form.get('plantCode')?.errors?.['plantNotFound']">
+            <span class="field__label"><i class="fa-solid fa-city"></i> Plant</span>
+            <div class="ctrl select">
+              <select formControlName="plantCode" [class.is-placeholder]="!form.get('plantCode')?.value">
+                <option [ngValue]="''" disabled>Select plant…</option>
+                <option *ngFor="let o of plantOptions" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+            </div>
+            <div class="err" *ngIf="form.get('plantCode')?.errors?.['required'] && (submitted || form.get('plantCode')?.touched)">PlantCode is required.</div>
+            <div class="err" *ngIf="form.get('plantCode')?.errors?.['maxlength']">PlantCode must be ≤ 20 chars.</div>
+            <div class="err" *ngIf="form.get('plantCode')?.errors?.['plantNotFound']">Plant does not exist.</div>
+          </label>
+
+          <!-- STATUS -->
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('status')">
+            <span class="field__label"><i class="fa-solid fa-clipboard-check"></i> Status</span>
+            <select formControlName="status">
+              <option *ngFor="let o of statusOptions" [ngValue]="o.value">{{ o.label }}</option>
+            </select>
+            <div class="err" *ngIf="hasErr('status')">Status must be selected.</div>
+          </label>
+
+          <!-- PRIORITY -->
+          <label class="field embedded accent-violet">
+            <span class="field__label"><i class="fa-solid fa-arrow-up-1-9"></i> Priority</span>
+            <input type="number" min="1" step="1" formControlName="priority" />
+          </label>
+
+          <!-- REMARKS -->
+          <label class="field embedded accent-violet">
+            <span class="field__label"><i class="fa-solid fa-message-lines"></i> Remarks</span>
+            <textarea rows="2" formControlName="remarks" placeholder="Optional…"></textarea>
+          </label>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="stack">
+          <!-- PLANNED QTY -->
+          <label class="field embedded accent-emerald" [class.is-invalid]="hasErr('plannedQuantity')">
+            <span class="field__label"><i class="fa-solid fa-scale-balanced"></i> Planned quantity</span>
+            <input type="number" min="0.0001" step="0.0001" formControlName="plannedQuantity" />
+            <div class="err" *ngIf="hasErr('plannedQuantity')">PlannedQuantity must be &gt; 0.</div>
+          </label>
+
+          <!-- PRODUCED -->
+          <label class="field embedded accent-emerald"
+                 [class.is-invalid]="hasErr('producedQuantity') || form.errors?.['producedGtPlanned'] || form.errors?.['completedNeedsEqual']">
+            <span class="field__label"><i class="fa-solid fa-gauge-high"></i> Produced quantity</span>
+            <input type="number" min="0" step="0.0001" formControlName="producedQuantity" />
+            <div class="err" *ngIf="hasErr('producedQuantity')">ProducedQuantity cannot be negative.</div>
+            <div class="err" *ngIf="form.errors?.['producedGtPlanned']">ProducedQuantity cannot exceed PlannedQuantity.</div>
+            <div class="err" *ngIf="form.errors?.['completedNeedsEqual']">When Completed, ProducedQuantity must equal PlannedQuantity.</div>
+          </label>
+
+          <!-- UNIT -->
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('unit')">
+            <span class="field__label"><i class="fa-solid fa-ruler"></i> Unit</span>
+            <select formControlName="unit">
+              <option *ngFor="let u of unitOptions" [ngValue]="u">{{ unitLabel(u) }}</option>
+            </select>
+            <div class="err" *ngIf="hasErr('unit')">Unit is required and must not be None.</div>
+          </label>
+
+          <!-- FACTOR TO PV -->
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('unitFactorToPv')">
+            <span class="field__label"><i class="fa-solid fa-scale-balanced"></i> Factor to PV</span>
+            <input type="number" min="0.0000001" step="0.0000001" formControlName="unitFactorToPv" />
+            <div class="err" *ngIf="hasErr('unitFactorToPv')">UnitFactorToPv must be &gt; 0.</div>
+          </label>
+
+          <!-- DATES (PLANNED + ACTUAL) en 2 lignes x 2 colonnes -->
+<div style="display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto auto; gap:12px; width:100%; margin-top:6px;">
+
+  <!-- PLANNED START -->
+  <label class="field embedded accent-cyan datefield" [class.is-invalid]="hasErr('plannedStartDate') || form.errors?.['plannedOrder']">
+    <span class="field__label"><i class="fa-regular fa-calendar-plus icon-cal-from"></i> Planned start</span>
+    <input type="datetime-local" formControlName="plannedStartDate" [attr.lang]="'en-GB'" />
+  </label>
+
+  <!-- PLANNED END -->
+  <label class="field embedded accent-cyan datefield to" [class.is-invalid]="form.errors?.['plannedOrder']">
+    <span class="field__label"><i class="fa-regular fa-calendar icon-cal-to"></i> Planned end</span>
+    <input type="datetime-local" formControlName="plannedEndDate" [attr.lang]="'en-GB'" />
+  </label>
+
+  <!-- ACTUAL START -->
+  <label class="field embedded accent-amber datefield" [class.is-invalid]="form.errors?.['actualOrder']">
+    <span class="field__label"><i class="fa-regular fa-calendar-check icon-cal-from"></i> Actual start</span>
+    <input type="datetime-local" formControlName="actualStartDate" [attr.lang]="'en-GB'" />
+  </label>
+
+  <!-- ACTUAL END -->
+  <label class="field embedded accent-amber datefield to" [class.is-invalid]="form.errors?.['actualOrder']">
+    <span class="field__label"><i class="fa-regular fa-calendar-days icon-cal-to"></i> Actual end</span>
+    <input type="datetime-local" formControlName="actualEndDate" [attr.lang]="'en-GB'" />
+  </label>
+</div>
+
+<!-- Messages d’erreur liés aux groupes -->
+<div class="err" *ngIf="form.errors?.['plannedOrder']">PlannedEndDate must be strictly after PlannedStartDate.</div>
+<div class="err" *ngIf="form.errors?.['actualOrder']">ActualEndDate must be strictly after ActualStartDate.</div>
+<div class="err" *ngIf="form.errors?.['inProgressNeedsStart']">When status is InProgress, ActualStartDate is required.</div>
+<div class="err" *ngIf="form.errors?.['completedNeedsDates']">When status is Completed, ActualStartDate and ActualEndDate are required.</div>
+
+
+          <!-- LOT WINDOW CHECK (front, optionnel via async) -->
+          <div class="err" *ngIf="form.errors?.['qtyOutOfPvLot']">
+            PlannedQuantity × UnitFactorToPv must fit the ProductionVersion lot window.
+          </div>
+
+          <!-- REFERENCE / SCRAP -->
+          <label class="field embedded accent-sand">
+            <span class="field__label"><i class="fa-solid fa-hashtag"></i> Reference (optional)</span>
+            <input type="text" formControlName="reference" maxlength="100" />
+          </label>
+
+          <label class="field embedded accent-amber" [class.is-invalid]="form.get('scrapAllowancePercent')?.errors?.['range']">
+            <span class="field__label"><i class="fa-solid fa-recycle"></i> Scrap allowance %</span>
+            <input type="number" step="0.01" min="0" max="100" formControlName="scrapAllowancePercent" />
+            <div class="err" *ngIf="form.get('scrapAllowancePercent')?.errors?.['range']">Must be between 0 and 100.</div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="form__footer">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+      <button class="btn btn--primary" type="submit" [disabled]="loading() || form.invalid || form.pending">
+        <i class="fa-solid fa-floppy-disk"></i> Create
+      </button>
+    </div>
+  </form>
+</section>

@@ -1,0 +1,129 @@
+<section class="wrap-form">
+  <!-- Toolbar -->
+  <header class="formbar" [attr.aria-busy]="loading()">
+    <h2 class="formbar__title">
+      <i class="fa-solid fa-pen-to-square"></i>
+      Update BOM Header
+      <small class="muted">#{{ id() }}</small>
+    </h2>
+
+    <div class="formbar__actions">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+      <button class="btn btn--rose" type="button" (click)="form.reset(form.getRawValue())" [disabled]="loading()">
+        <i class="fa-solid fa-rotate-left"></i> Reset
+      </button>
+      <button class="btn btn--primary" type="button" (click)="save()" [disabled]="loading() || form.invalid">
+        <i class="fa-solid" [ngClass]="loading() ? 'fa-spinner animate-spin' : 'fa-floppy-disk'"></i>
+        <span *ngIf="!loading(); else savingTpl">Save changes</span>
+        <ng-template #savingTpl>Saving…</ng-template>
+      </button>
+    </div>
+  </header>
+
+  <!-- Simple form -->
+  <form [formGroup]="form" class="form" (ngSubmit)="save()" novalidate>
+    <div class="grid-2">
+      <!-- Colonne gauche -->
+      <div class="stack">
+        <!-- BOM NUMBER (readonly) -->
+        <label class="field embedded accent-teal">
+          <span class="field__label"><i class="fa-solid fa-hashtag"></i> BOM number</span>
+          <input type="text" formControlName="bomNumber" placeholder="—" readonly />
+          <small class="hint">Immutable </small>
+        </label>
+
+        <!-- MATERIAL NAME (readonly) -->
+        <label class="field embedded accent-teal" [class.is-invalid]="hasErr('materialName')">
+          <span class="field__label"><i class="fa-solid fa-cubes"></i> Material name</span>
+          <input type="text" formControlName="materialName" placeholder="—" readonly />
+          <small class="hint">Immutable</small>
+          <small class="err" *ngIf="hasErr('materialName')">Required</small>
+        </label>
+
+        <!-- DESCRIPTION -->
+        <label class="field embedded accent-violet" [class.is-invalid]="hasErr('description')">
+          <span class="field__label"><i class="fa-regular fa-note-sticky"></i> Description</span>
+          <textarea rows="3" formControlName="description" placeholder="Optional (max 500 chars)"></textarea>
+          <small class="err" *ngIf="hasErr('description')">Max 500 chars</small>
+        </label>
+
+        <!-- BASE QUANTITY -->
+        <label class="field embedded accent-amber" [class.is-invalid]="hasErr('baseQuantity')">
+          <span class="field__label"><i class="fa-solid fa-scale-balanced"></i> Base quantity</span>
+          <input type="number" step="0.0001" min="0.0001" formControlName="baseQuantity" placeholder="e.g. 1.0000" />
+          <small class="err" *ngIf="hasErr('baseQuantity')">Strictly &gt; 0</small>
+        </label>
+      </div>
+
+      <!-- Colonne droite -->
+      <div class="stack">
+        <!-- UNIT -->
+        <label class="field embedded accent-sand" [class.is-invalid]="hasErr('unit')">
+          <span class="field__label"><i class="fa-solid fa-ruler"></i> Unit</span>
+          <select formControlName="unit">
+            <option [ngValue]="null" disabled>Select UoM…</option>
+            <option *ngFor="let o of uomOptions" [ngValue]="o.value">{{ o.label }}</option>
+          </select>
+          <small class="err" *ngIf="hasErr('unit')">Required</small>
+        </label>
+
+        <div class="row-2">
+          <!-- STATUS -->
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('bomStatus')">
+            <span class="field__label"><i class="fa-solid fa-circle-check"></i> Status</span>
+            <select formControlName="bomStatus">
+              <option [ngValue]="null" disabled>Select status…</option>
+              <option *ngFor="let o of statusOptions" [ngValue]="o.value">{{ o.label }}</option>
+            </select>
+            <small class="err" *ngIf="hasErr('bomStatus')">Required</small>
+          </label>
+
+          <!-- VARIANT (readonly) -->
+          <label class="field embedded accent-coral" [class.is-invalid]="hasErr('variant')">
+            <span class="field__label"><i class="fa-solid fa-code-branch"></i> Variant</span>
+            <input type="text" formControlName="variant" readonly />
+            <small class="hint">Immutable</small>
+            <small class="err" *ngIf="hasErr('variant')">Required</small>
+          </label>
+        </div>
+
+        
+        <!-- VALIDITY PERIOD -->
+
+<label class="field embedded accent-amber" [class.is-invalid]="hasErr('validFrom')">
+  <span class="field__label"><i class="fa-regular fa-calendar"></i> Valid From</span>
+  <div class="datewrap">
+    <input type="date" formControlName="validFrom">
+  </div>
+  <small class="err" *ngIf="hasErr('validFrom')">Required</small>
+</label>
+
+<label class="field embedded accent-amber" [class.is-invalid]="hasErr('validTo')">
+  <span class="field__label"><i class="fa-regular fa-calendar-days"></i> Valid To</span>
+  <div class="datewrap">
+    <input type="date" formControlName="validTo">
+  </div>
+  <small class="err" *ngIf="hasErr('validTo')">Required</small>
+</label>
+
+
+        <!-- Erreur globale de période -->
+        <small class="err" *ngIf="form.errors?.['dateRange']">
+          Valid from must be earlier than Valid to
+        </small>
+      </div>
+    </div>
+
+    <!-- Footer mobile -->
+    <div class="form__footer">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+      <button class="btn btn--primary" type="submit" [disabled]="loading() || form.invalid">
+        <i class="fa-solid fa-floppy-disk"></i> Save changes
+      </button>
+    </div>
+  </form>
+</section>

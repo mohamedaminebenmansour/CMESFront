@@ -1,0 +1,140 @@
+<section class="wrap-form">
+  <header class="formbar" [attr.aria-busy]="loading()">
+    <h2 class="formbar__title">
+      <i class="fa-solid fa-plus"></i>
+      Create BOM Component
+    </h2>
+
+    <div class="formbar__actions">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+      <button class="btn btn--rose" type="button" (click)="reset()" [disabled]="loading()">
+        <i class="fa-solid fa-eraser"></i> Reset
+      </button>
+      <button class="btn btn--primary" type="button" (click)="save()" [disabled]="loading() || form.invalid">
+        <i class="fa-solid fa-floppy-disk"></i> Create Component
+      </button>
+    </div>
+  </header>
+
+  <form [formGroup]="form" class="form" (ngSubmit)="save()" novalidate>
+    <div class="grid-2">
+      <!-- Colonne gauche -->
+      <div class="stack">
+        <!-- BOM HEADER NUMBER -->
+        <label class="field embedded accent-violet" [class.is-invalid]="hasErr('bomHeaderNumber')">
+          <span class="field__label"><i class="fa-solid fa-diagram-project"></i> BOM header</span>
+
+          <!-- Affichage si pré-rempli depuis la page header -->
+          <ng-container *ngIf="presetFromRoute(); else bomSelect">
+            <div class="inline-row">
+              <span class="pill">{{ form.get('bomHeaderNumber')?.value }}</span>
+              <button type="button" class="btn btn--ghost" (click)="enableBomHeaderSelect()">
+                <i class="fa-solid fa-pen"></i> Change
+              </button>
+            </div>
+            <small class="hint">Pre-filled from BOM Header page</small>
+          </ng-container>
+
+          <!-- Select normal -->
+          <ng-template #bomSelect>
+            <div class="ctrl select">
+              <select formControlName="bomHeaderNumber"
+                      [class.is-placeholder]="isPlaceholder('bomHeaderNumber')">
+                <option [ngValue]="null" disabled>Select BOM header…</option>
+                <option *ngFor="let o of bomHeaderOptions()" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+            </div>
+            <small class="hint">Only active BOMs are listed</small>
+          </ng-template>
+
+          <small class="err" *ngIf="hasErr('bomHeaderNumber')">Required</small>
+        </label>
+
+        <!-- SEQUENCE -->
+        <label class="field embedded accent-amber" [class.is-invalid]="hasErr('sequence')">
+          <span class="field__label"><i class="fa-solid fa-list-ol"></i> Sequence</span>
+          <input type="number" min="1" step="1" formControlName="sequence" placeholder="e.g. 10" />
+          <small class="err" *ngIf="hasErr('sequence')">Positive integer</small>
+        </label>
+
+        <!-- DESCRIPTION -->
+        <label class="field embedded accent-violet" [class.is-invalid]="hasErr('description')">
+          <span class="field__label"><i class="fa-regular fa-note-sticky"></i> Description</span>
+          <textarea rows="3" formControlName="description" placeholder="Optional (max 500 chars)"></textarea>
+          <small class="err" *ngIf="hasErr('description')">Max 500 chars</small>
+        </label>
+      </div>
+
+      <!-- Colonne droite -->
+      <div class="stack">
+        <div class="row-2">
+          <!-- QUANTITY -->
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('quantity')">
+            <span class="field__label"><i class="fa-solid fa-scale-balanced"></i> Quantity</span>
+            <input type="number" step="0.0001" min="0.0001" formControlName="quantity" placeholder="e.g. 1.0000" />
+            <small class="err" *ngIf="hasErr('quantity')">Strictly &gt; 0</small>
+          </label>
+
+          <!-- UOM -->
+          <label class="field embedded accent-sand" [class.is-invalid]="hasErr('unitOfMeasurement')">
+            <span class="field__label"><i class="fa-solid fa-ruler"></i> UoM</span>
+            <div class="ctrl select">
+              <select formControlName="unitOfMeasurement"
+                      [class.is-placeholder]="isPlaceholder('unitOfMeasurement')">
+                <option [ngValue]="null" disabled>Select UoM…</option>
+                <option *ngFor="let o of uomOptions" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+            </div>
+            <small class="err" *ngIf="hasErr('unitOfMeasurement')">Required</small>
+          </label>
+        </div>
+
+        <div class="row-2">
+          <!-- MATERIAL NAME (peut être combiné avec SubComponent) -->
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('materialName')">
+            <span class="field__label"><i class="fa-solid fa-box-open"></i> Material name</span>
+            <div class="ctrl select">
+              <select formControlName="materialName"
+                      [class.is-placeholder]="isPlaceholder('materialName')">
+                <option [ngValue]="null">— None —</option>
+                <option *ngFor="let o of materialOptions()" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+            </div>
+          </label>
+
+          <!-- SUB COMPONENT (peut être combiné avec Material) -->
+          <label class="field embedded accent-coral" [class.is-invalid]="hasErr('subComponentNumber')">
+            <span class="field__label"><i class="fa-solid fa-layer-group"></i> Sub component</span>
+            <div class="ctrl select">
+              <select formControlName="subComponentNumber"
+                      [class.is-placeholder]="isPlaceholder('subComponentNumber')">
+                <option [ngValue]="null">— None —</option>
+                <option *ngFor="let o of subCompOptions()" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+            </div>
+            <small class="hint">Loaded from the selected BOM Header</small>
+          </label>
+        </div>
+
+        <!-- SCRAP % -->
+        <label class="field embedded accent-amber" [class.is-invalid]="hasErr('scrapPercentage')">
+          <span class="field__label"><i class="fa-solid fa-scissors"></i> Scrap %</span>
+          <input type="number" min="0" max="100" step="0.01" formControlName="scrapPercentage" />
+          <small class="err" *ngIf="hasErr('scrapPercentage')">0–100</small>
+        </label>
+      </div>
+    </div>
+
+    <!-- Footer mobile -->
+    <div class="form__footer">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+      <button class="btn btn--primary" type="submit" [disabled]="loading() || form.invalid">
+        <i class="fa-solid fa-floppy-disk"></i> Create Component
+      </button>
+    </div>
+  </form>
+</section>

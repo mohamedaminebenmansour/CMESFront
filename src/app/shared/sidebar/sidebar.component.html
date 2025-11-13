@@ -1,0 +1,17 @@
+<!-- src/app/shared/sidebar/sidebar.component.html -->
+<aside class="w-64 bg-white border-r border-gray-200 h-full overflow-y-auto p-4">
+    <h3 class="text-xl font-bold mb-6 flex items-center">
+        <i class="fa-solid fa-compass mr-2"></i> Navigation
+    </h3>
+
+    <nav class="space-y-2">
+        <a *ngFor="let it of links" class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-100 transition-colors"
+            [routerLink]="it.path" [attr.aria-label]="it.label + ' list'" [ngStyle]="{'--tint': it.color}">
+            <span class="text-xl mr-3">
+                <i class="fa-solid" [ngClass]="it.icon" aria-hidden="true"></i>
+            </span>
+            <span class="font-medium">{{ it.label }}</span>
+            <i class="fa-solid fa-chevron-right ml-auto text-gray-400"></i>
+        </a>
+    </nav>
+</aside>

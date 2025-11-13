@@ -1,0 +1,285 @@
+<!-- ===================== Confirm delete modal ===================== -->
+<div class="modal" *ngIf="confirmOpen()">
+  <div class="modal__backdrop" (click)="cancelDelete()"></div>
+
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <div class="modal__icon">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+
+    <div class="modal__content">
+      <header class="modal__header">
+        <h3 id="delTitle">Delete Link?</h3>
+      </header>
+
+      <p class="modal__text">
+        Are you sure you want to delete the link
+        <strong>{{ item()?.classificationCode }}</strong>
+        ⇄
+        <strong>{{ item()?.characteristicCode }}</strong>
+        (Code <strong>{{ item()?.code }}</strong>, ID {{ id() }})?
+        This action cannot be undone.
+      </p>
+
+      <p *ngIf="deleteError()" class="banner banner--error">
+        <i class="fa-regular fa-circle-xmark"></i> {{ deleteError() }}
+      </p>
+
+      <footer class="modal__actions">
+        <button class="btn btn--ghost" type="button" (click)="cancelDelete()" [disabled]="deleting()">Cancel</button>
+        <button class="btn btn--danger" type="button" (click)="confirmDelete()" [disabled]="deleting()">
+          <i class="fa-solid fa-trash-can"></i>
+          <ng-container *ngIf="!deleting(); else delSpin">Delete</ng-container>
+          <ng-template #delSpin>
+            <span><i class="fa-solid fa-spinner animate-spin"></i> Deleting…</span>
+          </ng-template>
+        </button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<!-- ========================= Page header ========================= -->
+<section class="wrap-detail">
+  <header class="toolbar">
+    <div class="toolbar__left">
+      <button class="btn btn--icon" type="button" (click)="back()" title="Back">
+        <i class="fa-solid fa-arrow-left-long"></i>
+      </button>
+
+      <div class="title-group">
+        <nav class="breadcrumb">
+          <span class="crumb">
+            <i class="fa-solid fa-link"></i>
+            Class-Char links
+          </span>
+          <i class="fa-solid fa-chevron-right sep"></i>
+          <span class="crumb current">
+            <i class="fa-solid fa-layer-group"></i>
+            Details
+          </span>
+        </nav>
+        <h1 class="page-title">{{ item()?.code || 'Loading…' }}</h1>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn--primary" [routerLink]="['/edit-classification-characteristic', id()]">
+        <i class="fa-solid fa-pen-to-square"></i> Edit
+      </a>
+
+      <button class="btn btn--danger" type="button" (click)="askDelete()" [disabled]="loading()">
+        <i class="fa-solid fa-trash-can"></i> Delete
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================= Global states ====================== -->
+  <div *ngIf="loading()" class="state state--loading">
+    <i class="fa-solid fa-spinner animate-spin"></i> Loading…
+  </div>
+
+  <div *ngIf="!loading() && error()" class="state state--error">
+    <i class="fa-regular fa-circle-xmark"></i> {{ error() }}
+  </div>
+
+  <!-- ========================= Details card ======================= -->
+  <article *ngIf="!loading() && !error() && item() as cc" class="card">
+    <!-- Header -->
+    <header class="card__header">
+      <div class="header__main">
+        <div class="identity">
+          <h2 class="pv-code">
+            <span class="code-part">
+              <i class="fa-solid fa-tags icon-sky"></i> {{ cc.classificationCode }}
+            </span>
+            <span class="sep">⇄</span>
+            <span class="code-part">
+              <i class="fa-solid fa-microchip icon-violet"></i> {{ cc.characteristicCode }}
+            </span>
+          </h2>
+
+          <div class="identity__meta">
+            <span class="id-badge">
+              <i class="fa-solid fa-fingerprint"></i>
+              ID: {{ cc.id }}
+            </span>
+
+            <span class="id-badge">
+              <i class="fa-solid fa-hashtag"></i>
+              Code: {{ cc.code }}
+            </span>
+
+            <span class="status-chip" [class.is-active]="cc.isActive" [class.is-inactive]="!cc.isActive">
+              <i class="fa-solid fa-bolt"></i>
+              {{ cc.isActive ? 'Active' : (cc.isFuture ? 'Future' : 'Expired') }}
+            </span>
+
+            <span class="status-chip" [class.is-active]="cc.isPrimary" [class.is-inactive]="!cc.isPrimary" title="Primary flag for this classification">
+              <i class="fa-solid" [ngClass]="cc.isPrimary ? 'fa-star' : 'fa-star-half-stroke'"></i>
+              {{ cc.primaryLabel }}
+            </span>
+          </div>
+        </div>
+
+        <div class="header__actions">
+          <span class="chip chip--validity" [attr.data-status]="stateBadge(cc)">
+            <i class="fa-regular fa-calendar-check"></i>
+            {{ stateBadge(cc) | titlecase }}
+          </span>
+        </div>
+      </div>
+
+      <p class="desc">
+        <i class="fa-solid fa-align-left"></i>
+        Link validity:
+        <strong>{{ cc.validityLabel }}</strong>
+        <ng-container *ngIf="windowDays(cc) as wd"><span class="info-hint"> • {{ wd }} days window</span></ng-container>
+        <ng-container *ngIf="remainingDays(cc) as rd"><span class="info-hint"> • {{ rd }} days left</span></ng-container>
+      </p>
+    </header>
+
+    <!-- Main content grid -->
+    <div class="card__content">
+      <!-- Col 1 – Classification details (from DTO) -->
+      <div class="content__column">
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-gears"></i>
+            Classification
+          </h3>
+
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-diagram-project"></i> Code</span>
+              <span class="info-value"><i class="fa-solid fa-tag"></i>{{ cc.classificationCode }}</span>
+            </div>
+
+            <div class="info-item full-width" *ngIf="cc.classificationDescription">
+              <span class="info-label"><i class="fa-solid fa-align-left"></i> Description</span>
+              <span class="info-value">{{ cc.classificationDescription }}</span>
+            </div>
+
+            <div class="info-item" *ngIf="cc.classType">
+              <span class="info-label"><i class="fa-solid fa-layer-group"></i> Class Type</span>
+              <span class="info-value">{{ cc.classType }}</span>
+            </div>
+
+            <div class="info-item" *ngIf="cc.classTypeSapCode">
+              <span class="info-label"><i class="fa-solid fa-barcode"></i> SAP Type Code</span>
+              <span class="info-value">{{ cc.classTypeSapCode }}</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Col 2 – Characteristic details -->
+      <div class="content__column">
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-microchip"></i>
+            Characteristic
+          </h3>
+
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-diagram-project"></i> Code</span>
+              <span class="info-value"><i class="fa-solid fa-qrcode"></i>{{ cc.characteristicCode }}</span>
+            </div>
+
+            <div class="info-item full-width" *ngIf="cc.characteristicDescription">
+              <span class="info-label"><i class="fa-solid fa-align-left"></i> Description</span>
+              <span class="info-value">{{ cc.characteristicDescription }}</span>
+            </div>
+
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-database"></i> Data Type</span>
+              <span class="info-value">{{ cc.dataTypeLabel }}</span>
+            </div>
+
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-ruler-combined"></i> Unit</span>
+              <span class="info-value">{{ cc.unitLabel }}</span>
+            </div>
+
+            <div class="info-item full-width">
+              <span class="info-label"><i class="fa-solid fa-sliders"></i> Constraints</span>
+              <span class="info-value">
+                <ng-container [ngSwitch]="cc.dataTypeLabel">
+                  <span *ngSwitchCase="'Numeric'">
+                    Min: {{ cc.numericMin ?? '—' }} • Max: {{ cc.numericMax ?? '—' }} • Decimals: {{ cc.decimalPlaces ?? '—' }}
+                    <span class="info-hint"> • {{ cc.allowNegativeValues ? 'Negatives allowed' : 'No negatives' }}</span>
+                  </span>
+                  <span *ngSwitchCase="'Text'">
+                    Max length: {{ cc.maxCharLength ?? '—' }} • Case sensitive: {{ cc.caseSensitive ?? false }}
+                  </span>
+                  <span *ngSwitchCase="'Date'">
+                    From: {{ cc.dateMin ? (cc.dateMin | date:'yyyy-MM-dd') : '—' }}
+                    • To: {{ cc.dateMax ? (cc.dateMax | date:'yyyy-MM-dd') : '—' }}
+                  </span>
+                  <span *ngSwitchDefault>—</span>
+                </ng-container>
+                <span class="info-hint" *ngIf="cc.multipleValuesAllowed"> • Multiple values</span>
+              </span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Col 3 – Metadata & quick facts -->
+      <div class="content__column">
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            Metadata
+          </h3>
+
+          <div class="metadata">
+            <div class="meta-item">
+              <span class="meta-label">Created</span>
+              <span class="meta-value">
+                {{ fmtDate(cc.createdAt) }}<br />
+                <small>by {{ cc.createdBy || '—' }}</small>
+              </span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Last Modified</span>
+              <span class="meta-value">
+                {{ fmtDate(cc.updatedAt) }}<br />
+                <small>by {{ cc.updatedBy || '—' }}</small>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-gauge-high"></i>
+            Quick Facts
+          </h3>
+          <div class="facts">
+            <div class="fact-item">
+              <i class="fa-solid fa-hashtag"></i>
+              <span>Label: <strong>{{ cc.displayLabel }}</strong></span>
+            </div>
+            <div class="fact-item">
+              <i class="fa-solid fa-eye"></i>
+              <span>Tooltip: <strong>{{ cc.tooltipText }}</strong></span>
+            </div>
+            <div class="fact-item">
+              <i class="fa-solid fa-bars-staggered"></i>
+              <span>State: <strong>{{ stateBadge(cc) | titlecase }}</strong></span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="card__footer">
+      <div class="hint">
+        <i class="fa-solid fa-lightbulb"></i>
+        <span>Tip: Only one Primary per Classification over a given period.</span>
+      </div>
+    </footer>
+  </article>
+</section>

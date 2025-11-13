@@ -1,0 +1,166 @@
+<!-- src/app/Features/Work_Center/work-center-create/work-center-create.component.html -->
+<section class="wrap-form">
+  <header class="formbar" [attr.aria-busy]="loading()">
+    <h2 class="formbar__title">
+      <i class="fa-solid fa-screwdriver-wrench"></i>
+      Create Work Center
+    </h2>
+
+    <div class="formbar__actions">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+      <button class="btn btn--rose" type="button" (click)="reset()" [disabled]="loading()">
+        <i class="fa-solid fa-eraser"></i> Reset
+      </button>
+      <button class="btn btn--primary" type="button" (click)="save()" [disabled]="loading()">
+        <i class="fa-solid fa-floppy-disk"></i> Create
+      </button>
+    </div>
+  </header>
+
+  <!-- Bandeau global d’erreurs (après clic Create) -->
+  <div class="banner banner--error" *ngIf="submitted && form.invalid">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <div>
+      <strong>Please review the form:</strong>
+      <ul style="margin:6px 0 0 18px; padding:0;">
+        <li *ngFor="let m of globalErrors">{{ m }}</li>
+      </ul>
+    </div>
+  </div>
+
+  <form [formGroup]="form" class="form" (ngSubmit)="save()" novalidate>
+    <div class="formcard" data-ribbon="Work Center">
+      <div class="grid-2">
+        <!-- Colonne gauche -->
+        <div class="stack">
+          <!-- NAME -->
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('name')">
+            <span class="field__label"><i class="fa-solid fa-tag"></i> Name</span>
+            <input type="text" formControlName="name" placeholder="Enter a unique name…" />
+          </label>
+
+          <!-- DESCRIPTION -->
+          <label class="field embedded accent-violet" [class.is-invalid]="hasErr('description')">
+            <span class="field__label"><i class="fa-regular fa-note-sticky"></i> Description</span>
+            <textarea rows="3" formControlName="description" placeholder="Optional (max 500 chars)"></textarea>
+          </label>
+
+          <!-- ENUMS (PlantCode / Category) -->
+          <div class="row-2">
+            <label class="field embedded accent-sand" [class.is-invalid]="hasErr('plantCode')">
+              <span class="field__label"><i class="fa-solid fa-industry"></i> Plant</span>
+              <select formControlName="plantCode" [class.is-placeholder]="form.get('plantCode')?.value == null">
+                <option [ngValue]="null" disabled>Select plant…</option>
+                <option *ngFor="let o of plantOptions" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+            </label>
+
+            <label class="field embedded accent-amber" [class.is-invalid]="hasErr('category')">
+              <span class="field__label"><i class="fa-solid fa-layer-group"></i> Category</span>
+              <select formControlName="category" [class.is-placeholder]="form.get('category')?.value == null">
+                <option [ngValue]="null" disabled>Select category…</option>
+                <option *ngFor="let o of categoryOptions" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- ENUMS (TimeCategory / TimeUnit) -->
+          <div class="row-2">
+            <label class="field embedded accent-teal" [class.is-invalid]="hasErr('timeCategory')">
+              <span class="field__label"><i class="fa-regular fa-clock"></i> Time category</span>
+              <select formControlName="timeCategory" [class.is-placeholder]="form.get('timeCategory')?.value == null">
+                <option [ngValue]="null" disabled>Select time category…</option>
+                <option *ngFor="let o of timeCategoryOptions" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+            </label>
+
+            <label class="field embedded accent-sand" [class.is-invalid]="hasErr('timeUnit')">
+              <span class="field__label"><i class="fa-solid fa-ruler"></i> Time unit</span>
+              <select formControlName="timeUnit" [class.is-placeholder]="form.get('timeUnit')?.value == null">
+                <option [ngValue]="null" disabled>Select unit…</option>
+                <option *ngFor="let o of timeUnitOptions" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- Colonne droite -->
+        <div class="stack">
+          <!-- TIMES / COSTS -->
+          <div class="row-2">
+            <label class="field embedded accent-amber" [class.is-invalid]="hasErr('setupTime')">
+              <span class="field__label"><i class="fa-solid fa-wrench"></i> Setup time</span>
+              <input type="number" step="0.0001" min="0" formControlName="setupTime" placeholder="0.0000" />
+            </label>
+
+            <label class="field embedded accent-coral" [class.is-invalid]="hasErr('setupCost')">
+              <span class="field__label"><i class="fa-solid fa-screwdriver"></i> Setup cost</span>
+              <input type="number" step="0.0001" min="0" formControlName="setupCost" placeholder="0.0000" />
+            </label>
+          </div>
+
+          <label class="field embedded accent-amber" [class.is-invalid]="hasErr('laborTime')">
+            <span class="field__label"><i class="fa-solid fa-person-digging"></i> Labor time</span>
+            <input type="number" step="0.0001" min="0" formControlName="laborTime" placeholder="0.0000" />
+          </label>
+
+          <div class="row-2">
+            <label class="field embedded accent-amber" [class.is-invalid]="hasErr('machineTime')">
+              <span class="field__label"><i class="fa-solid fa-gears"></i> Machine time</span>
+              <input type="number" step="0.0001" min="0" formControlName="machineTime" placeholder="0.0000" />
+            </label>
+
+            <label class="field embedded accent-coral" [class.is-invalid]="hasErr('machineCost')">
+              <span class="field__label"><i class="fa-solid fa-money-bill-wave"></i> Machine cost</span>
+              <input type="number" step="0.0001" min="0" formControlName="machineCost" placeholder="0.0000" />
+            </label>
+          </div>
+
+          <label class="field embedded accent-coral" [class.is-invalid]="hasErr('laborCost')">
+            <span class="field__label"><i class="fa-solid fa-people-carry-box"></i> Labor cost</span>
+            <input type="number" step="0.0001" min="0" formControlName="laborCost" placeholder="0.0000" />
+          </label>
+
+          <!-- CURRENCY / STATUS -->
+          <div class="row-2">
+            <label class="field embedded accent-sand" [class.is-invalid]="hasErr('currency')">
+              <span class="field__label"><i class="fa-solid fa-coins"></i> Currency</span>
+              <select formControlName="currency" [class.is-placeholder]="form.get('currency')?.value == null">
+                <option [ngValue]="null" disabled>Select currency…</option>
+                <option *ngFor="let o of currencyOptions" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+            </label>
+
+            <label class="field embedded accent-teal" [class.is-invalid]="hasErr('status')">
+              <span class="field__label"><i class="fa-solid fa-circle-check"></i> Status</span>
+              <select formControlName="status" [class.is-placeholder]="form.get('status')?.value == null">
+                <option [ngValue]="null" disabled>Select status…</option>
+                <option *ngFor="let o of statusOptions" [ngValue]="o.value">{{ o.label }}</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- FUNCTIONALITY -->
+          <label class="field embedded accent-violet">
+            <span class="field__label"><i class="fa-solid fa-wand-magic-sparkles"></i> Functionality</span>
+            <select formControlName="functionality" [class.is-placeholder]="form.get('functionality')?.value == null">
+              <option [ngValue]="null">None</option>
+              <option *ngFor="let o of functionalityOptions" [ngValue]="o.value">{{ o.label }}</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="form__footer">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+      <button class="btn btn--primary" type="submit" [disabled]="loading()">
+        <i class="fa-solid fa-floppy-disk"></i> Create
+      </button>
+    </div>
+  </form>
+</section>

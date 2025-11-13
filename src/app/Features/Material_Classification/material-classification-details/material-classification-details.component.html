@@ -1,0 +1,274 @@
+<!-- ===================== Confirm delete modal ===================== -->
+<div class="modal" *ngIf="confirmOpen()">
+  <div class="modal__backdrop" (click)="cancelDelete()"></div>
+
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <div class="modal__icon">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+
+    <div class="modal__content">
+      <header class="modal__header">
+        <h3 id="delTitle">Delete Link?</h3>
+      </header>
+
+      <p class="modal__text">
+        Are you sure you want to delete the link
+        <strong>{{ item()?.materialName }}</strong>
+        ⇄
+        <strong>{{ item()?.classificationCode }}</strong>
+        (Code <strong>{{ item()?.code }}</strong>, ID {{ id() }})?
+        This action cannot be undone.
+      </p>
+
+      <p *ngIf="deleteError()" class="banner banner--error">
+        <i class="fa-regular fa-circle-xmark"></i> {{ deleteError() }}
+      </p>
+
+      <footer class="modal__actions">
+        <button class="btn btn--ghost" type="button" (click)="cancelDelete()" [disabled]="deleting()">Cancel</button>
+        <button class="btn btn--danger" type="button" (click)="confirmDelete()" [disabled]="deleting()">
+          <i class="fa-solid fa-trash-can"></i>
+          <ng-container *ngIf="!deleting(); else delSpin">Delete</ng-container>
+          <ng-template #delSpin>
+            <span><i class="fa-solid fa-spinner animate-spin"></i> Deleting…</span>
+          </ng-template>
+        </button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<!-- ========================= Page header ========================= -->
+<section class="wrap-detail">
+  <header class="toolbar">
+    <div class="toolbar__left">
+      <button class="btn btn--icon" type="button" (click)="back()" title="Back">
+        <i class="fa-solid fa-arrow-left-long"></i>
+      </button>
+
+      <div class="title-group">
+        <nav class="breadcrumb">
+          <span class="crumb">
+            <i class="fa-solid fa-link"></i>
+            Material-Class links
+          </span>
+          <i class="fa-solid fa-chevron-right sep"></i>
+          <span class="crumb current">
+            <i class="fa-solid fa-layer-group"></i>
+            Details
+          </span>
+        </nav>
+        <h1 class="page-title">{{ item()?.code || 'Loading…' }}</h1>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn--primary" [routerLink]="['/edit-material-classification', id()]">
+        <i class="fa-solid fa-pen-to-square"></i> Edit
+      </a>
+
+      <button class="btn btn--danger" type="button" (click)="askDelete()" [disabled]="loading()">
+        <i class="fa-solid fa-trash-can"></i> Delete
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================= Global states ====================== -->
+  <div *ngIf="loading()" class="state state--loading">
+    <i class="fa-solid fa-spinner animate-spin"></i> Loading…
+  </div>
+
+  <div *ngIf="!loading() && error()" class="state state--error">
+    <i class="fa-regular fa-circle-xmark"></i> {{ error() }}
+  </div>
+
+  <!-- ========================= Details card ======================= -->
+  <article *ngIf="!loading() && !error() && item() as mc" class="card">
+    <!-- Header -->
+    <header class="card__header">
+      <div class="header__main">
+        <div class="identity">
+          <h2 class="pv-code">
+            <span class="code-part">
+              <i class="fa-solid fa-box-open icon-sky"></i> {{ mc.materialName }}
+            </span>
+            <span class="sep">⇄</span>
+            <span class="code-part">
+              <i class="fa-solid fa-layer-group icon-violet"></i> {{ mc.classificationCode }}
+            </span>
+          </h2>
+
+          <div class="identity__meta">
+            <span class="id-badge">
+              <i class="fa-solid fa-fingerprint"></i>
+              ID: {{ mc.id }}
+            </span>
+
+            <span class="id-badge">
+              <i class="fa-solid fa-hashtag"></i>
+              Code: {{ mc.code }}
+            </span>
+
+            <span class="status-chip" [class.is-active]="mc.isActive" [class.is-inactive]="!mc.isActive">
+              <i class="fa-solid fa-bolt"></i>
+              {{ mc.isActive ? 'Active' : (mc.isFuture ? 'Future' : 'Expired') }}
+            </span>
+
+            <span class="status-chip" [class.is-active]="mc.isPrimary" [class.is-inactive]="!mc.isPrimary" title="Primary flag for this material">
+              <i class="fa-solid" [ngClass]="mc.isPrimary ? 'fa-star' : 'fa-star-half-stroke'"></i>
+              {{ mc.primaryLabel }}
+            </span>
+          </div>
+        </div>
+
+        <div class="header__actions">
+          <span class="chip chip--validity" [attr.data-status]="stateBadge(mc)">
+            <i class="fa-regular fa-calendar-check"></i>
+            {{ stateBadge(mc) | titlecase }}
+          </span>
+        </div>
+      </div>
+
+      <p class="desc">
+        <i class="fa-solid fa-align-left"></i>
+        Link validity:
+        <strong>{{ mc.validityLabel }}</strong>
+        <ng-container *ngIf="windowDays(mc) as wd"><span class="info-hint"> • {{ wd }} days window</span></ng-container>
+        <ng-container *ngIf="remainingDays(mc) as rd"><span class="info-hint"> • {{ rd }} days left</span></ng-container>
+      </p>
+    </header>
+
+    <!-- Main content grid -->
+    <div class="card__content">
+      <!-- Col 1 – Material details -->
+      <div class="content__column">
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-cube"></i>
+            Material
+          </h3>
+
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-diagram-project"></i> Name</span>
+              <span class="info-value"><i class="fa-solid fa-tag"></i>{{ mc.materialName }}</span>
+            </div>
+
+            <div class="info-item full-width" *ngIf="mc.materialDescription">
+              <span class="info-label"><i class="fa-solid fa-align-left"></i> Description</span>
+              <span class="info-value">{{ mc.materialDescription }}</span>
+            </div>
+
+            <div class="info-item" *ngIf="mc.materialType">
+              <span class="info-label"><i class="fa-solid fa-shapes"></i> Type</span>
+              <span class="info-value">{{ mc.materialType }}</span>
+            </div>
+
+            <div class="info-item" *ngIf="mc.materialStatus">
+              <span class="info-label"><i class="fa-solid fa-signal"></i> Status</span>
+              <span class="info-value">{{ mc.materialStatus }}</span>
+            </div>
+
+            <div class="info-item" *ngIf="mc.baseUnitOfMeasurement">
+              <span class="info-label"><i class="fa-solid fa-ruler-combined"></i> Base UoM</span>
+              <span class="info-value">{{ mc.baseUnitOfMeasurement }}</span>
+            </div>
+
+            <div class="info-item" *ngIf="mc.materialProcessCode">
+              <span class="info-label"><i class="fa-solid fa-gears"></i> Process</span>
+              <span class="info-value">{{ mc.materialProcessCode }}</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Col 2 – Classification details -->
+      <div class="content__column">
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-layer-group"></i>
+            Classification
+          </h3>
+
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-diagram-project"></i> Code</span>
+              <span class="info-value"><i class="fa-solid fa-hashtag"></i>{{ mc.classificationCode }}</span>
+            </div>
+
+            <div class="info-item full-width" *ngIf="mc.classificationDescription">
+              <span class="info-label"><i class="fa-solid fa-align-left"></i> Description</span>
+              <span class="info-value">{{ mc.classificationDescription }}</span>
+            </div>
+
+            <div class="info-item" *ngIf="mc.classType">
+              <span class="info-label"><i class="fa-solid fa-layer-group"></i> Class Type</span>
+              <span class="info-value">{{ mc.classType }}</span>
+            </div>
+
+            <div class="info-item" *ngIf="mc.classTypeSapCode">
+              <span class="info-label"><i class="fa-solid fa-barcode"></i> SAP Type Code</span>
+              <span class="info-value">{{ mc.classTypeSapCode }}</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Col 3 – Metadata & quick facts -->
+      <div class="content__column">
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            Metadata
+          </h3>
+
+          <div class="metadata">
+            <div class="meta-item">
+              <span class="meta-label">Created</span>
+              <span class="meta-value">
+                {{ fmtDate(mc.createdAt) }}<br />
+                <small>by {{ mc.createdBy || '—' }}</small>
+              </span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Last Modified</span>
+              <span class="meta-value">
+                {{ fmtDate(mc.updatedAt) }}<br />
+                <small>by {{ mc.updatedBy || '—' }}</small>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-gauge-high"></i>
+            Quick Facts
+          </h3>
+          <div class="facts">
+            <div class="fact-item">
+              <i class="fa-solid fa-hashtag"></i>
+              <span>Label: <strong>{{ mc.displayLabel }}</strong></span>
+            </div>
+            <div class="fact-item">
+              <i class="fa-solid fa-eye"></i>
+              <span>Tooltip: <strong>{{ mc.tooltipText }}</strong></span>
+            </div>
+            <div class="fact-item">
+              <i class="fa-solid fa-bars-staggered"></i>
+              <span>State: <strong>{{ stateBadge(mc) | titlecase }}</strong></span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="card__footer">
+      <div class="hint">
+        <i class="fa-solid fa-lightbulb"></i>
+        <span>Tip: Only one Primary per Material over a given period.</span>
+      </div>
+    </footer>
+  </article>
+</section>

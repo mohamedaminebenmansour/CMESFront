@@ -1,0 +1,314 @@
+<button class="btn btn--nav" (click)="showNav = true">
+  <i class="fa-solid fa-compass"></i>
+  Navigate
+</button>
+
+<app-nav-modal
+  [(open)]="showNav"
+  title="Go to a list"
+  (closed)="onNavClosed()">
+</app-nav-modal>
+
+<section class="wrap">
+  <!-- Toolbar -->
+  <header class="toolbar">
+    <h2 class="title">
+      <i class="fa-solid fa-clipboard-list title__icon"></i>
+      Production Orders
+    </h2>
+
+    <div class="actions">
+      <button class="btn btn--primary" type="button" (click)="goCreate()">
+        <i class="fa-solid fa-plus"></i> Create Order
+      </button>
+      <button class="btn" type="button" (click)="load()" [disabled]="loading">
+        <i class="fa-solid fa-rotate"></i> Refresh
+      </button>
+    </div>
+  </header>
+
+  <!-- Filters -->
+  <div class="bar" *ngIf="!loading">
+    <div class="bar__left">
+      <!-- search -->
+      <div class="search" role="search">
+        <i class="fa-solid fa-magnifying-glass search__icon" aria-hidden="true"></i>
+        <input class="search__input"
+               type="search"
+               [(ngModel)]="q"
+               (ngModelChange)="onFilterChange()"
+               placeholder="Search… (order, material, PV, process, plant, status, unit, remarks, reference, scrap)"
+               aria-label="Search production orders" />
+        <button *ngIf="q" type="button" class="search__clear" (click)="q=''; onFilterChange()" aria-label="Clear">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- sort -->
+      <div class="fselect" role="group" aria-label="Sort">
+        <i class="fa-solid fa-arrow-down-wide-short fselect__icon" aria-hidden="true"></i>
+        <select [(ngModel)]="sortKey" (change)="onSortKeyChange()" class="fselect__control" aria-label="Sort by">
+          <option *ngFor="let o of sortOptions" [value]="o.value">{{ o.label }}</option>
+        </select>
+        <button type="button"
+                class="fselect__chev"
+                (click)="toggleSortDir()"
+                [attr.aria-label]="sortDir==='asc' ? 'Ascending' : 'Descending'">
+          <i class="fa-solid fa-sort fselect__chevIcon" [class.rotate]="sortDir==='asc'" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="bar__right">
+      <!-- Unit -->
+      <div class="fselect" role="group" aria-label="Filter by unit">
+        <i class="fa-solid fa-ruler fselect__icon" aria-hidden="true"></i>
+        <select class="fselect__control" [(ngModel)]="unit" (change)="onFilterChange()" [disabled]="loading">
+          <option [ngValue]="null">All units</option>
+          <option *ngFor="let u of unitOptions" [ngValue]="u">{{ unitLabel(u) }}</option>
+        </select>
+        <i class="fa-solid fa-chevron-down fselect__chevIcon" aria-hidden="true"></i>
+      </div>
+
+      <!-- Status -->
+      <div class="fselect" role="group" aria-label="Filter by status">
+        <i class="fa-solid fa-flag-checkered fselect__icon" aria-hidden="true"></i>
+        <select class="fselect__control" [(ngModel)]="status" (change)="onFilterChange()" [disabled]="loading">
+          <option [ngValue]="null">All statuses</option>
+          <option *ngFor="let s of statusOptions" [ngValue]="s">{{ statusLabel(s) }}</option>
+        </select>
+        <i class="fa-solid fa-chevron-down fselect__chevIcon" aria-hidden="true"></i>
+      </div>
+
+      <!-- Material -->
+      <div class="fselect" role="group" aria-label="Filter by material">
+        <i class="fa-solid fa-box fselect__icon" aria-hidden="true"></i>
+        <select class="fselect__control"
+                [(ngModel)]="material"
+                (change)="onFilterChange()
+                "
+                [disabled]="loading || materialOptions.length <= 1">
+          <option *ngFor="let o of materialOptions" [value]="o.value">{{ o.label }}</option>
+          <option *ngIf="materialOptions.length <= 1" disabled>(no materials)</option>
+        </select>
+        <i class="fa-solid fa-chevron-down fselect__chevIcon" aria-hidden="true"></i>
+      </div>
+
+      <!-- Plant -->
+      <div class="fselect" role="group" aria-label="Filter by plant">
+        <i class="fa-solid fa-city fselect__icon" aria-hidden="true"></i>
+        <select class="fselect__control"
+                [(ngModel)]="plant"
+                (change)="onFilterChange()"
+                [disabled]="loading || plantOptions.length <= 1">
+          <option *ngFor="let o of plantOptions" [value]="o.value">{{ o.label }}</option>
+          <option *ngIf="plantOptions.length <= 1" disabled>(no plants)</option>
+        </select>
+        <i class="fa-solid fa-chevron-down fselect__chevIcon" aria-hidden="true"></i>
+      </div>
+
+      <!-- PV code -->
+      <div class="fselect" role="group" aria-label="Filter by PV code">
+        <i class="fa-solid fa-layer-group fselect__icon" aria-hidden="true"></i>
+        <select class="fselect__control"
+                [(ngModel)]="pvCode"
+                (change)="onFilterChange()"
+                [disabled]="loading || pvCodeOptions.length <= 1">
+          <option *ngFor="let o of pvCodeOptions" [value]="o.value">{{ o.label }}</option>
+          <option *ngIf="pvCodeOptions.length <= 1" disabled>(no PV codes)</option>
+        </select>
+        <i class="fa-solid fa-chevron-down fselect__chevIcon" aria-hidden="true"></i>
+      </div>
+
+      <!-- Process -->
+      <div class="fselect" role="group" aria-label="Filter by process">
+        <i class="fa-solid fa-gears fselect__icon" aria-hidden="true"></i>
+        <select class="fselect__control"
+                [(ngModel)]="process"
+                (change)="onFilterChange()"
+                [disabled]="loading || processOptions.length <= 1">
+          <option *ngFor="let o of processOptions" [value]="o.value">{{ o.label }}</option>
+          <option *ngIf="processOptions.length <= 1" disabled>(no processes)</option>
+        </select>
+        <i class="fa-solid fa-chevron-down fselect__chevIcon" aria-hidden="true"></i>
+      </div>
+
+      <button class="btnGhost" type="button" (click)="clearFilters()">
+        <i class="fa-solid fa-broom" aria-hidden="true"></i> Clear
+      </button>
+    </div>
+  </div>
+
+  <!-- States -->
+  <p *ngIf="loading" class="muted flex items-center gap-2">
+    <i class="fa-solid fa-spinner animate-spin" aria-hidden="true"></i> Loading…
+  </p>
+
+  <p *ngIf="!loading && error" class="error flex items-center gap-2" role="alert">
+    <i class="fa-regular fa-circle-xmark" aria-hidden="true"></i>
+    {{ error }}
+  </p>
+
+  <p *ngIf="!loading && !error && !filtered.length" class="muted flex items-center gap-2">
+    <i class="fa-regular fa-circle-info" aria-hidden="true"></i>
+    No production orders found.
+  </p>
+
+  <!-- Cards -->
+  <div class="grid grid--one" *ngIf="!loading && !error && filtered.length">
+    <article class="card" *ngFor="let x of paged; trackBy: trackById">
+      <header class="card__header">
+        <h3 class="card__title">
+          <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i>
+          {{ x.orderNumber }}
+        </h3>
+
+        <div class="card__actions">
+          <span class="chip chip--plant" title="Plant">
+            <i class="fa-solid fa-industry" aria-hidden="true"></i>
+            {{ x.plantCode }}
+          </span>
+
+          <button class="iconbtn iconbtn--eye"
+                  type="button"
+                  (click)="openDetails(x)"
+                  [attr.aria-label]="'View ' + x.orderNumber"
+                  title="View">
+            <i class="fa-solid fa-eye" aria-hidden="true"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="card__cols">
+        <!-- LEFT -->
+        <ul class="meta">
+          <li class="meta__row">
+            <i class="fa-solid fa-box meta__icon" aria-hidden="true"></i>
+            <span class="meta__label">Material</span>
+            <span class="meta__value">{{ x.materialName }}</span>
+          </li>
+
+          <li class="meta__row">
+            <i class="fa-solid fa-layer-group meta__icon" aria-hidden="true"></i>
+            <span class="meta__label">PV Code</span>
+            <span class="meta__value">{{ x.productionVersionCode }}</span>
+          </li>
+
+          <li class="meta__row">
+            <i class="fa-solid fa-gears meta__icon" aria-hidden="true"></i>
+            <span class="meta__label">Process</span>
+            <span class="meta__value">{{ x.processCode }}</span>
+          </li>
+
+          <li class="meta__row">
+            <i class="fa-solid fa-clipboard-check meta__icon" aria-hidden="true"></i>
+            <span class="meta__label">Status</span>
+            <span class="meta__value">{{ statusLabel(x.status) }}</span>
+          </li>
+
+          <li class="meta__row">
+            <i class="fa-solid fa-ruler meta__icon" aria-hidden="true"></i>
+            <span class="meta__label">Unit</span>
+            <span class="meta__value">{{ unitLabel(x.unit) }} (→PV: {{ x.unitFactorToPv }})</span>
+          </li>
+
+          <li class="meta__row">
+            <i class="fa-solid fa-scale-balanced meta__icon" aria-hidden="true"></i>
+            <span class="meta__label">Quantities</span>
+            <span class="meta__value">
+              Planned: {{ x.plannedQuantity }} • Produced: {{ x.producedQuantity || 0 }}
+            </span>
+          </li>
+        </ul>
+
+        <!-- RIGHT -->
+        <ul class="meta">
+          <li class="meta__row">
+            <i class="fa-regular fa-calendar meta__icon" aria-hidden="true"></i>
+            <span class="meta__label">Planned</span>
+            <span class="meta__value">
+              {{ x.plannedStartDate | date:'yyyy-MM-dd HH:mm' }} →
+              {{ x.plannedEndDate ? (x.plannedEndDate | date:'yyyy-MM-dd HH:mm') : '—' }}
+            </span>
+          </li>
+
+          <li class="meta__row">
+            <i class="fa-regular fa-calendar-check meta__icon" aria-hidden="true"></i>
+            <span class="meta__label">Actual</span>
+            <span class="meta__value">
+              {{ x.actualStartDate ? (x.actualStartDate | date:'yyyy-MM-dd HH:mm') : '—' }} →
+              {{ x.actualEndDate ? (x.actualEndDate | date:'yyyy-MM-dd HH:mm') : '—' }}
+            </span>
+          </li>
+
+          <li class="meta__row">
+            <i class="fa-solid fa-layer-group meta__icon" aria-hidden="true"></i>
+            <span class="meta__label">Priority</span>
+            <span class="meta__value">{{ x.priority }}</span>
+          </li>
+
+          <li class="meta__row" *ngIf="x.reference">
+            <i class="fa-solid fa-tag meta__icon" aria-hidden="true"></i>
+            <span class="meta__label">Reference</span>
+            <span class="meta__value">{{ x.reference }}</span>
+          </li>
+
+          <li class="meta__row" *ngIf="x.scrapAllowancePercent != null">
+            <i class="fa-solid fa-percent meta__icon" aria-hidden="true"></i>
+            <span class="meta__label">Scrap allowance</span>
+            <span class="meta__value">{{ x.scrapAllowancePercent | number:'1.0-2' }}%</span>
+          </li>
+
+          <li class="meta__row">
+            <i class="fa-regular fa-calendar-plus meta__icon" aria-hidden="true"></i>
+            <span class="meta__label">Created</span>
+            <span class="meta__value">
+              {{ x.createdAt | date:'yyyy-MM-dd HH:mm' }}
+              <span class="sep">•</span>
+              <i class="fa-regular fa-user" aria-hidden="true"></i>
+              <span class="author" [title]="x.createdBy">{{ x.createdBy }}</span>
+            </span>
+          </li>
+
+          <li class="meta__row">
+            <i class="fa-solid fa-clock-rotate-left meta__icon" aria-hidden="true"></i>
+            <span class="meta__label">Updated</span>
+            <span class="meta__value">
+              {{ x.updatedAt | date:'yyyy-MM-dd HH:mm' }}
+              <span class="sep">•</span>
+              <i class="fa-regular fa-user" aria-hidden="true"></i>
+              <span class="author" [title]="x.updatedBy || '—'">{{ x.updatedBy || '—' }}</span>
+            </span>
+          </li>
+        </ul>
+      </div>
+    </article>
+  </div>
+
+  <!-- Footer / Pager -->
+  <div class="foot" *ngIf="!loading && !error && filtered.length">
+    <div class="count">{{ rangeStart }}–{{ rangeEnd }} / {{ total }}</div>
+
+    <nav class="pager" role="navigation" aria-label="Pagination">
+      <button class="pager__btn" (click)="prev()" [disabled]="page === 1">‹ Prev</button>
+      <button *ngFor="let p of pages"
+              class="pager__num"
+              [class.is-active]="p === page"
+              (click)="goTo(p)">{{ p }}</button>
+      <button class="pager__btn" (click)="next()" [disabled]="page === totalPages">Next ›</button>
+    </nav>
+
+    <div class="rows">
+      <label for="rowsSel">Rows</label>
+      <select id="rowsSel" [(ngModel)]="pageSize" (change)="goTo(1)">
+        <option [value]="2">2</option>
+        <option [value]="4">4</option>
+        <option [value]="8">8</option>
+        <option [value]="10">10</option>
+        <option [value]="12">12</option>
+        <option [value]="24">24</option>
+        <option [value]="48">48</option>
+      </select>
+    </div>
+  </div>
+</section>

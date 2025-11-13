@@ -1,0 +1,178 @@
+<!-- landing.component.html -->
+<div class="landing-container">
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-background">
+      <!-- Floating Images -->
+      <div class="floating-images" @floatAnimation>
+        <div *ngFor="let img of floatingImages()" 
+             class="float-item"
+             [style.left.%]="img.x"
+             [style.top.%]="img.y"
+             [style.animation-delay.s]="img.delay">
+          <img [src]="img.src" [alt]="'Coficab ' + img.src" />
+          <div class="float-glow"></div>
+        </div>
+      </div>
+      
+      <!-- Animated Background -->
+      <div class="hero-glow"></div>
+    </div>
+
+    <div class="hero-content">
+      <div class="logo-section">
+        <img src="assets/images/coficab-logo.png" alt="Coficab Logo" class="hero-logo" />
+        <h1 class="hero-title">
+          <span class="title-main">CMES</span>
+          <span class="title-sub">Coficab Manufacturing Excellence System</span>
+        </h1>
+      </div>
+
+      <p class="hero-description">
+        Transforming automotive cable manufacturing with AI-powered MES solutions inspired by SAP PP
+      </p>
+
+      <div class="hero-actions">
+        <button class="btn btn-primary" (click)="navigateToSignUp()">
+          <i class="fa-solid fa-rocket"></i>
+          Get Started
+        </button>
+        <button class="btn btn-secondary" (click)="navigateToSignIn()">
+          <i class="fa-solid fa-sign-in"></i>
+          Sign In
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <div class="hero-stats">
+        <div *ngFor="let stat of stats()" class="stat-item">
+          <i [class]="stat.icon"></i>
+          <div class="stat-number">{{ stat.number }}</div>
+          <div class="stat-label">{{ stat.label }}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Coficab History Section -->
+  <section class="history-section">
+    <div class="container">
+      <h2 class="section-title">Our Legacy of Excellence</h2>
+      <p class="section-description">
+        Over 25 years of innovation in automotive cable manufacturing
+      </p>
+
+      <div class="timeline">
+        <div *ngFor="let event of historyTimeline(); let i = index" 
+             class="timeline-item"
+             [class.left]="i % 2 === 0"
+             [class.right]="i % 2 === 1"
+             @slideIn>
+          <div class="timeline-marker">
+            <div class="marker-dot"></div>
+            <div class="marker-line"></div>
+          </div>
+          <div class="timeline-content">
+            <div class="timeline-year">{{ event.year }}</div>
+            <h3 class="timeline-title">{{ event.title }}</h3>
+            <p class="timeline-description">{{ event.description }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MES Features Section -->
+  <section class="features-section">
+    <div class="container">
+      <h2 class="section-title">Manufacturing Excellence Powered by MES</h2>
+      <p class="section-description">
+        Inspired by SAP PP, enhanced for automotive cable manufacturing
+      </p>
+
+      <!-- Feature Carousel -->
+      <div class="features-carousel">
+        <div class="carousel-container">
+          <div class="carousel-track" [style.transform]="'translateX(-' + (currentSlide() * 100) + '%)'">
+            <div *ngFor="let feature of mesFeatures()" class="carousel-slide">
+              <div class="feature-card">
+                <div class="feature-icon">
+                  <i [class]="feature.icon"></i>
+                </div>
+                <h3 class="feature-title">{{ feature.title }}</h3>
+                <p class="feature-description">{{ feature.description }}</p>
+                <ul class="feature-benefits">
+                  <li *ngFor="let benefit of feature.benefits">
+                    <i class="fa-solid fa-check"></i>
+                    {{ benefit }}
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carousel Controls -->
+        <div class="carousel-controls">
+          <button *ngFor="let feature of mesFeatures(); let i = index"
+                  class="carousel-dot"
+                  [class.active]="i === currentSlide()"
+                  (click)="goToSlide(i)">
+          </button>
+        </div>
+      </div>
+
+      <!-- Feature Grid -->
+      <div class="features-grid">
+        <div *ngFor="let feature of mesFeatures()" class="feature-grid-item">
+          <div class="feature-grid-icon">
+            <i [class]="feature.icon"></i>
+          </div>
+          <h4>{{ feature.title }}</h4>
+          <p>{{ feature.description }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-content">
+        <h2>Ready to Transform Your Manufacturing?</h2>
+        <p>Join the digital revolution with CMES - The future of automotive cable manufacturing</p>
+        <div class="cta-actions">
+          <button class="btn btn-primary btn-large" (click)="navigateToSignUp()">
+            <i class="fa-solid fa-play"></i>
+            Start Your Journey
+          </button>
+          <button class="btn btn-outline" (click)="navigateToSignIn()">
+            <i class="fa-solid fa-chart-line"></i>
+            View Demo
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="landing-footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <img src="assets/images/coficab-logo.png" alt="Coficab" class="footer-logo" />
+          <p>Driving innovation in automotive cable manufacturing since 1992</p>
+        </div>
+        <div class="footer-links">
+          <a routerLink="/signin">Sign In</a>
+          <a routerLink="/signup">Get Started</a>
+          <a href="#">Documentation</a>
+          <a href="#">Support</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2024 Coficab. All rights reserved. CMES - Manufacturing Excellence System</p>
+      </div>
+    </div>
+  </footer>
+</div>

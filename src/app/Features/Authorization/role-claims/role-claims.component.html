@@ -1,0 +1,168 @@
+<section class="wrap">
+  <!-- Toolbar -->
+  <header class="toolbar">
+    <div class="toolbar__left">
+      <button class="btn btn--icon" type="button" (click)="goBack()" title="Back">
+        <i class="fa-solid fa-arrow-left-long"></i>
+      </button>
+
+      <div class="title-group">
+        <nav class="breadcrumb">
+          <span class="crumb"><i class="fa-solid fa-shield-halved"></i> Roles</span>
+          <i class="fa-solid fa-chevron-right sep"></i>
+          <span class="crumb current"><i class="fa-solid fa-key"></i> Claims</span>
+        </nav>
+        <h1 class="page-title">Manage Role Claims</h1>
+      </div>
+    </div>
+
+    <div class="toolbar__right">
+      <button class="btn btn--ghost" type="button" (click)="selectAll()" [disabled]="saving() || loadingClaims()">
+        <i class="fa-solid fa-check-double"></i> Select all
+      </button>
+      <button class="btn btn--ghost" type="button" (click)="clearAll()" [disabled]="saving() || loadingClaims()">
+        <i class="fa-regular fa-square"></i> Clear all
+      </button>
+      <button class="btn btn--primary" type="button" (click)="save()" [disabled]="saving() || loadingClaims()">
+        <i class="fa-solid fa-floppy-disk"></i>
+        <ng-container *ngIf="!saving(); else spinTpl">Save</ng-container>
+      </button>
+      <ng-template #spinTpl>
+        <span><i class="fa-solid fa-spinner animate-spin"></i> Saving…</span>
+      </ng-template>
+    </div>
+  </header>
+
+  <!-- Error role -->
+  <div class="state state--error" *ngIf="errorRole()">
+    <i class="fa-regular fa-circle-xmark"></i> {{ errorRole() }}
+  </div>
+
+  <!-- =================== ROLE CARD (WAAAW) =================== -->
+  <article class="card card--role" *ngIf="!errorRole()">
+    <span class="cardfx cardfx--ring"></span>
+    <span class="cardfx cardfx--shine"></span>
+    <span class="cardfx cardfx--noise"></span>
+
+    <div class="card__banner" *ngIf="role() as r">
+      <div class="banner__left">
+        <div class="badge badge--glow"
+             [ngStyle]="{ borderColor: (r.colorHex||'').trim(), color: (r.colorHex||'').trim() }">
+          <i class="fa-solid fa-crown"></i>
+          <span>{{ r.displayName || r.name || 'Role' }}</span>
+        </div>
+
+        <!-- Chips : on évite les duplications — ne montre que ce qui n’est pas dans le body étendu -->
+        <div class="badge-row">
+          <span class="chip" [class.ok]="r.isActive" [class.off]="!r.isActive">
+            <i class="fa-regular fa-circle-check" *ngIf="r.isActive"></i>
+            <i class="fa-regular fa-circle-xmark" *ngIf="!r.isActive"></i>
+            {{ r.isActive ? 'Active' : 'Inactive' }}
+          </span>
+          <span class="chip chip--muted">
+            <i class="fa-solid fa-lock"></i> {{ r.isSystem ? 'System' : 'Custom' }}
+          </span>
+          <span class="chip chip--muted" *ngIf="r.userCount !== undefined">
+            <i class="fa-solid fa-users"></i> {{ r.userCount }} users
+          </span>
+          <span class="chip chip--muted" *ngIf="r.colorHex">
+            <i class="fa-solid fa-palette"></i> {{ r.colorHex }}
+          </span>
+        </div>
+      </div>
+
+      <div class="banner__right" *ngIf="r.colorHex as hex">
+        <div class="color-dot" [style.background]="hex"></div>
+      </div>
+    </div>
+
+    <!-- Body étendu : on met les attributs "header" ici pour éviter leur duplication -->
+    <div class="card__content card__content--roleinfo" *ngIf="role() as r">
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label"><i class="fa-solid fa-fingerprint"></i> Role ID</span>
+          <span class="info-value">{{ r.id }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fa-solid fa-signature"></i> Name</span>
+          <span class="info-value">{{ r.name || '—' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fa-solid fa-a"></i> Normalized</span>
+          <span class="info-value">{{ r.normalizedName || '—' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fa-solid fa-code"></i> Code</span>
+          <span class="info-value">{{ r.code || '—' }}</span>
+        </div>
+
+        <div class="info-item info-item--col2">
+          <span class="info-label"><i class="fa-solid fa-circle-info"></i> Description</span>
+          <span class="info-value">{{ r.description || '—' }}</span>
+        </div>
+        <div class="info-item info-item--col2">
+          <span class="info-label"><i class="fa-solid fa-note-sticky"></i> Notes</span>
+          <span class="info-value">{{ r.notes || '—' }}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label"><i class="fa-regular fa-calendar-plus"></i> Created</span>
+          <span class="info-value">{{ r.createdLabel }} <small class="muted">by {{ r.createdBy || '—' }}</small></span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="fa-regular fa-calendar-check"></i> Updated</span>
+          <span class="info-value">{{ r.updatedLabel }} <small class="muted">by {{ r.updatedBy || '—' }}</small></span>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- Search -->
+  <div class="bar">
+    <div class="search">
+      <i class="fa-solid fa-magnifying-glass search__icon"></i>
+      <input class="search__input" type="search"
+             placeholder="Search claims (e.g. Material.View)"
+             [(ngModel)]="search" />
+    </div>
+  </div>
+
+  <!-- Claims states -->
+  <div class="state state--loading" *ngIf="loadingClaims()">
+    <i class="fa-solid fa-spinner animate-spin"></i> Loading claims…
+  </div>
+  <div class="banner banner--error" *ngIf="!loadingClaims() && errorClaims()">
+    <i class="fa-regular fa-circle-xmark"></i> {{ errorClaims() }}
+  </div>
+  <div class="banner banner--info" *ngIf="!loadingClaims() && infoMsg()">
+    <i class="fa-regular fa-circle-check"></i> {{ infoMsg() }}
+  </div>
+
+  <!-- Claims grid -->
+  <ng-container *ngIf="!loadingClaims()">
+    <ul class="claims-grid" *ngIf="filteredClaims()?.length; else emptyTpl">
+      <li class="claim-card" *ngFor="let c of filteredClaims()">
+        <div class="claim-card__left">
+          <div class="claim-card__icon" [class.on]="c.value">
+            <i class="fa-solid" [ngClass]="iconFor(c.type)"></i>
+          </div>
+          <div class="claim-card__text">
+            <div class="claim-card__title">{{ c.type }}</div>
+            <div class="claim-card__subtitle">{{ c.value ? 'Enabled' : 'Disabled' }}</div>
+          </div>
+        </div>
+
+        <label class="switch">
+          <input type="checkbox" [checked]="c.value" (change)="onToggle(c, $event)" />
+          <span class="slider"></span>
+        </label>
+      </li>
+    </ul>
+
+    <ng-template #emptyTpl>
+      <div class="empty">
+        <i class="fa-regular fa-folder-open"></i> No claims found.
+      </div>
+    </ng-template>
+  </ng-container>
+</section>

@@ -1,0 +1,222 @@
+<!-- ===================== Confirm delete modal ===================== -->
+<div class="modal" *ngIf="confirmOpen()">
+  <div class="modal__backdrop" (click)="cancelDelete()"></div>
+
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <header class="modal__header">
+      <h3 id="delTitle">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        Delete Routing Operation?
+      </h3>
+    </header>
+
+    <p class="modal__text">
+      Are you sure you want to delete operation
+      <strong>{{ item()?.operationNumber }}</strong>
+      <ng-container *ngIf="item()?.sequence as seq">
+        (sequence <strong>{{ seq }}</strong>)
+      </ng-container>
+      (ID {{ id() }}) from routing <strong>{{ item()?.routingCode || item()?.code }}</strong>?
+      This action cannot be undone.
+    </p>
+
+    <p *ngIf="deleteError()" class="banner banner--error">
+      <i class="fa-regular fa-circle-xmark"></i> {{ deleteError() }}
+    </p>
+
+    <footer class="modal__actions">
+      <button class="btn btn--ghost" type="button" (click)="cancelDelete()" [disabled]="deleting()">Cancel</button>
+
+      <button class="btn btn--danger" type="button" (click)="confirmDelete()" [disabled]="deleting()">
+        <i class="fa-solid fa-trash-can"></i>
+        <ng-container *ngIf="!deleting(); else delSpin">Delete</ng-container>
+        <ng-template #delSpin>
+          <span><i class="fa-solid fa-spinner animate-spin"></i> Deleting…</span>
+        </ng-template>
+      </button>
+    </footer>
+  </div>
+</div>
+
+<!-- ========================= Page header ========================= -->
+<section class="wrap-detail">
+  <header class="toolbar">
+    <div class="toolbar__left">
+      <span class="crumb">
+        <i class="fa-solid fa-diagram-project"></i>
+        Routing Operations
+      </span>
+      <i class="fa-solid fa-chevron-right sep"></i>
+      <h2 class="title">
+        <i class="fa-solid fa-gear"></i>
+        {{ title() }}
+      </h2>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn--ghost" type="button" (click)="back()">
+        <i class="fa-solid fa-arrow-left-long"></i> Back
+      </button>
+
+      <a class="btn btn--primary" [routerLink]="['/edit-routing-operation', id()]">
+        <i class="fa-solid fa-pen-to-square"></i> Update
+      </a>
+
+      <button class="btn btn--danger" type="button" (click)="askDelete()" [disabled]="loading()">
+        <i class="fa-solid fa-trash-can"></i> Delete
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================= Global states ====================== -->
+  <p *ngIf="loading()" class="state">
+    <i class="fa-solid fa-spinner animate-spin"></i> Loading…
+  </p>
+  <p *ngIf="!loading() && error()" class="state state--error">
+    <i class="fa-regular fa-circle-xmark"></i> {{ error() }}
+  </p>
+
+  <!-- ========================= Details card ======================= -->
+  <article *ngIf="!loading() && !error() && item() as op" class="card" [attr.data-type]="'routing-op'">
+    <header class="card__header">
+      <div class="head__left">
+        <div class="head__left">
+            <p class="subtitle">
+                <i class="fa-solid fa-sitemap"></i>
+                Routing: <strong>{{ op.routingCode || op.code }}</strong>
+                <span class="sep">•</span>
+                <span class="plant">
+                    <i class="fa-solid fa-city"></i>
+                        Plant: <strong>{{ op.plantCode }}</strong>
+                    </span>
+            </p>
+        </div>
+      </div>
+
+      <!-- Right: Operation Code + Work Center + Sequence -->
+      <div class="card__actions">
+        <span class="chip chip--code" title="Operation Code">
+          <i class="fa-solid fa-barcode"></i> {{ op.code }}
+        </span>
+        <span class="chip chip--wc" title="Work Center">
+          <i class="fa-solid fa-toolbox"></i> {{ op.workCenterName }}
+        </span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: meta list -->
+      <ul class="meta">
+        <li class="meta__row meta--id">
+          <i class="fa-solid fa-fingerprint meta__icon"></i>
+          <span class="meta__label">ID</span>
+          <span class="meta__value">{{ op.id }}</span>
+        </li>
+
+        <!-- Operation number -->
+        <li class="meta__row meta--opnum">
+          <i class="fa-solid fa-screwdriver-wrench meta__icon"></i>
+          <span class="meta__label">Operation</span>
+          <span class="meta__value">{{ op.operationNumber }}</span>
+        </li>
+
+        <!-- Sequence (NEW) -->
+        <li class="meta__row meta--seq" *ngIf="op.sequence !== undefined && op.sequence !== null">
+          <i class="fa-solid fa-list-ol meta__icon"></i>
+          <span class="meta__label">Sequence</span>
+          <span class="meta__value"><span class="pill">{{ op.sequence }}</span></span>
+        </li>
+
+        <li class="meta__row meta--desc">
+          <i class="fa-regular fa-file-lines meta__icon"></i>
+          <span class="meta__label">Description</span>
+          <span class="meta__value">{{ op.description || '—' }}</span>
+        </li>
+
+        <li class="meta__row meta--tu">
+          <i class="fa-regular fa-clock meta__icon"></i>
+          <span class="meta__label">Time Unit</span>
+          <span class="meta__value">{{ op.timeUnit }} ({{ unitShort(op.timeUnit) }})</span>
+        </li>
+
+        <li class="meta__row meta--setup">
+          <i class="fa-solid fa-wrench meta__icon"></i>
+          <span class="meta__label">Setup</span>
+          <span class="meta__value">{{ op.setupTime | number:'1.0-4' }} {{ unitShort(op.timeUnit) }}</span>
+        </li>
+
+        <li class="meta__row meta--mach">
+          <i class="fa-solid fa-gears meta__icon"></i>
+          <span class="meta__label">Machine</span>
+          <span class="meta__value">{{ op.machineTime | number:'1.0-4' }} {{ unitShort(op.timeUnit) }}</span>
+        </li>
+
+        <li class="meta__row meta--labor">
+          <i class="fa-regular fa-user meta__icon"></i>
+          <span class="meta__label">Labor</span>
+          <span class="meta__value">{{ op.laborTime | number:'1.0-4' }} {{ unitShort(op.timeUnit) }}</span>
+        </li>
+
+        <li class="meta__row meta--bq">
+          <i class="fa-solid fa-weight-scale meta__icon"></i>
+          <span class="meta__label">Base Qty</span>
+          <span class="meta__value">{{ op.baseQuantity | number:'1.0-4' }} {{ op.uom }}</span>
+        </li>
+
+        <li class="meta__row meta--uom">
+          <i class="fa-solid fa-ruler meta__icon"></i>
+          <span class="meta__label">UoM</span>
+          <span class="meta__value"><span class="pill">{{ op.uom }}</span></span>
+        </li>
+
+        <li class="meta__row meta--created">
+          <i class="fa-regular fa-calendar-plus meta__icon"></i>
+          <span class="meta__label">Created</span>
+          <span class="meta__value">
+            {{ op.createdAt | date:'yyyy-MM-dd HH:mm' }}
+            <span class="sep">•</span>
+            {{ op.createdBy || '—' }}
+          </span>
+        </li>
+
+        <li class="meta__row meta--updated">
+          <i class="fa-solid fa-clock-rotate-left meta__icon"></i>
+          <span class="meta__label">Last Modified</span>
+          <span class="meta__value">
+            {{ op.updatedAt | date:'yyyy-MM-dd HH:mm' }}
+            <span class="sep">•</span>
+            {{ op.updatedBy || '—' }}
+          </span>
+        </li>
+      </ul>
+
+      <!-- RIGHT: quick facts -->
+      <aside class="side">
+        <div class="stat">
+          <div class="stat__icon">
+            <i class="fa-solid fa-gauge"></i>
+          </div>
+          <div class="stat__body">
+            <h4 class="stat__title">Quick facts</h4>
+            <ul>
+              <li><i class="fa-regular fa-star"></i> Routing: {{ op.routingCode || op.code }}</li>
+              <li><i class="fa-regular fa-square-check"></i> Base Qty: {{ op.baseQuantity | number:'1.0-4' }} {{ op.uom }}</li>
+              <li><i class="fa-solid fa-percent"></i> Time unit: {{ op.timeUnit }}</li>
+             
+              <li>
+                <i class="fa-solid fa-stopwatch"></i>
+                Time per Unit:
+                <strong>{{ calcTimePerUnit(op) | number:'1.0-4' }} {{ unitShort(op.timeUnit) }}/{{ op.uom }}</strong>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="hint">
+          <i class="fa-solid fa-lightbulb"></i>
+          Tip: use the Update button to tweak times, Unit of Measure or description.
+        </div>
+      </aside>
+    </div>
+  </article>
+</section>

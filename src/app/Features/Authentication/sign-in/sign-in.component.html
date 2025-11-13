@@ -1,0 +1,135 @@
+<!-- sign-in.component.html -->
+<section class="signin">
+  <!-- LEFT: Simplified security message with animation -->
+  <aside class="signin__left" aria-hidden="true">
+    <div class="security-hero">
+      <!-- Grand icône animé -->
+      <div class="security-icon">
+        <i class="fa-solid fa-shield-halved"></i>
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring delay-1"></div>
+        <div class="pulse-ring delay-2"></div>
+      </div>
+      
+      <!-- Message principal avec animation d'écriture -->
+      <div class="security-message">
+        <h1 class="message-title typewriter">
+          Coficab MES
+        </h1>
+        <p class="message-subtitle typewriter-delay">
+          Manufacturing Execution System
+        </p>
+        <div class="security-badge typewriter-delay-2">
+          <i class="fa-solid fa-lock"></i>
+          <span>Ultra-Secure Platform</span>
+        </div>
+      </div>
+
+      <!-- Points de sécurité avec animation séquentielle -->
+      <div class="security-highlights">
+        <div class="highlight-item highlight-1">
+          <i class="fa-solid fa-check"></i>
+          <span>Enterprise-grade Security</span>
+        </div>
+        <div class="highlight-item highlight-2">
+          <i class="fa-solid fa-check"></i>
+          <span>Data Encryption</span>
+        </div>
+        <div class="highlight-item highlight-3">
+          <i class="fa-solid fa-check"></i>
+          <span>24/7 Monitoring</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT: Login form (reste identique) -->
+  <main class="signin__right">
+    <div class="card">
+      <!-- Logo Coficab en haut du formulaire -->
+      <div class="logo-section">
+        <div class="logo">
+          <img src="assets/images/coficab-logo.png" alt="Coficab Logo" class="logo-img" />
+        </div>
+      </div>
+
+      <header class="card__header">
+        <h2><i class="fa-solid fa-right-to-bracket"></i> Welcome Back</h2>
+        <p class="muted">Sign in to your account to continue</p>
+      </header>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="card__form" novalidate>
+        <!-- Username field with icon -->
+        <div class="form__group">
+          <label for="userName">
+            <i class="fa-solid fa-user icon-label"></i>
+            Username
+          </label>
+          <div class="input-with-icon">
+            <input id="userName" type="text" formControlName="userName" autocomplete="username"
+                   placeholder="Enter your username"
+                   [class.invalid]="form.controls.userName.touched && form.controls.userName.invalid" />
+          </div>
+          <small class="error" *ngIf="form.controls.userName.touched && form.controls.userName.invalid">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span *ngIf="form.controls.userName.errors?.['required']">Username is required</span>
+            <span *ngIf="form.controls.userName.errors?.['maxlength']">Max 50 characters</span>
+          </small>
+        </div>
+
+        <!-- Password field with icon -->
+        <div class="form__group">
+          <label for="password">
+            <i class="fa-solid fa-key icon-label"></i>
+            Password
+          </label>
+          <div class="input-with-icon">
+            <div class="password">
+              <input id="password" [type]="showPassword() ? 'text' : 'password'"
+                     formControlName="password" autocomplete="current-password"
+                     placeholder="Enter your password"
+                     [class.invalid]="form.controls.password.touched && form.controls.password.invalid" />
+              <button type="button" class="password__toggle" (click)="toggleShowPassword()" aria-label="Toggle password">
+                <i class="fa-regular" [class.fa-eye]="!showPassword()" [class.fa-eye-slash]="showPassword()"></i>
+              </button>
+            </div>
+          </div>
+          <small class="error" *ngIf="form.controls.password.touched && form.controls.password.invalid">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span *ngIf="form.controls.password.errors?.['required']">Password is required</span>
+            <span *ngIf="form.controls.password.errors?.['minlength']">Min 6 characters</span>
+          </small>
+        </div>
+
+        <!-- Checkbox with icon -->
+        <label class="checkbox">
+          <input type="checkbox" formControlName="remember" />
+          <span class="checkbox-custom">
+            <i class="fa-solid fa-check check-icon"></i>
+          </span>
+          <span>Remember me</span>
+        </label>
+
+        <!-- Submit button with loading state -->
+        <button class="btn" type="submit" [disabled]="form.invalid || loading()">
+          <i class="fa-solid fa-right-to-bracket" *ngIf="!loading()"></i>
+          <i class="fa-solid fa-spinner fa-spin" *ngIf="loading()"></i>
+          <span *ngIf="!loading()">Sign In</span>
+          <span *ngIf="loading()" class="loading">Signing In</span>
+        </button>
+
+        <!-- Links with icons -->
+        <div class="links">
+          <a routerLink="/auth/forgot">
+            <i class="fa-solid fa-key-skeleton"></i>
+            Forgot password?
+          </a>
+          <a routerLink="/sign-up">
+            <i class="fa-solid fa-user-plus"></i>
+            Create an account
+          </a>
+        </div>
+      </form>
+    </div>
+  </main>
+</section>

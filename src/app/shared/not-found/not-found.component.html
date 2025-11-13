@@ -1,0 +1,73 @@
+<section class="notfound-page" [attr.aria-busy]="busy() ? 'true' : 'false'">
+  <!-- Background Elements -->
+  <div class="bg-elements">
+    <div class="floating-circle circle-1"></div>
+    <div class="floating-circle circle-2"></div>
+    <div class="floating-circle circle-3"></div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="notfound-container">
+    
+    <!-- Large 404 Icon -->
+    <div class="error-icon">
+      <div class="icon-404">
+        <div class="four first">4</div>
+        <div class="planet">
+          <div class="ring"></div>
+          <div class="crater"></div>
+          <div class="crater crater-2"></div>
+          <div class="crater crater-3"></div>
+        </div>
+        <div class="four second">4</div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="error-content">
+      <h1 class="error-title">Lost in Space</h1>
+      <p class="error-description">
+        Oops! The page you're looking for has drifted into the cosmic void. 
+        Don't worry, even astronauts get lost sometimes.
+      </p>
+      
+      <div class="error-actions">
+        <button class="action-btn primary" (click)="goHome()">
+          <i class="fa-solid fa-rocket"></i>
+          <span>Launch to Home</span>
+        </button>
+        <button class="action-btn secondary" (click)="goBack()">
+          <i class="fa-solid fa-satellite"></i>
+          <span>Return Mission</span>
+        </button>
+      </div>
+
+      <div class="error-footer">
+        <div class="status-indicator">
+          <i class="fa-solid fa-satellite-dish"></i>
+          <span>Signal lost • Recalibrating navigation</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Header -->
+  <header class="notfound-header">
+    <div class="header-content">
+      <div class="logo">
+        <i class="fa-solid fa-globe"></i>
+        <span>SpaceExplorer</span>
+      </div>
+      <nav class="header-nav">
+        <button class="nav-btn" (click)="goBack()">
+          <i class="fa-solid fa-arrow-left"></i>
+          Back
+        </button>
+        <button class="nav-btn primary" (click)="goHome()">
+          <i class="fa-solid fa-house"></i>
+          Home
+        </button>
+      </nav>
+    </div>
+  </header>
+</section>

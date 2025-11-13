@@ -1,0 +1,24 @@
+<div class="toasts" role="region" aria-live="polite" aria-label="Notifications">
+  <div *ngFor="let t of toasts()"
+       class="toast"
+       [class.is-success]="t.level==='success'"
+       [class.is-error]="t.level==='error'"
+       [class.is-info]="t.level==='info'"
+       [class.is-warning]="t.level==='warning'"
+       [style.--timeout.ms]="t.timeout || 5000">
+
+    <i class="fa-solid"
+       [ngClass]="{
+         'fa-circle-check': t.level==='success',
+         'fa-circle-xmark': t.level==='error',
+         'fa-circle-info': t.level==='info',
+         'fa-triangle-exclamation': t.level==='warning'
+       }"></i>
+
+    <span>{{ t.message }}</span>
+
+    <button class="close" type="button" (click)="dismiss(t.id)" aria-label="Close notification">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+</div>

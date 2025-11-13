@@ -1,0 +1,207 @@
+/* ============================
+   Toasts – glossy / animated
+   ============================ */
+
+:host {
+  --bg:       #0b1020;
+  --panel:    #0f172a;
+  --border:   rgba(255,255,255,.12);
+  --text:     #e5e7eb;
+  --muted:    #9aa4b2;
+
+  --success-1:#34d399;  /* emerald */
+  --success-2:#10b981;
+  --error-1:  #f87171;  /* rose */
+  --error-2:  #ef4444;
+  --info-1:   #60a5fa;  /* blue */
+  --info-2:   #3b82f6;
+  --warn-1:   #fbbf24;  /* amber */
+  --warn-2:   #f59e0b;
+
+  --shadow-sm: 0 8px 24px rgba(0,0,0,.35);
+  --shadow-lg: 0 24px 80px rgba(0,0,0,.55);
+  --radius:    16px;
+}
+
+/* Container fixé (en haut droite), clics autorisés sur les toasts uniquement */
+.toasts {
+  position: fixed;
+  inset: 16px 16px auto auto; /* top-right */
+  display: grid;
+  gap: 10px;
+  z-index: 9999;
+  pointer-events: none; /* pas de blocage global */
+}
+
+/* Responsive : sur mobile, plein écran en haut */
+@media (max-width: 640px) {
+  .toasts {
+    left: 12px;
+    right: 12px;
+  }
+}
+
+/* Animations */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-8px) scale(.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes toast-pop {
+  0% { transform: scale(1); }
+  50%{ transform: scale(1.015); }
+  100%{transform: scale(1); }
+}
+@keyframes bar {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+
+/* Toast card */
+.toast {
+  --timeout: 3500ms;      /* fallback si pas passé via style */
+  --ring: rgba(255,255,255,.08);
+
+  pointer-events: auto;   /* clic autorisé */
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: center;
+  gap: 10px;
+
+  min-width: 300px;
+  max-width: 520px;
+  padding: 12px 12px 14px 12px;
+
+  color: var(--text);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)),
+    var(--panel);
+  backdrop-filter: blur(10px) saturate(1.1);
+  box-shadow: var(--shadow-sm);
+
+  animation: toast-in .25s ease-out, toast-pop .6s ease-out .25s;
+  transition: transform .15s ease, box-shadow .25s ease, border-color .25s ease, background .25s ease;
+}
+
+.toast:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+  border-color: color-mix(in srgb, var(--ring) 35%, transparent);
+}
+
+/* Icône gauche */
+.toast > .fa-solid {
+  font-size: 18px;
+  filter: drop-shadow(0 6px 16px rgba(0,0,0,.35));
+}
+
+/* Texte */
+.toast span {
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* Bouton close */
+.toast .close {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color .2s, color .2s, transform .12s;
+}
+.toast .close:hover {
+  background: rgba(255,255,255,.06);
+  color: #fff;
+  transform: rotate(90deg);
+}
+
+/* Barre de progression (automatique) */
+.toast::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 42px; /* espace pour le bouton close */
+  bottom: 8px;
+  height: 3px;
+  border-radius: 999px;
+  transform-origin: left center;
+  transform: scaleX(1);
+  animation: bar var(--timeout) linear forwards;
+  opacity: .9;
+}
+
+/* Pause de la barre au survol */
+.toast:hover::after { animation-play-state: paused; }
+
+/* Variantes par niveau (dégradés, glows, icône colorée, barre colorée) */
+.toast.is-success {
+  border-color: color-mix(in srgb, var(--success-1) 28%, var(--border));
+  background:
+    radial-gradient(500px 120px at 10% -10%, color-mix(in srgb, var(--success-1) 14%, transparent), transparent 60%),
+    linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)),
+    var(--panel);
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--success-2) 20%, transparent), var(--shadow-sm);
+}
+.toast.is-success > .fa-solid { color: var(--success-1); }
+.toast.is-success::after { background: linear-gradient(90deg, var(--success-1), var(--success-2)); }
+
+.toast.is-error {
+  border-color: color-mix(in srgb, var(--error-1) 28%, var(--border));
+  background:
+    radial-gradient(500px 120px at 10% -10%, color-mix(in srgb, var(--error-1) 14%, transparent), transparent 60%),
+    linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)),
+    var(--panel);
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--error-2) 20%, transparent), var(--shadow-sm);
+}
+.toast.is-error > .fa-solid { color: var(--error-1); }
+.toast.is-error::after { background: linear-gradient(90deg, var(--error-1), var(--error-2)); }
+
+.toast.is-info {
+  border-color: color-mix(in srgb, var(--info-1) 28%, var(--border));
+  background:
+    radial-gradient(500px 120px at 10% -10%, color-mix(in srgb, var(--info-1) 14%, transparent), transparent 60%),
+    linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)),
+    var(--panel);
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--info-2) 20%, transparent), var(--shadow-sm);
+}
+.toast.is-info > .fa-solid { color: var(--info-1); }
+.toast.is-info::after { background: linear-gradient(90deg, var(--info-1), var(--info-2)); }
+
+.toast.is-warning {
+  border-color: color-mix(in srgb, var(--warn-1) 28%, var(--border));
+  background:
+    radial-gradient(500px 120px at 10% -10%, color-mix(in srgb, var(--warn-1) 16%, transparent), transparent 60%),
+    linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)),
+    var(--panel);
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--warn-2) 22%, transparent), var(--shadow-sm);
+}
+.toast.is-warning > .fa-solid { color: var(--warn-1); }
+.toast.is-warning::after { background: linear-gradient(90deg, var(--warn-1), var(--warn-2)); }
+
+/* Focus visible (accessibilité) */
+.toast:focus-within {
+  outline: none;
+  box-shadow:
+    0 0 0 4px rgba(110,231,255,.18),
+    var(--shadow-lg);
+  border-color: color-mix(in srgb, #6ee7ff 40%, var(--border));
+}
+
+/* Variante "stack over" : la 1ère toast est un peu plus grande/forte visuellement */
+.toasts .toast:first-child {
+  transform: translateY(0);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Mode clair si tu utilises data-theme="light" sur <html> ou <body> */
+:host-context([data-theme='light']) {
+  --bg:     #f7f8fc;
+  --panel:  #ffffff;
+  --border: #e5e7eb;
+  --text:   #111827;
+  --muted:  #667085;
+}

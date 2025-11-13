@@ -1,0 +1,221 @@
+<section class="wrap-form">
+  <!-- Header -->
+  <header class="formbar" [attr.aria-busy]="loading() ? 'true' : 'false'">
+    <h2 class="formbar__title">
+      <i class="fa-solid fa-industry"></i>
+      {{ title() }}
+    </h2>
+
+    <div class="formbar__actions">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+
+      <button class="btn btn--rose" type="button" (click)="resetToLoaded()" [disabled]="loading() || form.pending">
+        <i class="fa-solid fa-rotate-left"></i> Reset
+      </button>
+
+      <button class="btn btn--primary" type="button" (click)="save()" [disabled]="loading() || form.invalid || form.pending">
+        <i class="fa-solid" [ngClass]="(loading() || form.pending) ? 'fa-spinner animate-spin' : 'fa-floppy-disk'"></i>
+        <span *ngIf="!(loading() || form.pending); else savingTpl">Save changes</span>
+        <ng-template #savingTpl>Saving…</ng-template>
+      </button>
+    </div>
+  </header>
+
+  <!-- Global errors -->
+  <div class="banner banner--error" *ngIf="submitted && form.invalid">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <div>
+      <strong>Please review the form:</strong>
+      <ul style="margin:6px 0 0 18px; padding:0;">
+        <li *ngFor="let m of globalErrors">{{ m }}</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <form class="form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="formcard formcard--wide" data-ribbon="Production Version">
+      <div class="grid-2">
+        <!-- LEFT (locked identity + selectable status/usage) -->
+        <div class="stack">
+          <!-- ID (locked) -->
+          <label class="field embedded accent-sand">
+            <span class="field__label"><i class="fa-solid fa-hashtag"></i> Id</span>
+            <input type="number" formControlName="id" readonly />
+            <small class="hint">Locked (database identity)</small>
+          </label>
+
+          <!-- CODE (display only) -->
+          <label class="field embedded accent-teal">
+            <span class="field__label"><i class="fa-solid fa-barcode"></i> Code</span>
+            <input type="text" [value]="loaded()?.code || '—'" readonly />
+            <small class="hint">Generated &amp; stable (read-only)</small>
+          </label>
+
+          <!-- MATERIAL (locked) -->
+          <label class="field embedded accent-teal">
+            <span class="field__label"><i class="fa-solid fa-box"></i> Material</span>
+            <input type="text" formControlName="materialName" readonly />
+            <small class="hint">Locked (foreign key)</small>
+          </label>
+
+          <!-- BOM (locked) -->
+          <label class="field embedded accent-violet">
+            <span class="field__label"><i class="fa-solid fa-diagram-project"></i> BOM</span>
+            <input type="text" formControlName="bomHeaderNumber" readonly />
+            <small class="hint">Locked (foreign key)</small>
+          </label>
+
+          <!-- ROUTING (locked) -->
+          <label class="field embedded accent-amber">
+            <span class="field__label"><i class="fa-solid fa-sitemap"></i> Routing</span>
+            <input type="text" formControlName="routingCode" readonly />
+            <small class="hint">Locked (foreign key)</small>
+          </label>
+
+          <!-- PLANT (locked) -->
+          <label class="field embedded accent-sand">
+            <span class="field__label"><i class="fa-solid fa-city"></i> Plant</span>
+            <input type="text" formControlName="plantCode" readonly />
+            <small class="hint">Locked (foreign key)</small>
+          </label>
+
+          <!-- STATUS -->
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('status')">
+            <span class="field__label"><i class="fa-solid fa-clipboard-check"></i> Status</span>
+            <select formControlName="status">
+              <option *ngFor="let o of statusOptions" [ngValue]="o.value">{{ o.label }}</option>
+            </select>
+            <div class="err" *ngIf="hasErr('status')">Status must be selected.</div>
+          </label>
+
+          <!-- USAGE -->
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('usage')">
+            <span class="field__label"><i class="fa-solid fa-gears"></i> Usage</span>
+            <select formControlName="usage">
+              <option *ngFor="let o of usageOptions" [ngValue]="o.value">{{ o.label }}</option>
+            </select>
+            <div class="err" *ngIf="hasErr('usage')">Usage must be selected.</div>
+          </label>
+        </div>
+
+        <!-- RIGHT (editable) -->
+        <div class="stack">
+          <!-- VALID FROM -->
+          <label class="field embedded accent-cyan datefield" [class.is-invalid]="hasErr('validFrom')">
+            <span class="field__label"><i class="fa-regular fa-calendar-plus icon-cal-from"></i> Valid from</span>
+            <input type="datetime-local" formControlName="validFrom" [attr.lang]="'en-GB'" />
+            <div class="err" *ngIf="hasErr('validFrom')">ValidFrom is required.</div>
+          </label>
+
+          <!-- VALID TO -->
+          <label class="field embedded accent-emerald datefield to" [class.is-invalid]="form.errors?.['dateOrder']">
+            <span class="field__label"><i class="fa-regular fa-calendar icon-cal-to"></i> Valid to</span>
+            <input type="datetime-local" formControlName="validTo" [attr.lang]="'en-GB'" />
+            <div class="err" *ngIf="form.errors?.['dateOrder']">ValidFrom must be earlier than ValidTo.</div>
+          </label>
+
+          <!-- PRIORITY -->
+          <label class="field embedded accent-violet">
+            <span class="field__label"><i class="fa-solid fa-arrow-up-1-9"></i> Priority</span>
+            <input type="number" min="0" step="1" formControlName="priority" />
+          </label>
+
+          <!-- PROCUREMENT -->
+          <label class="field embedded accent-violet">
+            <span class="field__label"><i class="fa-solid fa-truck-ramp-box"></i> Procurement override</span>
+            <select formControlName="procurementType">
+              <option [ngValue]="null">— None —</option>
+              <option *ngFor="let p of procurementOptions" [ngValue]="p.value">{{ p.label }}</option>
+            </select>
+          </label>
+
+          <!-- FACTOR TO BOM -->
+          <label
+            class="field embedded accent-teal"
+            [class.is-invalid]="
+              hasErr('unitFactorToBom') ||
+              form.errors?.['factorBom'] ||
+              form.errors?.['factorBomEqUnit'] ||
+              form.errors?.['factorBomNeq1WhenUnitsDiffer']
+            ">
+            <span class="field__label"><i class="fa-solid fa-diagram-next"></i> Factor to BOM</span>
+            <input type="number" min="0" step="0.000001" formControlName="unitFactorToBom" />
+            <div class="err" *ngIf="hasErr('unitFactorToBom')">Factor must be &gt; 0.</div>
+            <div class="err" *ngIf="form.errors?.['factorBom']">Factor to BOM must be &gt; 0.</div>
+            <div class="err" *ngIf="form.errors?.['factorBomEqUnit']">
+              Unit equals <strong>BOM.Unit</strong>, so Factor to BOM must be 1.
+            </div>
+            <div class="err" *ngIf="form.errors?.['factorBomNeq1WhenUnitsDiffer']">
+              Unit differs from <strong>BOM.Unit</strong>, so Factor to BOM must not be 1.
+            </div>
+          </label>
+
+          <!-- FACTOR TO ROUTING -->
+          <label
+            class="field embedded accent-teal"
+            [class.is-invalid]="
+              hasErr('unitFactorToRouting') ||
+              form.errors?.['factorRouting'] ||
+              form.errors?.['factorRoutingEqUnit'] ||
+              form.errors?.['factorRoutingNeq1WhenUnitsDiffer']
+            ">
+            <span class="field__label"><i class="fa-solid fa-right-left"></i> Factor to Routing</span>
+            <input type="number" min="0" step="0.000001" formControlName="unitFactorToRouting" />
+            <div class="err" *ngIf="hasErr('unitFactorToRouting')">Factor must be &gt; 0.</div>
+            <div class="err" *ngIf="form.errors?.['factorRouting']">Factor to Routing must be &gt; 0.</div>
+            <div class="err" *ngIf="form.errors?.['factorRoutingEqUnit']">
+              Unit equals <strong>Routing.Unit</strong>, so Factor to Routing must be 1.
+            </div>
+            <div class="err" *ngIf="form.errors?.['factorRoutingNeq1WhenUnitsDiffer']">
+              Unit differs from <strong>Routing.Unit</strong>, so Factor to Routing must not be 1.
+            </div>
+          </label>
+
+          <!-- FROM LOT SIZE -->
+          <label class="field embedded accent-amber" [class.is-invalid]="hasErr('fromLotSize')">
+            <span class="field__label"><i class="fa-solid fa-scale-balanced"></i> From lot size</span>
+            <input type="number" min="0" step="0.0001" formControlName="fromLotSize" />
+          </label>
+
+          <!-- TO LOT SIZE -->
+          <label class="field embedded accent-amber" [class.is-invalid]="hasErr('toLotSize')">
+            <span class="field__label"><i class="fa-solid fa-scale-balanced"></i> To lot size</span>
+            <input type="number" min="0" step="0.0001" formControlName="toLotSize" />
+          </label>
+          <div class="err" *ngIf="form.errors?.['lotSize']" style="margin-top:-8px;">
+            FromLotSize must be &gt; 0 and ToLotSize ≥ FromLotSize.
+          </div>
+          <div class="err" *ngIf="form.errors?.['lotWindowOutOfRouting']" style="margin-top:-6px;">
+            Converted lot window must fit within the Routing window.
+          </div>
+
+          <!-- UNIT -->
+          <label class="field embedded accent-teal" [class.is-invalid]="hasErr('unit')">
+            <span class="field__label"><i class="fa-solid fa-ruler"></i> Unit</span>
+            <select formControlName="unit">
+              <option *ngFor="let u of unitOptions" [ngValue]="u">{{ unitLabel(u) }}</option>
+            </select>
+            <div class="err" *ngIf="hasErr('unit')">Unit is required.</div>
+            <small class="hint">
+              If Unit == BOM.Unit ⇒ Factor to BOM = 1. If Unit == Routing.Unit ⇒ Factor to Routing = 1.<br />
+              If Unit ≠ BOM.Unit/Routing.Unit ⇒ the corresponding factor must not be 1.
+            </small>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="form__footer">
+      <button class="btn btn--ghost" type="button" (click)="cancel()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+      <button class="btn btn--primary" type="submit" [disabled]="loading() || form.invalid || form.pending">
+        <i class="fa-solid fa-floppy-disk"></i> Save changes
+      </button>
+    </div>
+  </form>
+</section>

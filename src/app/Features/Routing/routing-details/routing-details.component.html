@@ -1,0 +1,301 @@
+<!-- Confirm delete modal -->
+<div class="modal" *ngIf="confirmOpen()">
+  <div class="modal__backdrop" (click)="cancelDelete()"></div>
+
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <header class="modal__header">
+      <h3 id="delTitle">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        Delete Routing?
+      </h3>
+    </header>
+
+    <p class="modal__text">
+      Are you sure you want to delete
+      <strong>{{ item()?.code }}</strong>
+      (ID {{ item()?.id }})? This action cannot be undone.
+    </p>
+
+    <p *ngIf="deleteError()" class="banner banner--error">
+      <i class="fa-regular fa-circle-xmark"></i> {{ deleteError() }}
+    </p>
+
+    <footer class="modal__actions">
+      <button class="btn" type="button" (click)="cancelDelete()">Cancel</button>
+
+      <button class="btn btn--danger" type="button" (click)="confirmDelete()" [disabled]="deleting()">
+        <i class="fa-solid fa-trash-can"></i>
+        <ng-container *ngIf="!deleting(); else delSpin">Delete</ng-container>
+        <ng-template #delSpin>
+          <span><i class="fa-solid fa-spinner animate-spin"></i> Deleting…</span>
+        </ng-template>
+      </button>
+    </footer>
+  </div>
+</div>
+
+<!-- Details -->
+<section class="wrap-detail" [style.--accent-card]="accentFor(item())">
+  <header class="toolbar">
+    <h2 class="title">
+      <i class="fa-solid fa-route"></i>
+      {{ title() }}
+    </h2>
+
+    <div class="actions">
+      <button class="btn" type="button" (click)="back()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+
+      <button class="btn btn--teal" type="button" (click)="edit()">
+        <i class="fa-solid fa-pen-to-square"></i> Update
+      </button>
+
+      <button class="btn btn--danger" type="button" (click)="askDelete()" [disabled]="loading()">
+        <i class="fa-solid fa-trash-can"></i> Delete
+      </button>
+    </div>
+  </header>
+
+  <p *ngIf="loading()" class="muted flex items-center gap-2">
+    <i class="fa-solid fa-spinner animate-spin"></i> Loading…
+  </p>
+  <p *ngIf="!loading() && error()" class="error flex items-center gap-2">
+    <i class="fa-regular fa-circle-xmark"></i> {{ error() }}
+  </p>
+
+  <article *ngIf="!loading() && !error() && item()" class="card">
+    <!-- Header -->
+    <header class="card__header">
+      <h3 class="card__title">
+        <i class="fa-solid fa-id-badge"></i>
+        {{ item()?.code }}
+      </h3>
+
+      <div class="card__actions">
+        <span class="chip" title="Plant">
+          <i class="fa-solid fa-city"></i>
+          {{ item()?.plantCode }}
+        </span>
+
+        <span class="chip" title="Operations count">
+          <i class="fa-solid fa-gears"></i>
+          {{ item()?.operationCount ?? (item()?.operations?.length || 0) }}
+        </span>
+      </div>
+    </header>
+
+    <!-- Meta (2 colonnes) -->
+    <ul class="meta">
+      <li class="meta__row meta--id">
+        <i class="fa-solid fa-fingerprint meta__icon"></i>
+        <span class="meta__label">ID</span>
+        <span class="meta__value">{{ item()?.id }}</span>
+      </li>
+
+      <li class="meta__row">
+        <i class="fa-solid fa-box meta__icon"></i>
+        <span class="meta__label">Material</span>
+        <span class="meta__value">{{ item()?.materialName || '—' }}</span>
+      </li>
+
+      <li class="meta__row">
+        <i class="fa-solid fa-screwdriver-wrench meta__icon"></i>
+        <span class="meta__label">Usage</span>
+        <span class="meta__value">{{ item()?.usage || '—' }}</span>
+      </li>
+
+      <li class="meta__row">
+        <i class="fa-solid fa-clipboard-check meta__icon"></i>
+        <span class="meta__label">Status</span>
+        <span class="meta__value"><span class="pill">{{ item()?.status }}</span></span>
+      </li>
+
+      <li class="meta__row">
+        <i class="fa-solid fa-scale-balanced meta__icon"></i>
+        <span class="meta__label">Lot size</span>
+        <span class="meta__value">
+          {{ item()?.fromLotSize }} – {{ item()?.toLotSize }}
+          <span class="sep">•</span>
+          <span class="pill">{{ unitLabel(item()?.unit) }}</span>
+        </span>
+      </li>
+
+      <li class="meta__row">
+        <i class="fa-solid fa-star meta__icon"></i>
+        <span class="meta__label">Main routing</span>
+        <span class="meta__value">
+          <span class="pill" [class.pill--ok]="item()?.isMainRouting">{{ item()?.isMainRouting ? 'Yes' : 'No' }}</span>
+        </span>
+      </li>
+
+      <li class="meta__row meta--created">
+        <i class="fa-regular fa-calendar-plus meta__icon"></i>
+        <span class="meta__label">Valid from</span>
+        <span class="meta__value">{{ item()?.validFromUtc | date:'yyyy-MM-dd HH:mm' }}</span>
+      </li>
+
+      <li class="meta__row meta--updated">
+        <i class="fa-regular fa-calendar meta__icon"></i>
+        <span class="meta__label">Valid to</span>
+        <span class="meta__value">{{ item()?.validToUtc ? (item()?.validToUtc | date:'yyyy-MM-dd HH:mm') : '—' }}</span>
+      </li>
+
+      <li class="meta__row">
+        <i class="fa-regular fa-id-badge meta__icon"></i>
+        <span class="meta__label">Created</span>
+        <span class="meta__value">
+          {{ item()?.createdDate | date:'yyyy-MM-dd HH:mm' }}
+          <span class="sep">•</span>
+          {{ item()?.createdBy || '—' }}
+        </span>
+      </li>
+
+      <li class="meta__row">
+        <i class="fa-solid fa-clock-rotate-left meta__icon"></i>
+        <span class="meta__label">Last Modified</span>
+        <span class="meta__value">
+          {{ item()?.lastModifiedDate | date:'yyyy-MM-dd HH:mm' }}
+          <span class="sep">•</span>
+          {{ item()?.lastModifiedBy || '—' }}
+        </span>
+      </li>
+
+      <li class="meta__row" *ngIf="item()?.description">
+        <i class="fa-solid fa-file-lines meta__icon"></i>
+        <span class="meta__label">Description</span>
+        <span class="meta__value muted">{{ item()?.description }}</span>
+      </li>
+    </ul>
+  </article>
+
+  <!-- Operations (cards) -->
+  <section class="ops ops--spaced" *ngIf="!loading() && !error()">
+    <header class="ops__header">
+      <h4 class="ops__title">
+        <i class="fa-solid fa-list-ol"></i>
+        Operations
+      </h4>
+
+      <div class="ops__actions">
+        <a
+          class="btn btn--teal"
+          [routerLink]="['/routing-operation', 'create']"
+          [queryParams]="{ routingCode: item()?.code, plantCode: item()?.plantCode }"
+          [attr.aria-label]="'Add operation to ' + (item()?.code || '')">
+          <i class="fa-solid fa-circle-plus"></i>
+          Add operation
+        </a>
+      </div>
+    </header>
+
+    <ng-container *ngIf="opsTotal(); else noOps">
+      <div class="opc-grid">
+        <article class="opc" *ngFor="let op of pagedOperations(); trackBy: trackByOpId">
+          <!-- HEADER -->
+          <div class="opc__header">
+            <div class="opc__code" title="Operation code">
+              <i class="fa-solid fa-barcode"></i>
+              <span class="mono">{{ op?.code || op?.operationCode || '—' }}</span>
+            </div>
+            <div class="opc__actions">
+              <a class="btn btn--ghost btn--view"
+                 [routerLink]="['/routing-operation', op?.id]"
+                 [attr.aria-label]="'View operation ' + (op?.code || op?.name || op?.id)">
+                <i class="fa-regular fa-eye"></i>
+                View
+              </a>
+            </div>
+          </div>
+
+          <!-- BODY -->
+          <div class="opc__body">
+            <div class="opc__field">
+              <div class="opc__label">
+                <i class="fa-solid fa-arrow-down-1-9 icon-seq"></i>
+                <span>Sequence</span>
+              </div>
+              <div class="opc__value">
+                {{ op?.sequence ?? op?.order ?? '—' }}
+              </div>
+            </div>
+
+            <div class="opc__field">
+              <div class="opc__label">
+                <i class="fa-solid fa-list-ol icon-onum"></i>
+                <span>Operation Number</span>
+              </div>
+              <div class="opc__value">
+                {{ op?.operationNumber ?? op?.order ?? '—' }}
+              </div>
+            </div>
+
+            <div class="opc__field">
+              <div class="opc__label">
+                <i class="fa-solid fa-file-lines icon-desc"></i>
+                <span>Description</span>
+              </div>
+              <div class="opc__value muted">
+                {{ op?.description || '—' }}
+              </div>
+            </div>
+
+            <div class="opc__field">
+              <div class="opc__label">
+                <i class="fa-solid fa-gear icon-wc"></i>
+                <span>Work Center</span>
+              </div>
+              <div class="opc__value">
+                <span class="chip chip--wc">
+                  <i class="fa-solid fa-gear"></i>
+                  {{ op?.workCenterName || op?.workCenterCode || '—' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Pagination cumulative -->
+      <footer class="pager">
+        <div class="count">
+          {{ startIndex() }}–{{ endIndex() }} / {{ opsTotal() }}
+        </div>
+
+        <nav class="pager__nav" role="navigation" aria-label="Pagination">
+          <button class="pager__btn" (click)="goFirst()" [disabled]="!canPrev()">« First</button>
+          <button class="pager__btn" (click)="goPrev()"  [disabled]="!canPrev()">‹ Prev</button>
+
+          <button *ngFor="let i of pages()"
+                  class="pager__num"
+                  [class.is-active]="i === pageIndex()"
+                  (click)="goTo(i)">
+            {{ i + 1 }}
+          </button>
+
+          <button class="pager__btn" (click)="goNext()" [disabled]="!canNext()">Next ›</button>
+          <button class="pager__btn" (click)="goLast()" [disabled]="!canNext()">Last »</button>
+        </nav>
+
+        <div class="rows">
+          <label for="rowsSelOp">Per page</label>
+          <select id="rowsSelOp" [ngModel]="pageSize()" (ngModelChange)="changePageSize($event)">
+            <option [ngValue]="2">2</option>
+            <option [ngValue]="4">4</option>
+            <option [ngValue]="6">6</option>
+            <option [ngValue]="8">8</option>
+            <option [ngValue]="12">12</option>
+            <option [ngValue]="24">24</option>
+          </select>
+        </div>
+      </footer>
+    </ng-container>
+
+    <ng-template #noOps>
+      <p class="muted ops__empty">
+        <i class="fa-solid fa-box-open"></i>
+        No operations defined for this routing.
+      </p>
+    </ng-template>
+  </section>
+</section>

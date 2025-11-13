@@ -1,0 +1,228 @@
+<!-- ===================== Confirm delete modal ===================== -->
+<div class="modal" *ngIf="confirmOpen()">
+  <div class="modal__backdrop" (click)="cancelDelete()"></div>
+
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <div class="modal__icon">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+
+    <div class="modal__content">
+      <header class="modal__header">
+        <h3 id="delTitle">Delete Classification?</h3>
+      </header>
+
+      <p class="modal__text">
+        Are you sure you want to delete classification
+        <strong>{{ item()?.code }}</strong> (ID {{ id() }})?
+        This action cannot be undone.
+      </p>
+
+      <p *ngIf="deleteError()" class="banner banner--error">
+        <i class="fa-regular fa-circle-xmark"></i> {{ deleteError() }}
+      </p>
+
+      <footer class="modal__actions">
+        <button class="btn btn--ghost" type="button" (click)="cancelDelete()" [disabled]="deleting()">Cancel</button>
+        <button class="btn btn--danger" type="button" (click)="confirmDelete()" [disabled]="deleting()">
+          <i class="fa-solid fa-trash-can"></i>
+          <ng-container *ngIf="!deleting(); else delSpin">Delete</ng-container>
+          <ng-template #delSpin>
+            <span><i class="fa-solid fa-spinner animate-spin"></i> Deleting…</span>
+          </ng-template>
+        </button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<!-- ========================= Page header ========================= -->
+<section class="wrap-detail">
+  <header class="toolbar">
+    <div class="toolbar__left">
+      <button class="btn btn--icon" type="button" (click)="back()" title="Back">
+        <i class="fa-solid fa-arrow-left-long"></i>
+      </button>
+
+      <div class="title-group">
+        <nav class="breadcrumb">
+          <span class="crumb">
+            <i class="fa-solid fa-tags"></i>
+            Classifications
+          </span>
+          <i class="fa-solid fa-chevron-right sep"></i>
+          <span class="crumb current">
+            <i class="fa-solid fa-layer-group"></i>
+            Details
+          </span>
+        </nav>
+        <h1 class="page-title">{{ item()?.code || 'Loading…' }}</h1>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn--primary" [routerLink]="['/edit-classification', id()]">
+        <i class="fa-solid fa-pen-to-square"></i> Edit
+      </a>
+
+      <button class="btn btn--danger" type="button" (click)="askDelete()" [disabled]="loading()">
+        <i class="fa-solid fa-trash-can"></i> Delete
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================= Global states ====================== -->
+  <div *ngIf="loading()" class="state state--loading">
+    <i class="fa-solid fa-spinner animate-spin"></i> Loading…
+  </div>
+
+  <div *ngIf="!loading() && error()" class="state state--error">
+    <i class="fa-regular fa-circle-xmark"></i> {{ error() }}
+  </div>
+
+  <!-- ========================= Details card ======================= -->
+  <article *ngIf="!loading() && !error() && item() as c" class="card">
+    <!-- Header -->
+    <header class="card__header">
+      <div class="header__main">
+        <div class="identity">
+          <h2 class="pv-code">{{ c.code }}</h2>
+          <div class="identity__meta">
+            <i class="fa-solid fa-fingerprint" aria-hidden="true"></i>
+
+            <span class="id-badge">ID: {{ c.id }}</span>
+          </div>
+        </div>
+
+        <div class="header__actions">
+          <span class="chip chip--validity" [attr.data-status]="validityBadge(c)">
+            <i class="fa-regular fa-calendar-check"></i>
+            {{ validityBadge(c) | titlecase }}
+          </span>
+        </div>
+      </div>
+
+      <p *ngIf="c.description" class="desc">
+        <i class="fa-solid fa-align-left"></i>
+        {{ c.description }}
+      </p>
+    </header>
+
+    <!-- Main content grid -->
+    <div class="card__content">
+      <!-- Col 1 – Classification -->
+      <div class="content__column">
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-gears"></i>
+            Classification
+          </h3>
+
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-diagram-project"></i> Class Type</span>
+              <span class="info-value">{{ c.classTypeLabel }}</span>
+            </div>
+
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-barcode"></i> SAP Type Code</span>
+              <span class="info-value">{{ c.classTypeSapCode }}</span>
+            </div>
+
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-industry"></i> Procurement</span>
+              <span class="info-value">{{ c.procurementTypeLabel }}</span>
+            </div>
+
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-layer-group"></i> Category</span>
+              <span class="info-value">{{ c.categoryLabel }}</span>
+            </div>
+
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-signal"></i> Priority</span>
+              <span class="info-value">{{ c.priorityLabel }}</span>
+            </div>
+
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-list-check"></i> Characteristics</span>
+              <span class="info-value">{{ c.characteristicCountLabel }}</span>
+            </div>
+
+            <div class="info-item">
+              <span class="info-label"><i class="fa-solid fa-boxes-stacked"></i> Materials</span>
+              <span class="info-value">{{ c.materialCountLabel }}</span>
+            </div>
+
+            <div class="info-item full-width">
+              <span class="info-label"><i class="fa-regular fa-calendar"></i> Validity</span>
+              <span class="info-value">
+                {{ c.validityLabel }}
+                <ng-container *ngIf="classWindowDays(c) as wd"><span class="info-hint"> • {{ wd }} days window</span></ng-container>
+                <ng-container *ngIf="classRemainingDays(c) as rd"><span class="info-hint"> • {{ rd }} days left</span></ng-container>
+              </span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Col 2 – Metadata -->
+      <div class="content__column">
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            Metadata
+          </h3>
+
+          <div class="metadata">
+            <div class="meta-item">
+              <span class="meta-label">Created</span>
+              <span class="meta-value">
+                {{ fmtDate(c.createdAt) }}<br />
+                <small>by {{ c.createdBy || '—' }}</small>
+              </span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Last Modified</span>
+              <span class="meta-value">
+                {{ fmtDate(c.updatedAt) }}<br />
+                <small>by {{ c.updatedBy || '—' }}</small>
+              </span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Col 3 – Quick facts -->
+      <div class="content__column">
+        <section class="info-section">
+          <h3 class="section-title">
+            <i class="fa-solid fa-gauge-high"></i>
+            Quick Facts
+          </h3>
+          <div class="facts">
+            <div class="fact-item">
+              <i class="fa-solid fa-hashtag"></i>
+              <span>Key Label: <strong>{{ c.keyLabel }}</strong></span>
+            </div>
+            <div class="fact-item">
+              <i class="fa-solid fa-eye"></i>
+              <span>Display: <strong>{{ c.displayLabel }}</strong></span>
+            </div>
+            <div class="fact-item">
+              <i class="fa-solid fa-bars-staggered"></i>
+              <span>State: <strong>{{ (validityBadge(c) | titlecase) }}</strong></span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="card__footer">
+      <div class="hint">
+        <i class="fa-solid fa-lightbulb"></i>
+        <span>Tip: Validity controls the state (Active/Future/Expired).</span>
+      </div>
+    </footer>
+  </article>
+</section>
